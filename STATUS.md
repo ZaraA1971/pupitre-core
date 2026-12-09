@@ -6,7 +6,7 @@
 
 - Hover = translateY seulement ; filter SVG stable sur `.art-open`
 - Cache-bust `?v=20261209-gridhover3`
-- Compte Emmanuel · sync-trees · deploy main / preview / atelier-kv-preview
+- Compte Emmanuel · sync-trees · deploy main `6c1cf1ac` · preview `b0645e44` · atelier `03cf7e68`
 - Prod https://galerie-vittet-preview.pages.dev/
 
 ## Gridhover2 — hover ne fait plus disparaître haut centre/droit (2026-12-09)
