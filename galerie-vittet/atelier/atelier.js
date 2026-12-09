@@ -79,8 +79,9 @@ const CATEGORY_LABELS = {
   peinture: "peinture",
   miniature: "miniature",
   aquarelle: "aquarelle",
+  dessin: "Dessins & gouaches",
 };
-const CATEGORY_KEYS = ["peinture", "miniature", "aquarelle"];
+const CATEGORY_KEYS = ["peinture", "miniature", "aquarelle", "dessin"];
 
 /** Labels FR des champs Artlogic (artiste, titre, note, …) — plafonds longs. */
 const META_FIELDS = [
@@ -1137,7 +1138,7 @@ async function buildPreview() {
       return;
     }
     if (!item.categories.length) {
-      status.textContent = "Cochez au moins peinture, miniature ou aquarelle.";
+      status.textContent = "Cochez au moins peinture, miniature, aquarelle ou dessins & gouaches.";
       return;
     }
   }
@@ -2709,7 +2710,7 @@ function workItem(work) {
     );
     if (!categories.length) {
       target.checked = true;
-      saveStatus.textContent = "Cochez peinture, miniature ou aquarelle.";
+      saveStatus.textContent = "Cochez peinture, miniature, aquarelle ou dessins & gouaches.";
       return;
     }
     const ok = await autosaveWorkFlags(

@@ -70,7 +70,7 @@ export async function onRequestGet(context) {
       version: 1,
       pageSize: 15,
       pageSizeAfterFirst: 18,
-      sections: ["peinture", "miniature", "nicolle"],
+      sections: ["peinture", "miniature", "nicolle", "dessin"],
       oeuvres,
       carousel,
     });

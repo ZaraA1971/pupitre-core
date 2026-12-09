@@ -37,7 +37,7 @@ Le lien « Retour à la galerie » ouvre le site public (pour vérifier le résu
 
 1. Cliquez **Choisir images ou dossier**.  
 2. Prenez des fichiers (JPEG, PNG ou WebP) ou un dossier entier.  
-3. Cochez au besoin : peinture / miniature / aquarelle.  
+3. Cochez au besoin : peinture / miniature / aquarelle / dessins & gouaches.  
 4. Options à l’ajout (facultatif) :  
    - **Marquer comme exposée** → visible tout de suite sur le site  
    - **Inclure dans le carousel** → grande image en haut du site (uniquement si aussi exposée)  
@@ -73,7 +73,7 @@ Chaque fiche permet de :
 
 - **Exposée** : visible sur le site.  
 - **Carousel** : dans le défilement d’images en haut (il faut aussi être exposée).  
-- Peinture / miniature / aquarelle : onglets de la collection.
+- Peinture / miniature / aquarelle / dessins & gouaches : onglets de la collection. Les dessins et gouaches ont leur section, après Nicolle.
 
 Ces coches s’enregistrent **dès que vous cliquez**.
 

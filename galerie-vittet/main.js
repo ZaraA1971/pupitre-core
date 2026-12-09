@@ -3,8 +3,8 @@ const PAGE_SIZE_FIRST = 15;
 /** From page 2: gallery hidden → 18 works. */
 const PAGE_SIZE_NEXT = 18;
 const PAGE_WINDOW = 5;
-/** Public tabs: category tags for peinture/miniature; artist match for nicolle. */
-const SECTIONS = ["peinture", "miniature", "nicolle"];
+/** Public tabs: category tags for peinture/miniature/dessin; artist match for nicolle. */
+const SECTIONS = ["peinture", "miniature", "nicolle", "dessin"];
 const CONTACT_MAIL = "vittet.claude@yahoo.fr";
 
 function t(key, vars) {
@@ -329,9 +329,14 @@ function isNicolleArtist(work) {
   return artist.includes("nicolle") && artist.includes("victor");
 }
 
+function allowsEmpty(name) {
+  return name === "dessin";
+}
+
 function sectionOf(work) {
   if (isNicolleArtist(work)) return "nicolle";
   const cats = categoriesOf(work).map((item) => item.toLowerCase());
+  if (cats.includes("dessin")) return "dessin";
   if (cats.includes("miniature")) return "miniature";
   if (cats.includes("peinture")) return "peinture";
   const text = `${work.note || ""} ${work.support || ""} ${work.title || ""} ${work.id || ""}`.toLowerCase();
@@ -401,10 +406,11 @@ function refreshCounts() {
     const countEl = button.querySelector(".filter-count");
     if (countEl) countEl.textContent = `(${count})`;
     const empty = count === 0;
-    button.classList.toggle("is-empty", empty);
-    button.disabled = empty;
-    button.hidden = empty;
-    button.setAttribute("aria-disabled", empty ? "true" : "false");
+    const hide = empty && !allowsEmpty(name);
+    button.classList.toggle("is-empty", hide);
+    button.disabled = hide;
+    button.hidden = hide;
+    button.setAttribute("aria-disabled", hide ? "true" : "false");
     if (!empty && !firstAvailable) firstAvailable = name;
   });
   return firstAvailable;
@@ -623,7 +629,7 @@ function renderPage() {
 
 function applySection(name, { resetPage = true } = {}) {
   if (!SECTIONS.includes(name)) name = "peinture";
-  if (countFor(name) === 0) {
+  if (countFor(name) === 0 && !allowsEmpty(name)) {
     const fallback = SECTIONS.find((section) => countFor(section) > 0);
     if (fallback) name = fallback;
   }

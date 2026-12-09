@@ -1247,6 +1247,10 @@ html.collection-page-deep .art-grid {
   flex-wrap: wrap;
 }
 
+.pagination[hidden] {
+  display: none;
+}
+
 .page-prev,
 .page-next,
 .page-num {
