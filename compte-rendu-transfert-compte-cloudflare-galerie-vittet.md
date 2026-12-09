@@ -1,25 +1,28 @@
 # Transfert Galerie Vittet → compte Cloudflare dédié
 
-**Statut : bloqué — attente API token**
+**Statut : copie en ligne. L’ancien site n’a pas été modifié.**
 
 ## Cible
 - Email: vittet.claude@yahoo.fr
 - Account ID: `485af5da677b9be3c881813bc01b9ee8`
 - Dashboard: https://dash.cloudflare.com/485af5da677b9be3c881813bc01b9ee8/home
 
-## Token
-Absent (`CLOUDFLARE_API_TOKEN` / `CLOUDFLARE_VITTET_API_TOKEN`).
-Wrangler OAuth = Compte Emmanuel seulement — non utilisé pour provisionner Vittet.
-
-## Prêt dès token
-- D1 dump 112 œuvres + schema
-- KV inventory 336 clés
-- Arbres `/tmp/galerie-vittet-atelier-cf` + `/tmp/galerie-vittet-pages`
-- Script `migrate-to-vittet-account.sh`
+## Fait
+- Lecture seule du compte Emmanuel, puis copie sur le compte Vittet.
+- 114 œuvres (101 visibles, 11 dans le carousel) et 347 images, identiques octet pour octet.
+- Le catalogue public et les images essayées sont les mêmes que sur l’ancien site.
 
 ## Source Emmanuel (intact)
 - https://galerie-vittet-preview.pages.dev/
 - https://atelier-kv-preview.galerie-vittet-preview.pages.dev/
+- Projet `galerie-vittet-preview` inchangé.
 
 ## Nouvelles URLs
-Aucune tant que le token Vittet n’est pas fourni.
+- https://galerie-vittet.pages.dev/
+- Atelier : https://galerie-vittet.pages.dev/atelier/
+- D1 `galerie-vittet-oeuvres` `65960b4e-5a4c-465f-9a38-49d8f9a8c28c`
+- KV `galerie-vittet-images` `ce76b59ee0ce498eabd7ad7cf1dfd20d`
+
+## Encore à faire
+- Remettre le mot de passe de l’atelier (`ATELIER_USER` / `ATELIER_PASS`). Il n’est pas lisible sur l’ancien compte, donc l’atelier répond « non configuré » tant qu’il n’est pas saisi.
+- Aucun nom de domaine à basculer : les deux comptes n’ont pas de zone DNS.

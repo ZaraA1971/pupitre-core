@@ -21,8 +21,11 @@ Ops scripts read the same vars (or `--user` / `--password`); no password default
 
 ```bash
 # from this directory (package must include functions/)
-npx wrangler pages deploy . --project-name=galerie-vittet-preview --branch=preview
+# CLOUDFLARE_API_TOKEN + CLOUDFLARE_ACCOUNT_ID = compte Vittet uniquement
+npx wrangler pages deploy . --project-name=galerie-vittet --branch=main
 ```
 
-Public: https://galerie-vittet-preview.pages.dev/
-Atelier: https://atelier-kv-preview.galerie-vittet-preview.pages.dev/atelier/
+Public: https://galerie-vittet.pages.dev/
+Atelier: https://galerie-vittet.pages.dev/atelier/
+
+L’ancienne copie sur le compte Emmanuel reste en place : https://galerie-vittet-preview.pages.dev/
