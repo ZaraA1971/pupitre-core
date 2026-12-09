@@ -1177,7 +1177,6 @@ html.collection-page-deep .art-grid {
   width: 100%;
   height: auto;
   min-height: 0;
-  aspect-ratio: unset;
   border: 0;
   padding: 0;
   display: flex;
@@ -1185,35 +1184,24 @@ html.collection-page-deep .art-grid {
   justify-content: center;
   overflow: visible;
   cursor: zoom-in;
-  /* Largeur de colonne connue ; hauteur = image (évite cqmin → 0). */
   container-type: inline-size;
-  /* Enhance sur le bouton — pas sur l’img : hover ne casse plus url(#filter). */
-  filter: var(--img-enhance);
 }
 
-/* Soft / aspect = largeur de colonne (même logique que la grille mobile). */
+/* Soft / aspect = largeur de colonne. Pas de filter CSS ici (hover propre). */
 .art-open .art-preview {
-  position: relative;
-  inset: auto;
   display: block;
   width: calc(var(--phys-w, 1) * var(--phys-soft, 1) * 100cqi);
   height: calc(var(--phys-h, 1) * var(--phys-soft, 1) * 100cqi);
   max-width: 100%;
-  max-height: none;
   margin: 0 auto;
   object-fit: contain;
-  filter: none;
-  transition: transform .4s cubic-bezier(.22, .7, .2, 1);
-  transform-origin: center center;
+  transition: transform .3s ease;
 }
 
-/*
- * Fly-hover : lift seul. Pas d’ombre sur l’img (plaque crème sur ovales)
- * et pas de changement de filter (sinon haut col. 2–3 s’effaçait).
- */
+/* Hover : lift uniquement. */
 .art-open:hover .art-preview,
 .art-open:focus-visible .art-preview {
-  transform: translateY(-5px);
+  transform: translateY(-4px);
 }
 
 .art-detail {
@@ -2194,10 +2182,6 @@ footer {
     max-width: 100%;
     max-height: calc(var(--mobile-ref) * var(--phys-soft, 1));
   }
-  .art-open:hover .art-preview,
-  .art-open:focus-visible .art-preview {
-    transform: translateY(-5px);
-  }
   .art-meta {
     padding-top: 6px;
   }
@@ -2372,8 +2356,8 @@ html.motion [data-reveal].is-in {
 html.motion [data-reveal].art-card .art-preview {
   opacity: 0;
   transition:
-    opacity .9s ease calc(var(--reveal-delay, 0ms) + 90ms),
-    transform .4s cubic-bezier(.22, .7, .2, 1);
+    opacity .85s ease calc(var(--reveal-delay, 0ms) + 90ms),
+    transform .3s ease;
 }
 
 html.motion [data-reveal].art-card.is-in .art-preview {

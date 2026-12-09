@@ -2,6 +2,14 @@
 
 **Statut : bloqué — attente API token du compte Vittet**
 
+## Gridhover5 — hover sans filtre (2026-12-09)
+
+- Grille : plus aucun `filter` CSS sur `.art-open` / `.art-preview` (évite les décalages de couleur)
+- Hover = `translateY(-4px)` seulement ; enhance conservé lightbox + hero
+- Cache-bust `?v=20261209-gridhover5`
+- Compte Emmanuel · sync-trees · deploy en cours
+- Prod https://galerie-vittet-preview.pages.dev/
+
 ## Gridhover3 — hover lift seul, ovales OK (2026-12-09)
 
 - Hover = translateY seulement ; filter SVG stable sur `.art-open`
