@@ -26,6 +26,7 @@
 ## Règle
 Depuis le 9 décembre 2026, on ne modifie plus que https://galerie-vittet.pages.dev/. L’ancien site reste en place, sans nouveaux changements.
 
-## Encore à faire
-- Remettre le mot de passe de l’atelier (`ATELIER_USER` / `ATELIER_PASS`). Il n’est pas lisible sur l’ancien compte, donc l’atelier répond « non configuré » tant qu’il n’est pas saisi.
+## Fait ensuite
+- Le mot de passe de l’atelier est en place. Il n’est écrit nulle part dans les fichiers.
 - Aucun nom de domaine à basculer : les deux comptes n’ont pas de zone DNS.
+- Le site https://galerie-vittet.pages.dev/ est celui qu’on garde. L’ancien site n’a pas été touché.

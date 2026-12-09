@@ -107,7 +107,8 @@ Une autre coche dans la même section remplace la précédente.
 
 En haut de page :
 
-- **Catégorie**, **Artiste**, **Période**, **Exposition** (exposées / non exposées / carousel)  
+- **Catégorie** : peintures, miniatures, Nicolle, dessins & gouaches  
+- **Artiste**, **Période**, **Exposition** (exposées / non exposées / carousel)  
 - **Recherche** : tapez un mot (titre, artiste, note…)  
 - **Tri** : plus récente, plus ancienne, ordre du site, artiste, titre  
 
