@@ -1,6 +1,6 @@
-/** Collection page 1: 5 rows × 3 columns (room for the gallery block below). */
+/** Collection page 1: 15 works (3 vertical columns). Room for the gallery block below. */
 const PAGE_SIZE_FIRST = 15;
-/** From page 2: +1 row (gallery hidden) → 6 × 3. */
+/** From page 2: gallery hidden → 18 works. */
 const PAGE_SIZE_NEXT = 18;
 const PAGE_WINDOW = 5;
 /** Public tabs: category tags for peinture/miniature; artist match for nicolle. */
@@ -93,7 +93,7 @@ let lightboxZoomed = false;
 let lightboxZoomLoading = false;
 let lightboxZoomToken = 0;
 /** Phys props of the open lightbox work (resting view). */
-let lightboxSizeProps = { physW: 1, physH: 1, soft: 1, edgeCm: 0, wCm: 0, hCm: 0 };
+let lightboxSizeProps = { physW: 1, physH: 1, soft: 1, edgeCm: 0 };
 /** Taille affichée lightbox normale (avant loupe) — base 100 %. */
 let lightboxDefaultFit = { w: 0, h: 0 };
 let zoomPan = { x: 0, y: 0 };
@@ -165,15 +165,14 @@ function displayDimensions(value) {
 
 /* Phys size — knobs in style.css :root.
  * Guides: FR H×W (« avec cadre » wins); grille = aspect × soft log
- * (plein cadre si edge ≥ ref); lightbox < --true-size-max-cm = cm→px. */
+ * (plein cadre si edge ≥ ref). Lightbox = même soft / aspect que la grille. */
 const SIZE_CSS_FALLBACKS = {
   "--size-ref-cm": 24,
   "--size-log-k": 0.8,
-  "--size-min-scale": 0.9,
+  "--size-min-scale": 0.62,
   "--loupe-max": 1.8,
   "--loupe-small-max": 1.2,
   "--loupe-small-edge-cm": 15,
-  "--true-size-max-cm": 30,
 };
 
 function cssNum(name, fallback = SIZE_CSS_FALLBACKS[name]) {
@@ -266,14 +265,12 @@ function physBox(dims, soft) {
     physH: roundPhys(dims.h / edge),
     soft: roundPhys(soft),
     edgeCm: roundPhys(edge),
-    wCm: roundPhys(dims.w),
-    hCm: roundPhys(dims.h),
   };
 }
 
 function physicalSizeProps(raw) {
   const dims = parsePhysCm(raw);
-  if (!dims) return { physW: 1, physH: 1, soft: 1, edgeCm: 0, wCm: 0, hCm: 0 };
+  if (!dims) return { physW: 1, physH: 1, soft: 1, edgeCm: 0 };
   return physBox(dims, softSizeScale(Math.max(dims.w, dims.h)));
 }
 
@@ -287,37 +284,6 @@ function loupePhysCap() {
   return edge < (threshold > 0 ? threshold : 15) ? lo : hi;
 }
 
-/** CSS px for 1 cm (browser reference pixel ≈ 96 dpi). */
-function measureCssPxPerCm() {
-  if (typeof document === "undefined" || !document.body) return 96 / 2.54;
-  const probe = document.createElement("div");
-  probe.setAttribute("aria-hidden", "true");
-  probe.style.cssText =
-    "position:absolute;left:-9999px;top:0;width:1cm;height:1cm;padding:0;border:0;margin:0;visibility:hidden;pointer-events:none;";
-  document.body.appendChild(probe);
-  const px = probe.offsetWidth;
-  probe.remove();
-  return px > 0 ? px : 96 / 2.54;
-}
-
-function trueSizeMaxCm() {
-  const n = cssNum("--true-size-max-cm");
-  if (n > 0) return n;
-  const loupe = cssNum("--loupe-small-edge-cm");
-  return loupe > 0 ? loupe : SIZE_CSS_FALLBACKS["--true-size-max-cm"];
-}
-
-function wantsLightboxTrueSize(edgeCm) {
-  return edgeCm > 0 && edgeCm < trueSizeMaxCm();
-}
-
-function clearTrueSizeCss(el) {
-  if (!el) return;
-  el.classList.remove("is-true-size");
-  el.style.removeProperty("--true-w-px");
-  el.style.removeProperty("--true-h-px");
-}
-
 function setPhysCss(el, { physW = 1, physH = 1, soft = 1 } = {}) {
   if (!el) return;
   el.style.setProperty("--phys-w", String(physW));
@@ -326,44 +292,18 @@ function setPhysCss(el, { physW = 1, physH = 1, soft = 1 } = {}) {
 }
 
 /**
- * Lightbox repos : true cm→px si petite, sinon aspect phys.
+ * Lightbox repos : même soft / aspect que la grille.
  * Cap puits + natif (pas d’upscale). Loupe → plein puits.
  */
 function applyLightboxPhysDisplay({ forLoupe = false } = {}) {
   if (!dialogPhoto) return;
   const inLoupe = forLoupe || lightboxZoomed || lightboxZoomLoading;
   if (inLoupe) {
-    clearTrueSizeCss(dialogPhoto);
     setPhysCss(dialogPhoto, { physW: 1, physH: 1, soft: 1 });
     return;
   }
 
-  const { edgeCm, wCm, hCm, physW, physH, soft } = lightboxSizeProps || {};
-  if (wantsLightboxTrueSize(edgeCm) && wCm > 0 && hCm > 0) {
-    const pxPerCm = measureCssPxPerCm();
-    let wPx = wCm * pxPerCm;
-    let hPx = hCm * pxPerCm;
-    const well = dialogPhoto.getBoundingClientRect();
-    if (well.width > 0 && well.height > 0) {
-      const fit = Math.min(1, well.width / wPx, well.height / hPx);
-      wPx *= fit;
-      hPx *= fit;
-    }
-    const nw = dialogImage?.naturalWidth || 0;
-    const nh = dialogImage?.naturalHeight || 0;
-    if (nw > 0 && nh > 0) {
-      const native = Math.min(1, nw / wPx, nh / hPx);
-      wPx *= native;
-      hPx *= native;
-    }
-    dialogPhoto.classList.add("is-true-size");
-    dialogPhoto.style.setProperty("--true-w-px", `${Math.round(wPx)}px`);
-    dialogPhoto.style.setProperty("--true-h-px", `${Math.round(hPx)}px`);
-    setPhysCss(dialogPhoto, { physW: 1, physH: 1, soft: 1 });
-    return;
-  }
-
-  clearTrueSizeCss(dialogPhoto);
+  const { physW, physH, soft } = lightboxSizeProps || {};
   setPhysCss(dialogPhoto, {
     physW: physW > 0 ? physW : 1,
     physH: physH > 0 ? physH : 1,
@@ -544,6 +484,8 @@ function makeCard(work, { source = "grid" } = {}) {
   button.dataset.support = work.support || "";
   button.dataset.dimensions = work.dimensions || "";
   button.dataset.note = work.note || "";
+  button.dataset.section = section;
+  button.dataset.categories = categoriesOf(work).join(" ");
   applySizeScale(button, work.dimensions || "");
   button.setAttribute(
     "aria-label",
@@ -723,7 +665,11 @@ pageNext.addEventListener("click", () => goToPage(currentPage + 1));
 const OEUVRES_API = "/api/oeuvres";
 
 async function loadWorks() {
-  const response = await fetch(OEUVRES_API, { headers: { Accept: "application/json" } });
+  // credentials:omit matches <link rel=preload as=fetch crossorigin> (anonymous).
+  const response = await fetch(OEUVRES_API, {
+    credentials: "omit",
+    headers: { Accept: "application/json" },
+  });
   if (!response.ok) throw new Error(`${OEUVRES_API} ${response.status}`);
   const type = response.headers.get("content-type") || "";
   if (!type.includes("application/json") && !type.includes("text/json") && !type.includes("+json")) {
@@ -1073,23 +1019,11 @@ function bindSiteSearch() {
 
 /**
  * Per-slide hero fit.
- *
- * Rules:
- * 1. If 100% of the photo (contain) would leave black bands on the SIDES
- *    (image narrower than the stage) → cover: zoom to fill width.
- * 2. Else if aspects are close → cover (tiny crop beats letterbox).
- * 3. Else contain (top/bottom letterbox on --stage when the photo is wider).
- * 4. Mobile portrait stage: landscape / near-square → cover (amplify).
- * Cover crops are anchored to the bottom edge (not vertically centered).
+ * Always cover the full viewport stage — no letterbox bands on --stage.
+ * Cover is anchored to the bottom edge (painting feet stay in frame).
  */
-const HERO_FIT_LOG_THRESHOLD = 0.2;
-const HERO_MOBILE_MAX_WIDTH = 700;
-/** imgAR ≥ this → treat as landscape/square on phone (prefer cover). */
-const HERO_MOBILE_COVER_MIN_AR = 0.88;
-
-function applyHeroFit(img, fit) {
+function applyHeroFit(img, fit = "cover") {
   img.style.objectFit = fit;
-  /* Zoomed slides: keep the bottom of the painting in frame. */
   img.style.objectPosition = fit === "cover" ? "center bottom" : "center center";
 }
 
@@ -1097,47 +1031,9 @@ function fitHeroImage(img) {
   if (!img) return;
 
   const apply = () => {
-    const nw = img.naturalWidth;
-    const nh = img.naturalHeight;
-    const stage = heroViewport || heroStage;
-    const sw = stage ? stage.clientWidth : 0;
-    const sh = stage ? stage.clientHeight : 0;
-    const imgAR = nw > 0 && nh > 0 ? nw / nh : 0;
-    const stageAR = sw > 0 && sh > 0 ? sw / sh : 0;
-
-    // Crop atelier : contain 1:1 si le bitmap ≈ stage (cadre 16:9).
-    // Sinon cover (ex. vieux crops 16:10, ou mobile portrait) — pas de bandes latérales.
-    if (img.dataset.carouselCrop === "1") {
-      img.style.setProperty("width", "100%");
-      img.style.setProperty("height", "100%");
-      const portraitPhone = sw > 0 && sh > 0 && sw <= HERO_MOBILE_MAX_WIDTH && sh > sw;
-      if (portraitPhone || (imgAR > 0 && stageAR > 0 && imgAR < stageAR)) {
-        applyHeroFit(img, "cover");
-      } else {
-        img.style.setProperty("object-fit", "contain");
-        img.style.setProperty("object-position", "center center");
-      }
-      return;
-    }
-    if (!(nw > 0 && nh > 0 && sw > 0 && sh > 0)) {
-      applyHeroFit(img, "cover");
-      return;
-    }
-    /* Contain would pillarbox (side bands) → zoom/cover instead. */
-    if (imgAR < stageAR) {
-      applyHeroFit(img, "cover");
-      return;
-    }
-    const portraitPhone = sw <= HERO_MOBILE_MAX_WIDTH && sh > sw;
-    if (portraitPhone && imgAR >= HERO_MOBILE_COVER_MIN_AR) {
-      applyHeroFit(img, "cover");
-      return;
-    }
-    const delta = Math.abs(Math.log(imgAR / stageAR));
-    applyHeroFit(
-      img,
-      delta < HERO_FIT_LOG_THRESHOLD ? "cover" : "contain"
-    );
+    img.style.setProperty("width", "100%");
+    img.style.setProperty("height", "100%");
+    applyHeroFit(img, "cover");
   };
 
   if (img.complete && img.naturalWidth > 0) {
@@ -1147,11 +1043,28 @@ function fitHeroImage(img) {
   img.addEventListener("load", apply, { once: true });
 }
 
-function fitAllHeroImages() {
-  slides.forEach((slide) => {
-    const img = slide.querySelector("img");
+/** Refit only the hydrated window (active ±1) — same scope as hydrateHeroWindow. */
+function fitHeroWindow(centerIndex = heroIndex) {
+  if (!slides.length) return;
+  const n = slides.length;
+  const indices =
+    n === 1
+      ? [0]
+      : n === 2
+        ? [0, 1]
+        : [
+            wrap(centerIndex - 1, n),
+            wrap(centerIndex, n),
+            wrap(centerIndex + 1, n),
+          ];
+  indices.forEach((i) => {
+    const img = slides[i]?.querySelector("img");
     if (img && img.getAttribute("src")) fitHeroImage(img);
   });
+}
+
+function fitAllHeroImages() {
+  fitHeroWindow(heroIndex);
 }
 
 /**
@@ -1557,6 +1470,8 @@ function openHeroLightbox() {
     support: work.support || "",
     dimensions: work.dimensions || "",
     note: work.note || "",
+    section: sectionOf(work),
+    categories: categoriesOf(work).join(" "),
   }, {
     imageAlt: work.alt || work.title || "",
     positionLabel: slides.length > 1 ? `${heroIndex + 1} / ${slides.length}` : "",
@@ -1659,7 +1574,7 @@ function applyZoomTransform() {
     : "";
 }
 
-/** Plafond natif (jamais d’upscale). Repos : phys / true-size ; loupe : plein puits. */
+/** Plafond natif (jamais d’upscale). Repos : soft grille ; loupe : plein puits. */
 function applyNativeSizeCap({ forLoupe = false } = {}) {
   const nw = dialogImage.naturalWidth;
   const nh = dialogImage.naturalHeight;
@@ -1707,10 +1622,9 @@ function resetZoomChrome() {
   zoomDrag = null;
   zoomMoved = false;
   dialog.classList.remove("is-loupe");
-  dialogPhoto.classList.remove("is-zoomed", "is-loading-zoom", "is-panning", "is-true-size");
+  dialogPhoto.classList.remove("is-zoomed", "is-loading-zoom", "is-panning");
   dialogImage.classList.remove("is-zoomed");
   dialogImage.style.transform = "";
-  clearTrueSizeCss(dialogPhoto);
   clearNativeSizeCap();
   applyLoupeZoomMax(1);
   if (dialogLoupe) {
@@ -1895,7 +1809,7 @@ function fadeDetailIn() {
     if (!lightboxZoomed) applyNativeSizeCap();
     requestAnimationFrame(() => {
       if (token !== detailToken) return;
-      // Re-measure well after layout — true-size needs real photo box.
+      // Re-measure well after layout (soft sizing).
       if (!lightboxZoomed && !lightboxZoomLoading) applyLightboxPhysDisplay();
       if (prefersReduce()) {
         dialogImage.classList.remove("is-entering");
@@ -1926,7 +1840,6 @@ function fillDialogFromDataset(data, { imageAlt = "", positionLabel = "", navEna
   lightboxOriginalSrc =
     rawOriginal && rawOriginal !== lightboxDisplaySrc ? rawOriginal : "";
   lightboxSizeProps = physicalSizeProps(data.dimensions || "");
-  clearTrueSizeCss(dialogPhoto);
   clearNativeSizeCap();
   applyLightboxPhysDisplay();
   dialogImage.src = lightboxDisplaySrc;
@@ -2100,7 +2013,6 @@ dialog.addEventListener("close", () => {
   clearLoupeChromeIdle();
   loupeChromeNodes().forEach((node) => node.classList.remove("is-idle-hidden"));
   syncLoupeAvailability();
-  clearTrueSizeCss(dialogPhoto);
   lightboxSource = "grid";
   if (opener) opener.focus();
 });

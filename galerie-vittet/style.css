@@ -1,3 +1,148 @@
+/* Self-hosted DM Sans + Playfair Display (latin / latin-ext, font-display: swap). */
+@font-face {
+  font-family: "DM Sans";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("fonts/dm-sans-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "DM Sans";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("fonts/dm-sans-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "DM Sans";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("fonts/dm-sans-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "DM Sans";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("fonts/dm-sans-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "DM Sans";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("fonts/dm-sans-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "DM Sans";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("fonts/dm-sans-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Playfair Display";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("fonts/playfair-display-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "Playfair Display";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("fonts/playfair-display-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Playfair Display";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("fonts/playfair-display-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "Playfair Display";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("fonts/playfair-display-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Playfair Display";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("fonts/playfair-display-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "Playfair Display";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("fonts/playfair-display-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Playfair Display";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("fonts/playfair-display-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "Playfair Display";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("fonts/playfair-display-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* =============================================================================
+ * Galerie Vittet — style.css
+ * Map (search banners):
+ *   A. Fonts (self-host woff2)
+ *   B. Tokens (:root) — --paper / --stage / --lightbox-well / --hero-ar
+ *   C. Base + shared surfaces / type
+ *   D. Header (full-bleed over hero)
+ *   E. Hero / carousel
+ *   F. Collection grid + phys size
+ *   G. About
+ *   H. Lightbox / loupe
+ *   I. Breakpoints: 1100 → 980 → 900 → 700 (progressive; 700 owns phone)
+ *   J. Entrance / reveal motion
+ *   K. prefers-reduced-motion
+ * Do not big-bang split into files yet — tokens must stay one source of truth.
+ * ============================================================================= */
+
+/* —— B. Tokens (:root) —— */
 :root {
   /*
    * Tokens — edit here for site-wide evolution.
@@ -59,6 +204,7 @@
   --page-pad-lg: 3vw;
 
   /* —— Img enhance (SVG #img-warm-wb — no sepia) —— */
+  /* P2: keep filter; cost << image weight. Revisit only if mobile jank. */
   --img-contrast: 1.06;
   --img-brightness: 1.01;
   --img-saturate: 1.03;
@@ -76,21 +222,20 @@
     brightness(var(--img-hero-brightness))
     saturate(var(--img-saturate));
 
-  /* Phys size — lus par main.js (grille soft log ; lightbox true-size). */
+  /* Phys size — une seule méthode (peinture / miniature / Nicolle / search).
+   * Grille + lightbox : aspect × soft log (plein cadre si edge ≥ ref). */
   --size-ref-cm: 24;          /* plein cadre dès grand côté ≥ ref */
   --size-log-k: 0.8;          /* ↑k → petites plus proches du max */
-  --size-min-scale: 0.9;      /* plancher soft (~90 %) */
+  --size-min-scale: 0.62;     /* plancher soft — laisse voir les miniatures */
   --loupe-small-edge-cm: 15;  /* seuil loupe */
   --loupe-small-max: 1.2;     /* plafond < seuil */
   --loupe-max: 1.8;           /* plafond ≥ seuil */
-  --true-size-max-cm: 30;     /* lightbox : cm→px si grand côté < seuil */
   --phys-w: 1;
   --phys-h: 1;
   --phys-soft: 1;
-  --true-w-px: 0px;
-  --true-h-px: 0px;
 }
 
+/* —— C. Base + shared surfaces / type —— */
 * { box-sizing: border-box; }
 
 html { scroll-behavior: smooth; }
@@ -185,6 +330,7 @@ section { scroll-margin-top: 48px; }
   outline-offset: 3px;
 }
 
+/* —— D. Header (full-bleed over hero) —— */
 /* Full-bleed hero header: brand + contact fused over the carousel photo plane. */
 .site-hero {
   position: relative;
@@ -737,17 +883,19 @@ footer a {
 .hero-stage {
   position: relative;
   min-width: 0;
-  /* Boîte 16:9 verrouillée = cadre crop atelier ; centrée si l’écran est plus large. */
-  width: min(100%, calc(100dvh * 16 / 9));
-  aspect-ratio: var(--hero-ar);
+  /* Plein viewport — pas de bandes latérales quand la fenêtre s’élargit. */
+  width: 100%;
+  aspect-ratio: auto;
   height: auto;
-  max-height: 100dvh;
-  min-height: 0;
-  margin-inline: auto;
+  max-height: none;
+  min-height: 100dvh;
+  min-height: 100svh;
+  margin-inline: 0;
   isolation: isolate;
   background: var(--stage);
 }
 
+/* —— E. Hero / carousel —— */
 /* Avant /api/oeuvres : cadre stage seul — pas de faux carousel 01–04. */
 .hero-stage.is-pending .hero-controls {
   visibility: hidden;
@@ -815,38 +963,17 @@ footer a {
 }
 
 /*
- * Dérivé carousel (cadre atelier) : rupture totale avec la règle cover ci-dessus.
- * width/height 100% + object-fit:cover se chevauchaient et re-zoomaient le bitmap.
- * Ici : boîte pleine scène + contain uniquement — 100 % du crop, zéro 2ᵉ coupe.
+ * Dérivé carousel : cover plein cadre (même règle que les autres slides).
+ * Priorité = remplir la fenêtre ; léger recadrage acceptable vs bandes --stage.
  */
 .hero-slide[data-carousel-crop="1"] img,
-.hero-slide[data-carousel-crop="1"] .art-hero,
-.hero-slide[data-carousel-crop="1"].is-active img,
-.hero-slide[data-carousel-crop="1"].is-active .art-hero,
-.hero-slide img[data-carousel-crop="1"],
-.hero-slide .art-hero[data-carousel-crop="1"],
-.hero-slide.is-active img[data-carousel-crop="1"],
-.hero-slide.is-active .art-hero[data-carousel-crop="1"] {
+.hero-slide[data-carousel-crop="1"] .art-hero {
   width: 100%;
   height: 100%;
   max-width: none;
   max-height: none;
-  object-fit: contain;
-  object-position: center center;
-}
-
-@media (max-width: 700px) {
-  .hero-slide[data-carousel-crop="1"] img,
-  .hero-slide[data-carousel-crop="1"] .art-hero,
-  .hero-slide[data-carousel-crop="1"].is-active img,
-  .hero-slide[data-carousel-crop="1"].is-active .art-hero,
-  .hero-slide img[data-carousel-crop="1"],
-  .hero-slide .art-hero[data-carousel-crop="1"],
-  .hero-slide.is-active img[data-carousel-crop="1"],
-  .hero-slide.is-active .art-hero[data-carousel-crop="1"] {
-    object-fit: cover;
-    object-position: center bottom;
-  }
+  object-fit: cover;
+  object-position: center bottom;
 }
 
 /* Caption DOM kept for #hero-live / a11y; not painted on the photo (herocaption0). */
@@ -945,6 +1072,7 @@ footer a {
   outline-offset: 2px;
 }
 
+/* —— F. Collection grid + phys size —— */
 .collection {
   padding: 52px var(--page-pad) 80px;
 }
@@ -999,11 +1127,10 @@ footer a {
 }
 
 .art-grid {
-  display: grid;
-  /* Page 1: 3×5 (15). From page 2: 3×6 (18) with gallery hidden. */
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 40px 14px;
-  align-items: start;
+  /* Une grille pour toutes les sections (+ search) : colonnes CSS verticales. */
+  display: block;
+  column-count: 3;
+  column-gap: 14px;
   min-height: 520px;
 }
 
@@ -1014,6 +1141,9 @@ html.collection-page-deep .art-grid {
 .art-grid.is-loading { min-height: 640px; }
 
 .art-skeleton {
+  break-inside: avoid;
+  width: 100%;
+  margin: 0 0 68px;
   aspect-ratio: 4 / 3;
   /* --shade is skeleton-only; never used as image letterbox. */
   background:
@@ -1024,6 +1154,13 @@ html.collection-page-deep .art-grid {
 }
 
 .art-card {
+  break-inside: avoid;
+  page-break-inside: avoid;
+  -webkit-column-break-inside: avoid;
+  display: inline-block;
+  width: 100%;
+  vertical-align: top;
+  margin: 0 0 68px;
   min-width: 0;
   opacity: 0;
   transform: translateY(8px);
@@ -1038,42 +1175,32 @@ html.collection-page-deep .art-grid {
 .art-open {
   position: relative;
   width: 100%;
-  aspect-ratio: 4 / 3;
+  height: auto;
+  min-height: 0;
   border: 0;
   padding: 0;
-  display: block;
-  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: visible;
   cursor: zoom-in;
-  container-type: size;
+  container-type: inline-size;
 }
 
-/* Fit cellule (cqi/cqb) × --phys-soft ; aspect --phys-w/h (long = 1). */
+/* Soft / aspect = largeur de colonne. */
 .art-open .art-preview {
-  --fit: min(
-    calc(100cqi / max(var(--phys-w, 1), 0.001)),
-    calc(100cqb / max(var(--phys-h, 1), 0.001))
-  );
-  position: absolute;
-  inset: 2px;
-  width: calc(var(--phys-w, 1) * var(--fit) * var(--phys-soft, 1));
-  height: calc(var(--phys-h, 1) * var(--fit) * var(--phys-soft, 1));
-  max-width: calc(100% - 4px);
-  max-height: calc(100% - 4px);
-  margin: auto;
+  display: block;
+  width: calc(var(--phys-w, 1) * var(--phys-soft, 1) * 100cqi);
+  height: calc(var(--phys-h, 1) * var(--phys-soft, 1) * 100cqi);
+  max-width: 100%;
+  margin: 0 auto;
   object-fit: contain;
-  filter: var(--img-enhance);
-  transition: transform .45s ease, box-shadow .45s ease;
-  transform-origin: center center;
+  transition: transform .3s ease;
 }
 
-/* Hover : soulèvement + ombre diffuse (guidance macOS — large blur, low alpha). */
 .art-open:hover .art-preview,
 .art-open:focus-visible .art-preview {
-  transform: translateY(-3px);
-  box-shadow:
-    0 2px 6px rgba(0, 0, 0, .03),
-    0 8px 24px rgba(0, 0, 0, .05),
-    0 18px 48px rgba(0, 0, 0, .06);
+  transform: translateY(-4px);
 }
 
 .art-detail {
@@ -1085,7 +1212,6 @@ html.collection-page-deep .art-grid {
   object-fit: contain;
   object-position: center;
 }
-
 
 .art-meta {
   padding-top: 14px;
@@ -1177,12 +1303,14 @@ html.collection-page-deep .art-grid {
   font-size: var(--type-meta);
 }
 
-/* #galerie — vignette à gauche + texte à droite ; façade/salle même taille, un peu rapprochées */
+/* #galerie — texte + façade/salle (portrait retiré) */
+/* —— G. About —— */
 .about {
   --gal-pad-block: 64px;
-  /* Même hauteur qu’avant (triptyque) ; gap un peu plus serré que space-between. */
-  --gal-photo-gap: clamp(28px, 3.2vw, 52px);
-  --gal-ar-sum: 4.04;
+  /* Écart façade / salle — un cran au-dessus de l’ancien ~28–52. */
+  --gal-photo-gap: clamp(64px, 8vw, 112px);
+  /* façade (~1.45) + salle (~1.93) — portrait Claude retiré */
+  --gal-ar-sum: 3.39;
   --gal-photo-h: min(
     405px,
     calc(
@@ -1190,7 +1318,6 @@ html.collection-page-deep .art-grid {
         var(--gal-ar-sum) * 1.2
     )
   );
-  --gal-vignette-h: clamp(220px, 28vw, 320px);
   display: flex;
   flex-direction: column;
   gap: clamp(28px, 3.5vw, 40px);
@@ -1212,33 +1339,24 @@ html.collection-page-deep .section-ornament {
 
 .about-intro {
   --copy-head-gap: 8px;
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  grid-template-areas:
-    "head head"
-    "vignette body";
-  column-gap: clamp(28px, 4vw, 48px);
-  row-gap: 16px;
-  align-items: start;
+  display: block;
   width: 100%;
   max-width: 1100px;
 }
 
 .about-copy-head {
-  grid-area: head;
   display: grid;
   gap: var(--copy-head-gap);
   align-content: start;
   text-align: left;
+  margin-bottom: 16px;
 }
 
 .about-copy-body {
-  grid-area: body;
   display: grid;
   gap: 14px;
   width: 100%;
   max-width: 62ch;
-  justify-self: start;
 }
 
 .about-copy-body > p {
@@ -1252,24 +1370,6 @@ html.collection-page-deep .section-ornament {
 
 .about-copy-body > p:first-child {
   text-indent: 0;
-}
-
-.about-vignette {
-  grid-area: vignette;
-  margin: 0;
-  line-height: 0;
-  align-self: start;
-  justify-self: start;
-}
-
-.about-vignette img {
-  display: block;
-  height: var(--gal-vignette-h);
-  width: auto;
-  max-width: min(220px, 32vw);
-  object-fit: contain;
-  object-position: top center;
-  background: transparent;
 }
 
 .about-gallery {
@@ -1338,6 +1438,7 @@ footer {
   border-bottom-color: currentColor;
 }
 
+/* —— H. Lightbox / loupe —— */
 .lightbox {
   border: 0;
   padding: 0;
@@ -1429,8 +1530,9 @@ footer {
 
 .lightbox-photo img.art-detail {
   background: var(--lightbox-well);
-  width: calc(var(--phys-w, 1) * 100cqmin);
-  height: calc(var(--phys-h, 1) * 100cqmin);
+  /* Même proportion + soft que la grille (--phys-soft). */
+  width: calc(var(--phys-w, 1) * var(--phys-soft, 1) * 100cqmin);
+  height: calc(var(--phys-h, 1) * var(--phys-soft, 1) * 100cqmin);
   max-width: 100%;
   max-height: 100%;
   object-fit: contain;
@@ -1439,25 +1541,20 @@ footer {
   filter: var(--img-enhance);
   transition: opacity .65s ease;
   transform-origin: center center;
-  will-change: transform;
   user-select: none;
   -webkit-user-drag: none;
 }
 
-/* Petites : 1 cm Atelier ≈ 1 cm écran (px mesurés) ; plafonné au puits. */
-.lightbox-photo.is-true-size img.art-detail {
-  width: var(--true-w-px);
-  height: var(--true-h-px);
-  max-width: 100%;
-  max-height: 100%;
-}
-
-/* Loupe : plein puits (phys / true-size ignorés) ; max* inline via applyNativeSizeCap. */
+/* Loupe : plein puits (soft ignoré) ; max* inline via applyNativeSizeCap. */
 .lightbox.is-loupe .lightbox-photo img.art-detail,
 .lightbox-photo.is-zoomed img.art-detail,
 .lightbox-photo.is-loading-zoom img.art-detail {
   width: auto;
   height: auto;
+}
+
+.lightbox-photo.is-zoomed img.art-detail {
+  will-change: transform;
 }
 
 .lightbox-photo img.art-detail.is-entering {
@@ -1737,8 +1834,12 @@ footer {
   100% { background-position: -40% 0, 0 0; }
 }
 
+/* —— I. Breakpoints (1100 → 980 → 900 → 700) —— */
+/* Each step only adds overrides; phone layout lives entirely in 700. */
 @media (max-width: 1100px) {
-  .art-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 36px 12px; }
+  .art-grid { column-count: 3; column-gap: 12px; }
+  .art-card,
+  .art-skeleton { margin-bottom: 64px; }
   .header {
     column-gap: 18px;
   }
@@ -1755,8 +1856,10 @@ footer {
 @media (max-width: 980px) {
   /* Hero reste 16:9 (même cadre crop) — pas de min-height plein écran. */
   .collection { padding: 44px var(--page-pad) 64px; }
-  /* Tablet: still two columns; phone (≤700) collapses to one. */
-  .art-grid { grid-template-columns: 1fr 1fr; gap: 32px 12px; }
+  /* Tablet: two vertical columns; phone (≤700) collapses to one. */
+  .art-grid { column-count: 2; column-gap: 12px; }
+  .art-card,
+  .art-skeleton { margin-bottom: 60px; }
   .header {
     /* Keep brand | contact like desktop — do not strip contact block. */
     column-gap: 22px;
@@ -1776,6 +1879,7 @@ footer {
     font-size: var(--type-sm);
   }
   .about {
+    --gal-photo-gap: clamp(40px, 5.5vw, 72px);
     --gal-photo-h: min(
       343px,
       calc(
@@ -1783,7 +1887,6 @@ footer {
           var(--gal-ar-sum) * 1.2
       )
     );
-    --gal-vignette-h: clamp(200px, 26vw, 280px);
     padding: 56px var(--page-pad-lg) 56px;
   }
   /* Photo row flexes; fiche sits on content height (not the reverse). */
@@ -1867,6 +1970,11 @@ footer {
   }
 
   /* —— Hero mobile: plein écran (crops en cover via JS) —— */
+  .hero-slide[data-carousel-crop="1"] img,
+  .hero-slide[data-carousel-crop="1"] .art-hero {
+    object-fit: cover;
+    object-position: center bottom;
+  }
   .hero-stage {
     width: 100%;
     aspect-ratio: auto;
@@ -2058,39 +2166,22 @@ footer {
     width: 100%;
   }
   .art-grid {
-    grid-template-columns: 1fr;
-    gap: 28px 0;
+    column-count: 1;
+    column-gap: 0;
     min-height: 240px;
   }
+  .art-card,
+  .art-skeleton { margin-bottom: 52px; }
   /* Image flows — caption under; soft × min(92vw, 640px). */
   .art-open {
-    aspect-ratio: unset;
-    height: auto;
-    min-height: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    overflow: visible;
     container-type: normal;
   }
   .art-open .art-preview {
     --mobile-ref: min(92vw, 640px);
-    position: static;
-    inset: auto;
-    left: auto;
-    top: auto;
-    display: block;
     width: calc(var(--mobile-ref) * var(--phys-w, 1) * var(--phys-soft, 1));
     height: calc(var(--mobile-ref) * var(--phys-h, 1) * var(--phys-soft, 1));
     max-width: 100%;
     max-height: calc(var(--mobile-ref) * var(--phys-soft, 1));
-    margin: 0 auto;
-    object-fit: contain;
-    transform: none;
-  }
-  .art-open:hover .art-preview,
-  .art-open:focus-visible .art-preview {
-    transform: translateY(-3px);
   }
   .art-meta {
     padding-top: 6px;
@@ -2123,10 +2214,10 @@ footer {
   }
   .search-status.is-empty { font-size: 22px; }
 
-  /* —— Galerie about: vignette gauche + texte ; photos même taille —— */
+  /* —— Galerie about: texte + photos écartées (sans portrait) —— */
   .about {
     --gal-pad-block: 36px;
-    --gal-photo-gap: 20px;
+    --gal-photo-gap: 28px;
     --gal-photo-h: min(
       206px,
       calc(
@@ -2134,24 +2225,14 @@ footer {
           var(--gal-ar-sum) * 1.2
       )
     );
-    --gal-vignette-h: 168px;
     padding: 36px var(--page-pad) 44px;
     gap: 22px;
   }
   .about-intro {
-    grid-template-columns: auto minmax(0, 1fr);
-    grid-template-areas:
-      "head head"
-      "vignette body";
-    column-gap: 16px;
-    row-gap: 12px;
     max-width: none;
   }
   .about-copy-body {
     max-width: none;
-  }
-  .about-vignette img {
-    max-width: 110px;
   }
 
   footer { align-items: flex-start; }
@@ -2185,7 +2266,14 @@ footer {
     grid-template-rows: minmax(0, 1fr);
     height: 100%;
   }
+  /*
+   * Mobile well hugs the image (height:auto). container-type:size
+   * applies size containment, so height ignores content → 0 and the
+   * artwork vanishes (soft cqmin and overflow:hidden). Use inline-size
+   * so height can grow; size the img from cqi (width is definite).
+   */
   .lightbox-photo {
+    container-type: inline-size;
     max-height: min(72dvh, 100%);
     height: auto;
     min-height: 0;
@@ -2193,15 +2281,16 @@ footer {
   }
   .lightbox-photo.is-zoomed,
   .lightbox.is-loupe .lightbox-photo {
+    container-type: size; /* loupe needs a definite well again */
     max-height: none;
     height: 100%;
     min-height: 0;
   }
   .lightbox-photo img.art-detail {
+    width: calc(var(--phys-w, 1) * var(--phys-soft, 1) * 100cqi);
+    height: calc(var(--phys-h, 1) * var(--phys-soft, 1) * 100cqi);
+    max-width: 100%;
     max-height: min(72dvh, calc(100dvh - 168px));
-  }
-  .lightbox-photo.is-true-size img.art-detail {
-    max-height: min(72dvh, calc(100dvh - 168px), var(--true-h-px));
   }
   .lightbox.is-loupe .lightbox-photo img.art-detail {
     max-height: 100%;
@@ -2248,6 +2337,7 @@ footer {
   .lightbox-artist { font-size: 26px; }
 }
 
+/* —— J. Entrance / reveal motion —— */
 html.entrance .hero-stage {
   animation: enter .9s cubic-bezier(.22, .7, .2, 1) both;
   animation-delay: .08s;
@@ -2267,10 +2357,8 @@ html.motion [data-reveal].is-in {
 html.motion [data-reveal].art-card .art-preview {
   opacity: 0;
   transition:
-    opacity .9s ease calc(var(--reveal-delay, 0ms) + 90ms),
-    transform .45s ease,
-    box-shadow .45s ease,
-    filter .45s ease;
+    opacity .85s ease calc(var(--reveal-delay, 0ms) + 90ms),
+    transform .3s ease;
 }
 
 html.motion [data-reveal].art-card.is-in .art-preview {
@@ -2282,6 +2370,7 @@ html.motion [data-reveal].art-card.is-in .art-preview {
   to { opacity: 1; transform: none; }
 }
 
+/* —— K. prefers-reduced-motion —— */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   html.entrance .hero-stage,
@@ -2302,7 +2391,6 @@ html.motion [data-reveal].art-card.is-in .art-preview {
   .lightbox-photo img.art-detail,
   .lightbox-photo img.art-detail.is-entering,
   .lightbox-photo img.art-detail.is-zoomed,
-  .art-open,
   .art-open .art-preview,
   .art-card,
   .art-skeleton {
@@ -2312,9 +2400,4 @@ html.motion [data-reveal].art-card.is-in .art-preview {
     transition: none;
   }
   .hero-slide { transition: none; }
-  .art-open:hover .art-preview,
-  .art-open:focus-visible .art-preview {
-    transform: none;
-    box-shadow: none;
-  }
 }

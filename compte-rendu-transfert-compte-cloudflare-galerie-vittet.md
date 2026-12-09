@@ -9,8 +9,8 @@
 
 ## Fait
 - Lecture seule du compte Emmanuel, puis copie sur le compte Vittet.
-- 114 œuvres (101 visibles, 11 dans le carousel) et 347 images, identiques octet pour octet.
-- Le catalogue public et les images essayées sont les mêmes que sur l’ancien site.
+- La première copie venait d’une version trop ancienne. Elle a été remplacée par la version du 9 décembre 2026 (`softgrid1`), celle en ligne sur l’ancien site.
+- 114 œuvres (101 visibles, 11 dans le carousel) et 347 images.
 
 ## Source Emmanuel (intact)
 - https://galerie-vittet-preview.pages.dev/

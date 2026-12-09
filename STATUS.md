@@ -1,6 +1,6 @@
 # Transfert Galerie Vittet → compte Cloudflare dédié
 
-**Statut : copie en ligne sur le compte Vittet — l’ancien site Emmanuel est intact**
+**Statut : copie du jour (softgrid1, 9 déc. 2026) sur le compte Vittet — l’ancien site Emmanuel est intact**
 
 ## Herolazy1 — hero charge active + voisines seulement (2026-11-25)
 
