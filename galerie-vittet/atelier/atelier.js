@@ -48,6 +48,8 @@ const PREVIEW_TARGET_BYTES = 90_000;
  */
 const CAROUSEL_AR = 16 / 9;
 const CAROUSEL_AR_LOG_THRESHOLD = 0.22;
+/** Bandeau une de section : pleine largeur, moitié de la hauteur d’un cadre 16:9. */
+const UNE_AR = 32 / 9;
 const CAROUSEL_MAX_EDGE = 1680;
 const CAROUSEL_ENCODE_QUALITY = 0.78;
 const CAROUSEL_TARGET_BYTES = 200_000;
@@ -82,6 +84,30 @@ const CATEGORY_LABELS = {
   dessin: "Dessins & gouaches",
 };
 const CATEGORY_KEYS = ["peinture", "miniature", "aquarelle", "dessin"];
+
+function foldArtistName(value) {
+  return String(value || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+}
+
+/** Même règle que la vitrine : Nicolle, puis dessin, miniature, peinture. */
+function atelierSectionOf(work) {
+  const artist = foldArtistName(work && work.artist);
+  if (artist.includes("nicolle") && artist.includes("victor")) return "nicolle";
+  const cats = (Array.isArray(work && work.categories) ? work.categories : []).map((item) =>
+    String(item).toLowerCase()
+  );
+  if (cats.includes("dessin")) return "dessin";
+  if (cats.includes("miniature")) return "miniature";
+  if (cats.includes("peinture")) return "peinture";
+  const text = `${(work && work.note) || ""} ${(work && work.support) || ""} ${(work && work.title) || ""} ${(work && work.id) || ""}`.toLowerCase();
+  if (text.includes("miniature")) return "miniature";
+  return "peinture";
+}
 
 /** Labels FR des champs Artlogic (artiste, titre, note, …) — plafonds longs. */
 const META_FIELDS = [
@@ -758,6 +784,10 @@ function cropLabel(work) {
   return work && work.carousel_image ? "Recadré" : "Recadrer pour le carousel";
 }
 
+function uneLabel(work) {
+  return work && work.section_une_image ? "Recadré" : "Recadrer la une";
+}
+
 function loadBitmap(file) {
   return new Promise((resolve, reject) => {
     const url = URL.createObjectURL(file);
@@ -1304,6 +1334,11 @@ function carouselMediaUrl(work) {
   return mediaUrl(work.carousel_image, work.updated_at || "");
 }
 
+function uneMediaUrl(work) {
+  if (!work || !work.section_une_image) return "";
+  return mediaUrl(work.section_une_image, work.updated_at || "");
+}
+
 function isFrontOrderMode() {
   return librarySort === SORT_ORDER;
 }
@@ -1752,6 +1787,9 @@ function mergeLibraryWork(workId, payload, fallback = {}) {
   if (prev && !merged.carousel_image && prev.carousel_image) {
     merged.carousel_image = prev.carousel_image;
   }
+  if (prev && !merged.section_une_image && prev.section_une_image) {
+    merged.section_une_image = prev.section_une_image;
+  }
   if (idx >= 0) libraryWorks[idx] = merged;
   return merged;
 }
@@ -1783,6 +1821,8 @@ const cropImage = document.getElementById("carousel-crop-image");
 const cropZoom = document.getElementById("carousel-crop-zoom");
 const cropStatus = document.getElementById("carousel-crop-status");
 const cropLead = document.getElementById("carousel-crop-lead");
+const cropTitle = document.getElementById("carousel-crop-title");
+const cropHint = document.getElementById("carousel-crop-hint");
 const cropConfirmBtn = document.getElementById("carousel-crop-confirm");
 const cropCancelBtn = document.getElementById("carousel-crop-cancel");
 
@@ -1814,7 +1854,7 @@ function resetCropSession() {
     cropImage.style.width = "";
     cropImage.style.height = "";
   }
-  cropFrame?.classList.remove("is-dragging");
+  cropFrame?.classList.remove("is-dragging", "is-une");
   if (cropStatus) cropStatus.textContent = "";
   if (cropZoom) cropZoom.value = "100";
   setCropBusy(false);
@@ -1842,7 +1882,11 @@ function clampCropPan() {
 
 function syncCropBaseSize() {
   if (!cropSession || !cropFrame) return;
-  if (cropFrame) cropFrame.style.aspectRatio = `${CAROUSEL_AR}`;
+  const aspect = cropSession.aspect || CAROUSEL_AR;
+  if (cropFrame) {
+    cropFrame.style.aspectRatio = `${aspect}`;
+    cropFrame.classList.toggle("is-une", cropSession.kind === "une");
+  }
   const cover = Math.max(
     cropFrame.clientWidth / cropSession.nw,
     cropFrame.clientHeight / cropSession.nh
@@ -1905,9 +1949,27 @@ function bindCropInteractions() {
   });
 }
 
-function setCropLead(work) {
-  if (!cropLead) return;
-  cropLead.textContent = `« ${work.title || work.id} » — cadre 16:9 (comme le carousel). Le hero affiche ce cadre en entier.`;
+function setCropCopy(work, kind) {
+  const title = work.title || work.id;
+  if (kind === "une") {
+    if (cropTitle) cropTitle.textContent = "Recadrage une de section";
+    if (cropLead) {
+      cropLead.textContent = `« ${title} » — cadre large, moitié de la hauteur du carousel.`;
+    }
+    if (cropHint) {
+      cropHint.textContent =
+        "Glissez pour cadrer. Validez pour enregistrer uniquement la une de section.";
+    }
+    return;
+  }
+  if (cropTitle) cropTitle.textContent = "Recadrage carousel";
+  if (cropLead) {
+    cropLead.textContent = `« ${title} » — cadre 16:9 (comme le carousel). Le hero affiche ce cadre en entier.`;
+  }
+  if (cropHint) {
+    cropHint.textContent =
+      "Glissez pour cadrer. Validez pour enregistrer uniquement le dérivé carousel.";
+  }
 }
 
 function canvasToBlob(canvas, type, quality) {
@@ -1973,6 +2035,21 @@ function encodeCarouselCropBlob() {
   });
 }
 
+function applyUneWorkUpdate(work, payload) {
+  const raw = payload.work || payload || {};
+  const updated =
+    normalizeWork(raw) ||
+    {
+      ...work,
+      section_une_image: raw.section_une_image || work.section_une_image,
+      updated_at: raw.updated_at || work.updated_at || "",
+    };
+  const idx = libraryWorks.findIndex((w) => w.id === work.id);
+  if (idx >= 0) libraryWorks[idx] = { ...libraryWorks[idx], ...updated };
+  Object.assign(work, updated);
+  return updated;
+}
+
 function applyCarouselWorkUpdate(work, payload) {
   const raw = payload.work || payload || {};
   const updated =
@@ -1988,8 +2065,8 @@ function applyCarouselWorkUpdate(work, payload) {
   return updated;
 }
 
-/** Ouvre le recadreur. true si un crop a été enregistré. */
-function openCarouselCropper(work) {
+/** Ouvre le recadreur. true si un crop a été enregistré. kind: carousel | une */
+function openCarouselCropper(work, kind = "carousel") {
   return new Promise(async (resolve) => {
     if (!cropDialog || !cropImage || !cropFrame) {
       resolve(false);
@@ -2001,11 +2078,12 @@ function openCarouselCropper(work) {
       return;
     }
 
+    const cropKind = kind === "une" ? "une" : "carousel";
     resetCropSession();
     bindCropInteractions();
     setCropBusy(false);
     if (cropStatus) cropStatus.textContent = "Chargement de l’image…";
-    setCropLead(work);
+    setCropCopy(work, cropKind);
 
     let settled = false;
     let saving = false;
@@ -2058,6 +2136,8 @@ function openCarouselCropper(work) {
         dragX: 0,
         dragY: 0,
         abort,
+        kind: cropKind,
+        aspect: cropKind === "une" ? UNE_AR : CAROUSEL_AR,
       };
       cropImage.src = objectUrl;
       cropImage.alt = work.alt || work.title || "";
@@ -2098,9 +2178,10 @@ function openCarouselCropper(work) {
           if (!blob || blob.size > MAX_BYTES) throw new Error("encode");
           if (settled) return;
           const body = new FormData();
-          body.set("carousel", blob, `carousel.${extensionFor(blob)}`);
+          const field = cropKind === "une" ? "une" : "carousel";
+          body.set(field, blob, `${field}.${extensionFor(blob)}`);
           const put = await fetch(
-            `api/oeuvres/${encodeURIComponent(work.id)}/carousel`,
+            `api/oeuvres/${encodeURIComponent(work.id)}/${field}`,
             {
               method: "POST",
               body,
@@ -2111,7 +2192,8 @@ function openCarouselCropper(work) {
           );
           const payload = await put.json().catch(() => ({}));
           if (!put.ok) throw new Error(payload.error || `HTTP ${put.status}`);
-          applyCarouselWorkUpdate(work, payload);
+          if (cropKind === "une") applyUneWorkUpdate(work, payload);
+          else applyCarouselWorkUpdate(work, payload);
           finish(true);
         } catch (error) {
           if (settled) return;
@@ -2590,7 +2672,14 @@ function workItem(work) {
   carouselInput.dataset.edit = "carousel";
   carouselInput.checked = !!work.carousel;
   carouselLabel.append(carouselInput, document.createTextNode(" Carousel"));
-  flags.append(exposeLabel, carouselLabel);
+  const uneLabelEl = document.createElement("label");
+  uneLabelEl.className = "edit-une";
+  const uneInput = document.createElement("input");
+  uneInput.type = "checkbox";
+  uneInput.dataset.edit = "section-une";
+  uneInput.checked = !!work.section_une;
+  uneLabelEl.append(uneInput, document.createTextNode(" Une de section"));
+  flags.append(exposeLabel, carouselLabel, uneLabelEl);
   editor.append(flags);
 
   const cropTools = document.createElement("div");
@@ -2679,6 +2768,72 @@ function workItem(work) {
     if (await openCarouselCropper(work)) renderLibrary();
   });
 
+  const uneTools = document.createElement("div");
+  uneTools.className = "edit-carousel-tools edit-une-tools";
+  uneTools.hidden = !work.section_une;
+  const uneThumbLink = document.createElement("a");
+  uneThumbLink.className = "carousel-crop-thumb-link";
+  uneThumbLink.target = "_blank";
+  uneThumbLink.rel = "noopener";
+  uneThumbLink.hidden = !work.section_une_image;
+  uneThumbLink.setAttribute(
+    "aria-label",
+    `Voir la une de « ${work.title || work.id} »`
+  );
+  const uneThumb = document.createElement("img");
+  uneThumb.className = "carousel-crop-thumb une-crop-thumb";
+  uneThumb.alt = "";
+  uneThumb.loading = "lazy";
+  uneThumb.decoding = "async";
+  if (work.section_une_image) {
+    const uneUrl = uneMediaUrl(work);
+    uneThumbLink.href = uneUrl;
+    uneThumb.src = uneUrl;
+  }
+  uneThumbLink.append(uneThumb);
+  const uneNeeded = document.createElement("span");
+  uneNeeded.className = "carousel-crop-needed";
+  uneNeeded.hidden = !(work.section_une && !work.section_une_image);
+  uneNeeded.textContent = "Recadrage à faire";
+  const uneBtn = document.createElement("button");
+  uneBtn.type = "button";
+  uneBtn.className = "button button-quiet";
+  uneBtn.textContent = uneLabel(work);
+  uneTools.append(uneThumbLink, uneBtn, uneNeeded);
+  editor.append(uneTools);
+
+  const syncUneThumb = () => {
+    const url = uneMediaUrl(work);
+    if (!url) {
+      uneThumbLink.hidden = true;
+      uneThumb.removeAttribute("src");
+      uneThumbLink.removeAttribute("href");
+      return;
+    }
+    uneThumbLink.hidden = false;
+    uneThumbLink.href = url;
+    uneThumb.src = url;
+  };
+
+  const refreshUneChrome = () => {
+    const on = !!uneInput.checked;
+    uneTools.hidden = !on;
+    uneBtn.textContent = uneLabel(work);
+    uneNeeded.hidden = !on || !!work.section_une_image;
+    syncUneThumb();
+  };
+
+  const maybePromptUneCrop = async () => {
+    if (!uneInput.checked || work.section_une_image) return;
+    if (!sourcePathForCrop(work)) return;
+    if (await openCarouselCropper(work, "une")) renderLibrary();
+  };
+
+  uneBtn.addEventListener("click", async () => {
+    if (await openCarouselCropper(work, "une")) renderLibrary();
+  });
+
+  refreshUneChrome();
   refreshCropChrome();
 
   const actions = document.createElement("div");
@@ -2764,6 +2919,44 @@ function workItem(work) {
     if (carousel) await maybePromptCrop();
   });
 
+  uneInput.addEventListener("change", async () => {
+    const sectionUne = !!uneInput.checked;
+    const ok = await autosaveWorkFlags(
+      work,
+      item,
+      saveStatus,
+      { section_une: sectionUne },
+      { busyEl: uneInput }
+    );
+    if (!ok) {
+      uneInput.checked = !sectionUne;
+      refreshUneChrome();
+      return;
+    }
+    if (sectionUne) {
+      const section = atelierSectionOf(work);
+      libraryWorks.forEach((other) => {
+        if (other.id === work.id || !other.section_une) return;
+        if (atelierSectionOf(other) !== section) return;
+        other.section_une = false;
+      });
+      document.querySelectorAll('input[data-edit="section-une"]').forEach((input) => {
+        const id = input.closest("li")?.dataset.id;
+        if (!id || id === work.id) return;
+        const other = libraryWorks.find((entry) => entry.id === id);
+        if (!other) return;
+        input.checked = !!other.section_une;
+        const tools = input.closest(".edit-flags")?.parentElement?.querySelector(".edit-une-tools");
+        if (tools && !other.section_une) tools.hidden = true;
+      });
+      if (!work.exposed && saveStatus) {
+        saveStatus.textContent = "Visible sur le site seulement si l’œuvre est exposée.";
+      }
+    }
+    refreshUneChrome();
+    if (sectionUne) await maybePromptUneCrop();
+  });
+
   if (isAjout(work) && work.image) {
     const originalLink = document.createElement("a");
     originalLink.className = "button-quiet";
@@ -2843,6 +3036,8 @@ function normalizeWork(raw) {
   const web = typeof raw.web === "string" ? raw.web : "";
   const carousel_image =
     typeof raw.carousel_image === "string" ? raw.carousel_image : "";
+  const section_une_image =
+    typeof raw.section_une_image === "string" ? raw.section_une_image : "";
   if (!id || !preview || !LIBRARY_ID_PATTERN.test(id)) return null;
 
   const isEx = EXPOSEE_ID_PATTERN.test(id);
@@ -2857,6 +3052,12 @@ function normalizeWork(raw) {
   ) {
     return null;
   }
+  if (
+    section_une_image &&
+    !section_une_image.startsWith("images/ajouts/une/")
+  ) {
+    return null;
+  }
 
   return {
     ...raw,
@@ -2865,6 +3066,7 @@ function normalizeWork(raw) {
     web,
     preview,
     carousel_image,
+    section_une_image,
     source: isEx ? "exposee" : "ajout",
     order: Number(raw.order) || (isEx ? 0 : 1000),
     categories: Array.isArray(raw.categories) ? raw.categories : [],
@@ -2880,6 +3082,7 @@ function normalizeWork(raw) {
     updated_at: raw.updated_at || raw.created_at || "",
     exposed: raw.exposed === true || raw.exposed === 1,
     carousel: raw.carousel === true || raw.carousel === 1,
+    section_une: raw.section_une === true || raw.section_une === 1,
   };
 }
 

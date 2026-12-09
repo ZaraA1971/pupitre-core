@@ -58,7 +58,7 @@ Chaque fiche permet de :
 | Action | Effet |
 |---|---|
 | Modifier le texte puis **Enregistrer** | Sauve artiste, titre, note, dimensions… |
-| Cocher / décocher **Exposée**, **Carousel**, catégories | Pris en compte **tout de suite** (pas besoin d’Enregistrer) |
+| Cocher / décocher **Exposée**, **Carousel**, **Une de section**, catégories | Pris en compte **tout de suite** (pas besoin d’Enregistrer) |
 | **Remplacer** | Change la photo (garde le reste de la fiche) |
 | **Recadrer** (carousel) | Cadre uniquement la grande image du haut de page |
 | Supprimer | Retire l’œuvre |
@@ -72,7 +72,8 @@ Chaque fiche permet de :
 ### Coches
 
 - **Exposée** : visible sur le site.  
-- **Carousel** : dans le défilement d’images en haut (il faut aussi être exposée).  
+- **Carousel** : dans le défilement d’images en haut, sur Peintures (il faut aussi être exposée).  
+- **Une de section** : la photo du haut pour Miniatures, Nicolle ou Dessins & gouaches. Une seule par section. Le cadre est en pleine largeur, moitié moins haut que le carousel.  
 - Peinture / miniature / aquarelle / dessins & gouaches : onglets de la collection. Les dessins et gouaches ont leur section, après Nicolle.
 
 Ces coches s’enregistrent **dès que vous cliquez**.
@@ -91,6 +92,14 @@ Si l’œuvre est dans le carousel, un bouton **Recadrer** (ou **Recadré**) ouv
 1. Zoomez et glissez pour cadrer.  
 2. **Valider le recadrage**.  
 La photo dans la collection (grille) reste entière ; seul le haut de page utilise le recadrage.
+
+### Une de section
+
+Hors Peintures, le défilement du haut est remplacé par une seule photo.
+
+1. Cochez **Une de section** sur l’œuvre (elle doit aussi être exposée).  
+2. Cadrez dans le bandeau large, puis validez.  
+Une autre coche dans la même section remplace la précédente.
 
 ---
 

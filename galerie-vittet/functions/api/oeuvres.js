@@ -54,9 +54,11 @@ function publicWork(work) {
     original,
     preview: work.preview,
     carousel_image: work.carousel_image || "",
+    section_une_image: work.section_une_image || "",
     updated_at: work.updated_at || "",
     order: work.order || 0,
     carousel: !!work.carousel,
+    section_une: !!work.section_une,
   };
 }
 

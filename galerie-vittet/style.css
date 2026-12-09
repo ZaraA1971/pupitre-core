@@ -895,6 +895,16 @@ footer a {
   background: var(--stage);
 }
 
+/* Une de section : même plein cadre, moitié de la hauteur du carousel. */
+.hero-stage.is-section-une {
+  min-height: 50dvh;
+  min-height: 50svh;
+}
+
+.hero-stage.is-section-une .hero-controls {
+  display: none;
+}
+
 /* —— E. Hero / carousel —— */
 /* Avant /api/oeuvres : cadre stage seul — pas de faux carousel 01–04. */
 .hero-stage.is-pending .hero-controls {
