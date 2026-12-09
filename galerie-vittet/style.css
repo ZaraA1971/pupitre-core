@@ -1142,7 +1142,7 @@ html.collection-page-deep .art-grid {
 .art-skeleton {
   break-inside: avoid;
   width: 100%;
-  margin: 0 0 40px;
+  margin: 0 0 56px;
   aspect-ratio: 4 / 3;
   /* --shade is skeleton-only; never used as image letterbox. */
   background:
@@ -1159,7 +1159,7 @@ html.collection-page-deep .art-grid {
   display: inline-block;
   width: 100%;
   vertical-align: top;
-  margin: 0 0 40px;
+  margin: 0 0 56px;
   min-width: 0;
   opacity: 0;
   transform: translateY(8px);
@@ -1838,7 +1838,7 @@ footer {
 @media (max-width: 1100px) {
   .art-grid { column-count: 3; column-gap: 12px; }
   .art-card,
-  .art-skeleton { margin-bottom: 36px; }
+  .art-skeleton { margin-bottom: 52px; }
   .header {
     column-gap: 18px;
   }
@@ -1858,7 +1858,7 @@ footer {
   /* Tablet: two vertical columns; phone (≤700) collapses to one. */
   .art-grid { column-count: 2; column-gap: 12px; }
   .art-card,
-  .art-skeleton { margin-bottom: 32px; }
+  .art-skeleton { margin-bottom: 48px; }
   .header {
     /* Keep brand | contact like desktop — do not strip contact block. */
     column-gap: 22px;
@@ -2170,7 +2170,7 @@ footer {
     min-height: 240px;
   }
   .art-card,
-  .art-skeleton { margin-bottom: 28px; }
+  .art-skeleton { margin-bottom: 40px; }
   /* Image flows — caption under; soft × min(92vw, 640px). */
   .art-open {
     container-type: normal;

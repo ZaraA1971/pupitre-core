@@ -2,6 +2,13 @@
 
 **Statut : bloqué — attente API token du compte Vittet**
 
+## Gridair1 — aération verticale cartouches (2026-12-09)
+
+- Marges bas cartouches : 40→56 · 36→52 · 32→48 · mobile 28→40
+- Cache-bust `?v=20261209-gridair1`
+- Compte Emmanuel · sync-trees · deploy en cours
+- Prod https://galerie-vittet-preview.pages.dev/
+
 ## Cleanup11 — restes post-hover (2026-12-09)
 
 - Drop `position: relative` carte (reste fly-hover) ; reduced-motion allégé
