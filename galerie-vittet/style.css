@@ -1162,7 +1162,6 @@ html.collection-page-deep .art-grid {
   margin: 0 0 40px;
   min-width: 0;
   position: relative;
-  z-index: 0;
   opacity: 0;
   transform: translateY(8px);
   transition: opacity .55s ease, transform .55s ease;
@@ -1171,12 +1170,6 @@ html.collection-page-deep .art-grid {
 .art-card.is-in {
   opacity: 1;
   transform: none;
-}
-
-/* Colonnes : remonter la carte au survol pour peindre au-dessus des voisines. */
-.art-card:hover,
-.art-card:focus-within {
-  z-index: 4;
 }
 
 .art-open {
@@ -1194,6 +1187,8 @@ html.collection-page-deep .art-grid {
   cursor: zoom-in;
   /* Largeur de colonne connue ; hauteur = image (évite cqmin → 0). */
   container-type: inline-size;
+  /* Enhance sur le bouton — pas sur l’img : hover ne casse plus url(#filter). */
+  filter: var(--img-enhance);
 }
 
 /* Soft / aspect = largeur de colonne (même logique que la grille mobile). */
@@ -1207,25 +1202,23 @@ html.collection-page-deep .art-grid {
   max-height: none;
   margin: 0 auto;
   object-fit: contain;
-  filter: var(--img-enhance);
-  /* Pas de box-shadow ici : avec filter SVG ça lave l’image au hover. */
+  filter: none;
   transition:
     transform .4s cubic-bezier(.22, .7, .2, 1),
-    filter .4s ease;
+    box-shadow .4s ease;
   transform-origin: center center;
-  will-change: transform;
 }
 
 /*
- * Fly-hover : lift + drop-shadow dans le même filter (contour ovale OK,
- * pas de plaque rectangulaire / washout).
+ * Fly-hover : lift seul sur l’img + ombre sans toucher au filter SVG
+ * (sinon haut des colonnes 2–3 / ovales s’effaçaient sur fond crème).
  */
 .art-open:hover .art-preview,
 .art-open:focus-visible .art-preview {
   transform: translateY(-5px);
-  filter: var(--img-enhance)
-    drop-shadow(0 3px 6px rgba(0, 0, 0, .05))
-    drop-shadow(0 14px 28px rgba(0, 0, 0, .11));
+  box-shadow:
+    0 2px 6px rgba(0, 0, 0, .04),
+    0 12px 28px rgba(0, 0, 0, .1);
 }
 
 .art-detail {
@@ -2386,7 +2379,7 @@ html.motion [data-reveal].art-card .art-preview {
   transition:
     opacity .9s ease calc(var(--reveal-delay, 0ms) + 90ms),
     transform .4s cubic-bezier(.22, .7, .2, 1),
-    filter .4s ease;
+    box-shadow .4s ease;
 }
 
 html.motion [data-reveal].art-card.is-in .art-preview {
@@ -2432,6 +2425,6 @@ html.motion [data-reveal].art-card.is-in .art-preview {
   .art-open:hover .art-preview,
   .art-open:focus-visible .art-preview {
     transform: none;
-    filter: var(--img-enhance);
+    box-shadow: none;
   }
 }
