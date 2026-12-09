@@ -1,6 +1,6 @@
 # Transfert Galerie Vittet → compte Cloudflare dédié
 
-**Statut : bloqué — attente API token du compte Vittet**
+**Statut : on ne travaille plus que sur https://galerie-vittet.pages.dev/ (compte Vittet). L’ancien site n’est plus modifié.**
 
 ## Herolazy1 — hero charge active + voisines seulement (2026-11-25)
 
@@ -897,8 +897,8 @@
 - Dashboard: https://dash.cloudflare.com/485af5da677b9be3c881813bc01b9ee8/home
 
 ## Token
-- `CLOUDFLARE_API_TOKEN` / `CLOUDFLARE_VITTET_API_TOKEN` : absents
-- Wrangler OAuth actif = Compte Emmanuel seulement (`69008766…`) — ne pas l’utiliser pour provisionner Vittet
+- Jeton du compte Vittet utilisé pour la copie. Le jeton Emmanuel n’a servi qu’à lire.
+- Ne pas redéployer l’ancien projet avec le fichier Wrangler actuel.
 
 ## Crédit footer (2026-11-01)
 - « Site réalisé par Emmanuel Torregano » + mailto `emmanueltorregano@mac.com`
@@ -952,7 +952,9 @@
 
 ## Source Emmanuel (intact)
 - https://galerie-vittet-preview.pages.dev/
-- Dumps prêts : 112 œuvres, 336 clés KV
+- Copie lue le 9 décembre 2026 : 114 œuvres, 101 exposées, 347 images
 
 ## Nouvelles URLs
-Aucune (pas encore de projet Pages sur le compte Vittet).
+- https://galerie-vittet.pages.dev/
+- Atelier : https://galerie-vittet.pages.dev/atelier/ (mot de passe à remettre, l’ancien n’est pas lisible)
+- Projet `galerie-vittet` · D1 `65960b4e-5a4c-465f-9a38-49d8f9a8c28c` · KV `ce76b59ee0ce498eabd7ad7cf1dfd20d`
