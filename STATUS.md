@@ -2,6 +2,13 @@
 
 **Statut : bloqué — attente API token du compte Vittet**
 
+## Gridhover3 — hover lift seul, ovales OK (2026-12-09)
+
+- Hover = translateY seulement ; filter SVG stable sur `.art-open`
+- Cache-bust `?v=20261209-gridhover3`
+- Compte Emmanuel · sync-trees · deploy main / preview / atelier-kv-preview
+- Prod https://galerie-vittet-preview.pages.dev/
+
 ## Gridhover2 — hover ne fait plus disparaître haut centre/droit (2026-12-09)
 
 - Filter SVG sur `.art-open` (stable) ; hover = translate + box-shadow sur l’img
