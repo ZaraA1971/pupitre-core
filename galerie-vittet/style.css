@@ -1203,22 +1203,17 @@ html.collection-page-deep .art-grid {
   margin: 0 auto;
   object-fit: contain;
   filter: none;
-  transition:
-    transform .4s cubic-bezier(.22, .7, .2, 1),
-    box-shadow .4s ease;
+  transition: transform .4s cubic-bezier(.22, .7, .2, 1);
   transform-origin: center center;
 }
 
 /*
- * Fly-hover : lift seul sur l’img + ombre sans toucher au filter SVG
- * (sinon haut des colonnes 2–3 / ovales s’effaçaient sur fond crème).
+ * Fly-hover : lift seul. Pas d’ombre sur l’img (plaque crème sur ovales)
+ * et pas de changement de filter (sinon haut col. 2–3 s’effaçait).
  */
 .art-open:hover .art-preview,
 .art-open:focus-visible .art-preview {
   transform: translateY(-5px);
-  box-shadow:
-    0 2px 6px rgba(0, 0, 0, .04),
-    0 12px 28px rgba(0, 0, 0, .1);
 }
 
 .art-detail {
@@ -2378,8 +2373,7 @@ html.motion [data-reveal].art-card .art-preview {
   opacity: 0;
   transition:
     opacity .9s ease calc(var(--reveal-delay, 0ms) + 90ms),
-    transform .4s cubic-bezier(.22, .7, .2, 1),
-    box-shadow .4s ease;
+    transform .4s cubic-bezier(.22, .7, .2, 1);
 }
 
 html.motion [data-reveal].art-card.is-in .art-preview {
@@ -2425,6 +2419,5 @@ html.motion [data-reveal].art-card.is-in .art-preview {
   .art-open:hover .art-preview,
   .art-open:focus-visible .art-preview {
     transform: none;
-    box-shadow: none;
   }
 }
