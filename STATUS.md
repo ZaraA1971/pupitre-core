@@ -8,7 +8,7 @@
 - `will-change` lightbox seulement en loupe ; commentaires true-size / hover raccourcis
 - Comportement inchangé : hover lift, soft grille, enhance lightbox/hero
 - Cache-bust `?v=20261209-cleanup11`
-- Compte Emmanuel · sync-trees · deploy en cours
+- Compte Emmanuel · sync-trees · deploy main `85c96143` · preview `22aba517` · atelier `fbc627bd`
 - Prod https://galerie-vittet-preview.pages.dev/
 
 ## Gridhover5 — hover sans filtre (2026-12-09)
