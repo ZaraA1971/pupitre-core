@@ -1580,6 +1580,8 @@ function workMatchesFilters(work) {
   const cat = catalogFilterCategory ? catalogFilterCategory.value : "";
   if (cat === "a-verifier") {
     if (!needsReview(work)) return false;
+  } else if (cat === "peinture" || cat === "miniature" || cat === "nicolle" || cat === "dessin") {
+    if (atelierSectionOf(work) !== cat) return false;
   } else if (cat) {
     const cats = Array.isArray(work.categories) ? work.categories : [];
     if (!cats.includes(cat)) return false;
