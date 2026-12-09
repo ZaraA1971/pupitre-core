@@ -6,7 +6,7 @@
 export const KV_VALUE_MAX_BYTES = 25 * 1024 * 1024;
 export const APP_MAX_IMAGE_BYTES = 12_000_000;
 export const APP_MAX_BODY_BYTES = 28_000_000;
-export const ALLOWED_CATEGORIES = new Set(["peinture", "miniature", "aquarelle"]);
+export const ALLOWED_CATEGORIES = new Set(["peinture", "miniature", "aquarelle", "dessin"]);
 /** Ajouts atelier (KV). */
 export const ID_RE = /^ajout-[a-z0-9-]{1,80}$/;
 /** Anciens ids assets site (hors KV) encore acceptés en bibliothèque. */

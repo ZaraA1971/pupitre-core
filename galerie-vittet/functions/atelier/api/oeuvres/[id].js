@@ -82,7 +82,7 @@ async function onRequestPatch(context) {
       .filter((item) => ALLOWED_CATEGORIES.has(item));
     if (!patch.categories.length) {
       return json(400, {
-        error: "Cochez au moins une option : peinture, miniature ou aquarelle.",
+        error: "Cochez au moins une option : peinture, miniature, aquarelle ou dessins & gouaches.",
       });
     }
   }
@@ -135,7 +135,7 @@ async function onRequestPatch(context) {
     }
     if (error && error.message === "categories") {
       return json(400, {
-        error: "Cochez au moins une option : peinture, miniature ou aquarelle.",
+        error: "Cochez au moins une option : peinture, miniature, aquarelle ou dessins & gouaches.",
       });
     }
     if (error && error.message === "order") {

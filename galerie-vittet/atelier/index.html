@@ -8,8 +8,8 @@
   <link rel="icon" href="data:,">
   <title>Atelier — Galerie Vittet</title>
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-  <link rel="stylesheet" href="../style.css?v=20261209-softgrid1">
-  <link rel="stylesheet" href="atelier.css?v=20261209-softgrid1">
+  <link rel="stylesheet" href="../style.css?v=20261209-dessins2">
+  <link rel="stylesheet" href="atelier.css?v=20261209-dessins1">
 </head>
 <body>
   <header class="atelier-bar">
@@ -20,7 +20,7 @@
   <section class="library" aria-labelledby="library-title">
     <p class="eyebrow">Bibliothèque</p>
     <h1 id="library-title">Gérer les œuvres</h1>
-    <p class="library-lead">Source de vérité D1 : métadonnées Artlogic en français (artiste, titre, note, signé et date, support, <strong>taille</strong> H×L cm normée avec aperçu inch (cm→in), éditions) + coches peinture / miniature / aquarelle, exposition, carousel hero, <strong>ordre d’affichage front</strong> (glisser-déposer ou ↑↓), filtres qui <strong>masquent</strong> hors critère, pagination 25 / page, puis catalogue PDF. Le front public n’affiche que les œuvres exposées, dans cet ordre.</p>
+    <p class="library-lead">Source de vérité D1 : métadonnées Artlogic en français (artiste, titre, note, signé et date, support, <strong>taille</strong> H×L cm normée avec aperçu inch (cm→in), éditions) + coches peinture / miniature / aquarelle / dessins & gouaches, exposition, carousel hero, <strong>ordre d’affichage front</strong> (glisser-déposer ou ↑↓), filtres qui <strong>masquent</strong> hors critère, pagination 25 / page, puis catalogue PDF. Le front public n’affiche que les œuvres exposées, dans cet ordre.</p>
 
     <div class="catalog-toolbar" id="catalog-toolbar">
       <div class="catalog-filters" role="group" aria-label="Filtrer les œuvres">
@@ -30,6 +30,7 @@
             <option value="peinture">Peinture</option>
             <option value="miniature">Miniature</option>
             <option value="aquarelle">Aquarelle</option>
+            <option value="dessin">Dessins & gouaches</option>
             <option value="a-verifier">À vérifier</option>
           </select>
         </label>
@@ -121,6 +122,7 @@
         <label><input type="checkbox" name="category" value="peinture" checked> peinture</label>
         <label><input type="checkbox" name="category" value="miniature"> miniature</label>
         <label><input type="checkbox" name="category" value="aquarelle"> aquarelle</label>
+        <label><input type="checkbox" name="category" value="dessin"> Dessins & gouaches</label>
       </fieldset>
       <label class="expose-default">
         <input type="checkbox" id="default-exposed" name="default-exposed">
@@ -175,6 +177,6 @@
 
   <script src="vendor/jspdf.umd.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/exifr@7.1.3/dist/full.umd.js" defer></script>
-  <script src="atelier.js?v=20261125-webpcap1" defer></script>
+  <script src="atelier.js?v=20261209-dessins1" defer></script>
 </body>
 </html>
