@@ -2,6 +2,14 @@
 
 **Statut : bloqué — attente API token du compte Vittet**
 
+## Gridhover1 — fly-hover propre en colonnes (2026-12-09)
+
+- Hover : drop-shadow dans le filter (plus de box-shadow qui lavait l’image)
+- z-index carte au survol ; easing cubic
+- Cache-bust `?v=20261209-gridhover1`
+- Compte Emmanuel · sync-trees · deploy main / preview / atelier-kv-preview
+- Prod https://galerie-vittet-preview.pages.dev/
+
 ## Gridvert1 — grille 3 colonnes verticales (2026-12-09)
 
 - Plus de grille ligne par ligne : `column-count: 3` (flux vertical)
