@@ -2,6 +2,13 @@
 
 **Statut : bloqué — attente API token du compte Vittet**
 
+## Gridair2 — encore un peu d’air (2026-12-09)
+
+- Marges bas : 56→68 · 52→64 · 48→60 · mobile 40→52
+- Cache-bust `?v=20261209-gridair2`
+- Compte Emmanuel · sync-trees · deploy en cours
+- Prod https://galerie-vittet-preview.pages.dev/
+
 ## Gridair1 — aération verticale cartouches (2026-12-09)
 
 - Marges bas cartouches : 40→56 · 36→52 · 32→48 · mobile 28→40
