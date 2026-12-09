@@ -169,7 +169,7 @@ function displayDimensions(value) {
 const SIZE_CSS_FALLBACKS = {
   "--size-ref-cm": 24,
   "--size-log-k": 0.8,
-  "--size-min-scale": 0.9,
+  "--size-min-scale": 0.62,
   "--loupe-max": 1.8,
   "--loupe-small-max": 1.2,
   "--loupe-small-edge-cm": 15,

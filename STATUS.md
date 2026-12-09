@@ -2,6 +2,14 @@
 
 **Statut : bloqué — attente API token du compte Vittet**
 
+## Softgrid1 — même grille soft pour miniatures (2026-12-09)
+
+- Cause : plancher `--size-min-scale: 0.9` aplatissait toutes les miniatures (~5–11 cm)
+- Fix : plancher `0.62` (CSS + fallbacks JS) — une seule méthode colonnes + soft pour les 3 onglets
+- Cache-bust `?v=20261209-softgrid1`
+- Compte Emmanuel · sync-trees · deploy en cours
+- Prod https://galerie-vittet-preview.pages.dev/
+
 ## Gridair2 — encore un peu d’air (2026-12-09)
 
 - Marges bas : 56→68 · 52→64 · 48→60 · mobile 40→52

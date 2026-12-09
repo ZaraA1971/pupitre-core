@@ -222,10 +222,11 @@
     brightness(var(--img-hero-brightness))
     saturate(var(--img-saturate));
 
-  /* Phys size — lus par main.js (grille + lightbox : soft log / aspect). */
+  /* Phys size — une seule méthode (peinture / miniature / Nicolle / search).
+   * Grille + lightbox : aspect × soft log (plein cadre si edge ≥ ref). */
   --size-ref-cm: 24;          /* plein cadre dès grand côté ≥ ref */
   --size-log-k: 0.8;          /* ↑k → petites plus proches du max */
-  --size-min-scale: 0.9;      /* plancher soft (~90 %) */
+  --size-min-scale: 0.62;     /* plancher soft — laisse voir les miniatures */
   --loupe-small-edge-cm: 15;  /* seuil loupe */
   --loupe-small-max: 1.2;     /* plafond < seuil */
   --loupe-max: 1.8;           /* plafond ≥ seuil */
@@ -1126,7 +1127,7 @@ footer a {
 }
 
 .art-grid {
-  /* Flux vertical : remplit la col. 1 puis 2 puis 3 (pas ligne par ligne). */
+  /* Une grille pour toutes les sections (+ search) : colonnes CSS verticales. */
   display: block;
   column-count: 3;
   column-gap: 14px;
