@@ -7,7 +7,7 @@
 - Plus de grille ligne par ligne : `column-count: 3` (flux vertical)
 - Hauteurs naturelles (soft) ; tablette 2 cols, mobile 1
 - Cache-bust `?v=20261209-gridvert1`
-- Compte Emmanuel · sync-trees · deploy main / preview / atelier-kv-preview
+- Compte Emmanuel · sync-trees · deploy main `0a0209c6` · preview `08f857f4` · atelier `6250e03a`
 - Prod https://galerie-vittet-preview.pages.dev/
 
 ## Cleanup10 — restes morts post soft / about (2026-11-27)
