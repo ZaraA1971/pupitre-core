@@ -6,7 +6,7 @@
 
 - Marges bas : 56→68 · 52→64 · 48→60 · mobile 40→52
 - Cache-bust `?v=20261209-gridair2`
-- Compte Emmanuel · sync-trees · deploy en cours
+- Compte Emmanuel · sync-trees · deploy main `4f345320` · preview `635bf4da` · atelier `af458326`
 - Prod https://galerie-vittet-preview.pages.dev/
 
 ## Gridair1 — aération verticale cartouches (2026-12-09)
