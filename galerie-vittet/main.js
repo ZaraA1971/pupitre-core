@@ -1,6 +1,6 @@
-/** Collection page 1: 5 rows × 3 columns (room for the gallery block below). */
+/** Collection page 1: 15 works (3 vertical columns). Room for the gallery block below. */
 const PAGE_SIZE_FIRST = 15;
-/** From page 2: +1 row (gallery hidden) → 6 × 3. */
+/** From page 2: gallery hidden → 18 works. */
 const PAGE_SIZE_NEXT = 18;
 const PAGE_WINDOW = 5;
 /** Public tabs: category tags for peinture/miniature; artist match for nicolle. */

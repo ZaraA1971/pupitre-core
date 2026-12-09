@@ -2,6 +2,14 @@
 
 **Statut : bloqué — attente API token du compte Vittet**
 
+## Gridvert1 — grille 3 colonnes verticales (2026-12-09)
+
+- Plus de grille ligne par ligne : `column-count: 3` (flux vertical)
+- Hauteurs naturelles (soft) ; tablette 2 cols, mobile 1
+- Cache-bust `?v=20261209-gridvert1`
+- Compte Emmanuel · sync-trees · deploy main / preview / atelier-kv-preview
+- Prod https://galerie-vittet-preview.pages.dev/
+
 ## Cleanup10 — restes morts post soft / about (2026-11-27)
 
 - Drop `galerie-claude.webp` + i18n `claudeAlt`

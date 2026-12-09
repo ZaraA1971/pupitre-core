@@ -1126,11 +1126,10 @@ footer a {
 }
 
 .art-grid {
-  display: grid;
-  /* Page 1: 3×5 (15). From page 2: 3×6 (18) with gallery hidden. */
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 40px 14px;
-  align-items: start;
+  /* Flux vertical : remplit la col. 1 puis 2 puis 3 (pas ligne par ligne). */
+  display: block;
+  column-count: 3;
+  column-gap: 14px;
   min-height: 520px;
 }
 
@@ -1141,6 +1140,9 @@ html.collection-page-deep .art-grid {
 .art-grid.is-loading { min-height: 640px; }
 
 .art-skeleton {
+  break-inside: avoid;
+  width: 100%;
+  margin: 0 0 40px;
   aspect-ratio: 4 / 3;
   /* --shade is skeleton-only; never used as image letterbox. */
   background:
@@ -1151,6 +1153,13 @@ html.collection-page-deep .art-grid {
 }
 
 .art-card {
+  break-inside: avoid;
+  page-break-inside: avoid;
+  -webkit-column-break-inside: avoid;
+  display: inline-block;
+  width: 100%;
+  vertical-align: top;
+  margin: 0 0 40px;
   min-width: 0;
   opacity: 0;
   transform: translateY(8px);
@@ -1165,28 +1174,30 @@ html.collection-page-deep .art-grid {
 .art-open {
   position: relative;
   width: 100%;
-  aspect-ratio: 4 / 3;
+  height: auto;
+  min-height: 0;
+  aspect-ratio: unset;
   border: 0;
   padding: 0;
-  display: block;
-  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: visible;
   cursor: zoom-in;
-  container-type: size;
+  /* Largeur de colonne connue ; hauteur = image (évite cqmin → 0). */
+  container-type: inline-size;
 }
 
-/* Fit cellule (cqi/cqb) × --phys-soft ; aspect --phys-w/h (long = 1). */
+/* Soft / aspect = largeur de colonne (même logique que la grille mobile). */
 .art-open .art-preview {
-  --fit: min(
-    calc(100cqi / max(var(--phys-w, 1), 0.001)),
-    calc(100cqb / max(var(--phys-h, 1), 0.001))
-  );
-  position: absolute;
-  inset: 2px;
-  width: calc(var(--phys-w, 1) * var(--fit) * var(--phys-soft, 1));
-  height: calc(var(--phys-h, 1) * var(--fit) * var(--phys-soft, 1));
-  max-width: calc(100% - 4px);
-  max-height: calc(100% - 4px);
-  margin: auto;
+  position: static;
+  inset: auto;
+  display: block;
+  width: calc(var(--phys-w, 1) * var(--phys-soft, 1) * 100cqi);
+  height: calc(var(--phys-h, 1) * var(--phys-soft, 1) * 100cqi);
+  max-width: 100%;
+  max-height: none;
+  margin: 0 auto;
   object-fit: contain;
   filter: var(--img-enhance);
   transition: transform .45s ease, box-shadow .45s ease;
@@ -1835,7 +1846,9 @@ footer {
 /* —— I. Breakpoints (1100 → 980 → 900 → 700) —— */
 /* Each step only adds overrides; phone layout lives entirely in 700. */
 @media (max-width: 1100px) {
-  .art-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 36px 12px; }
+  .art-grid { column-count: 3; column-gap: 12px; }
+  .art-card,
+  .art-skeleton { margin-bottom: 36px; }
   .header {
     column-gap: 18px;
   }
@@ -1852,8 +1865,10 @@ footer {
 @media (max-width: 980px) {
   /* Hero reste 16:9 (même cadre crop) — pas de min-height plein écran. */
   .collection { padding: 44px var(--page-pad) 64px; }
-  /* Tablet: still two columns; phone (≤700) collapses to one. */
-  .art-grid { grid-template-columns: 1fr 1fr; gap: 32px 12px; }
+  /* Tablet: two vertical columns; phone (≤700) collapses to one. */
+  .art-grid { column-count: 2; column-gap: 12px; }
+  .art-card,
+  .art-skeleton { margin-bottom: 32px; }
   .header {
     /* Keep brand | contact like desktop — do not strip contact block. */
     column-gap: 22px;
@@ -2160,35 +2175,22 @@ footer {
     width: 100%;
   }
   .art-grid {
-    grid-template-columns: 1fr;
-    gap: 28px 0;
+    column-count: 1;
+    column-gap: 0;
     min-height: 240px;
   }
+  .art-card,
+  .art-skeleton { margin-bottom: 28px; }
   /* Image flows — caption under; soft × min(92vw, 640px). */
   .art-open {
-    aspect-ratio: unset;
-    height: auto;
-    min-height: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    overflow: visible;
     container-type: normal;
   }
   .art-open .art-preview {
     --mobile-ref: min(92vw, 640px);
-    position: static;
-    inset: auto;
-    left: auto;
-    top: auto;
-    display: block;
     width: calc(var(--mobile-ref) * var(--phys-w, 1) * var(--phys-soft, 1));
     height: calc(var(--mobile-ref) * var(--phys-h, 1) * var(--phys-soft, 1));
     max-width: 100%;
     max-height: calc(var(--mobile-ref) * var(--phys-soft, 1));
-    margin: 0 auto;
-    object-fit: contain;
-    transform: none;
   }
   .art-open:hover .art-preview,
   .art-open:focus-visible .art-preview {
