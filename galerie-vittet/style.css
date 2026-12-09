@@ -1161,7 +1161,6 @@ html.collection-page-deep .art-grid {
   vertical-align: top;
   margin: 0 0 40px;
   min-width: 0;
-  position: relative;
   opacity: 0;
   transform: translateY(8px);
   transition: opacity .55s ease, transform .55s ease;
@@ -1187,7 +1186,7 @@ html.collection-page-deep .art-grid {
   container-type: inline-size;
 }
 
-/* Soft / aspect = largeur de colonne. Pas de filter CSS ici (hover propre). */
+/* Soft / aspect = largeur de colonne. */
 .art-open .art-preview {
   display: block;
   width: calc(var(--phys-w, 1) * var(--phys-soft, 1) * 100cqi);
@@ -1198,7 +1197,6 @@ html.collection-page-deep .art-grid {
   transition: transform .3s ease;
 }
 
-/* Hover : lift uniquement. */
 .art-open:hover .art-preview,
 .art-open:focus-visible .art-preview {
   transform: translateY(-4px);
@@ -1213,7 +1211,6 @@ html.collection-page-deep .art-grid {
   object-fit: contain;
   object-position: center;
 }
-
 
 .art-meta {
   padding-top: 14px;
@@ -1543,7 +1540,6 @@ footer {
   filter: var(--img-enhance);
   transition: opacity .65s ease;
   transform-origin: center center;
-  will-change: transform;
   user-select: none;
   -webkit-user-drag: none;
 }
@@ -1554,6 +1550,10 @@ footer {
 .lightbox-photo.is-loading-zoom img.art-detail {
   width: auto;
   height: auto;
+}
+
+.lightbox-photo.is-zoomed img.art-detail {
+  will-change: transform;
 }
 
 .lightbox-photo img.art-detail.is-entering {
@@ -2390,7 +2390,6 @@ html.motion [data-reveal].art-card.is-in .art-preview {
   .lightbox-photo img.art-detail,
   .lightbox-photo img.art-detail.is-entering,
   .lightbox-photo img.art-detail.is-zoomed,
-  .art-open,
   .art-open .art-preview,
   .art-card,
   .art-skeleton {
@@ -2400,8 +2399,4 @@ html.motion [data-reveal].art-card.is-in .art-preview {
     transition: none;
   }
   .hero-slide { transition: none; }
-  .art-open:hover .art-preview,
-  .art-open:focus-visible .art-preview {
-    transform: none;
-  }
 }

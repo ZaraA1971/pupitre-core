@@ -292,7 +292,7 @@ function setPhysCss(el, { physW = 1, physH = 1, soft = 1 } = {}) {
 }
 
 /**
- * Lightbox repos : même soft / aspect que la grille (pas de cm→px « taille réelle »).
+ * Lightbox repos : même soft / aspect que la grille.
  * Cap puits + natif (pas d’upscale). Loupe → plein puits.
  */
 function applyLightboxPhysDisplay({ forLoupe = false } = {}) {

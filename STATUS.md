@@ -2,6 +2,15 @@
 
 **Statut : bloqué — attente API token du compte Vittet**
 
+## Cleanup11 — restes post-hover (2026-12-09)
+
+- Drop `position: relative` carte (reste fly-hover) ; reduced-motion allégé
+- `will-change` lightbox seulement en loupe ; commentaires true-size / hover raccourcis
+- Comportement inchangé : hover lift, soft grille, enhance lightbox/hero
+- Cache-bust `?v=20261209-cleanup11`
+- Compte Emmanuel · sync-trees · deploy en cours
+- Prod https://galerie-vittet-preview.pages.dev/
+
 ## Gridhover5 — hover sans filtre (2026-12-09)
 
 - Grille : plus aucun `filter` CSS sur `.art-open` / `.art-preview` (évite les décalages de couleur)
