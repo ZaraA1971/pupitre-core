@@ -1161,6 +1161,8 @@ html.collection-page-deep .art-grid {
   vertical-align: top;
   margin: 0 0 40px;
   min-width: 0;
+  position: relative;
+  z-index: 0;
   opacity: 0;
   transform: translateY(8px);
   transition: opacity .55s ease, transform .55s ease;
@@ -1169,6 +1171,12 @@ html.collection-page-deep .art-grid {
 .art-card.is-in {
   opacity: 1;
   transform: none;
+}
+
+/* Colonnes : remonter la carte au survol pour peindre au-dessus des voisines. */
+.art-card:hover,
+.art-card:focus-within {
+  z-index: 4;
 }
 
 .art-open {
@@ -1190,7 +1198,7 @@ html.collection-page-deep .art-grid {
 
 /* Soft / aspect = largeur de colonne (même logique que la grille mobile). */
 .art-open .art-preview {
-  position: static;
+  position: relative;
   inset: auto;
   display: block;
   width: calc(var(--phys-w, 1) * var(--phys-soft, 1) * 100cqi);
@@ -1200,18 +1208,24 @@ html.collection-page-deep .art-grid {
   margin: 0 auto;
   object-fit: contain;
   filter: var(--img-enhance);
-  transition: transform .45s ease, box-shadow .45s ease;
+  /* Pas de box-shadow ici : avec filter SVG ça lave l’image au hover. */
+  transition:
+    transform .4s cubic-bezier(.22, .7, .2, 1),
+    filter .4s ease;
   transform-origin: center center;
+  will-change: transform;
 }
 
-/* Hover : soulèvement + ombre diffuse (guidance macOS — large blur, low alpha). */
+/*
+ * Fly-hover : lift + drop-shadow dans le même filter (contour ovale OK,
+ * pas de plaque rectangulaire / washout).
+ */
 .art-open:hover .art-preview,
 .art-open:focus-visible .art-preview {
-  transform: translateY(-3px);
-  box-shadow:
-    0 2px 6px rgba(0, 0, 0, .03),
-    0 8px 24px rgba(0, 0, 0, .05),
-    0 18px 48px rgba(0, 0, 0, .06);
+  transform: translateY(-5px);
+  filter: var(--img-enhance)
+    drop-shadow(0 3px 6px rgba(0, 0, 0, .05))
+    drop-shadow(0 14px 28px rgba(0, 0, 0, .11));
 }
 
 .art-detail {
@@ -2194,7 +2208,7 @@ footer {
   }
   .art-open:hover .art-preview,
   .art-open:focus-visible .art-preview {
-    transform: translateY(-3px);
+    transform: translateY(-5px);
   }
   .art-meta {
     padding-top: 6px;
@@ -2371,9 +2385,8 @@ html.motion [data-reveal].art-card .art-preview {
   opacity: 0;
   transition:
     opacity .9s ease calc(var(--reveal-delay, 0ms) + 90ms),
-    transform .45s ease,
-    box-shadow .45s ease,
-    filter .45s ease;
+    transform .4s cubic-bezier(.22, .7, .2, 1),
+    filter .4s ease;
 }
 
 html.motion [data-reveal].art-card.is-in .art-preview {
@@ -2419,6 +2432,6 @@ html.motion [data-reveal].art-card.is-in .art-preview {
   .art-open:hover .art-preview,
   .art-open:focus-visible .art-preview {
     transform: none;
-    box-shadow: none;
+    filter: var(--img-enhance);
   }
 }
