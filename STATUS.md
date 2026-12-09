@@ -7,7 +7,7 @@
 - Cause : plancher `--size-min-scale: 0.9` aplatissait toutes les miniatures (~5–11 cm)
 - Fix : plancher `0.62` (CSS + fallbacks JS) — une seule méthode colonnes + soft pour les 3 onglets
 - Cache-bust `?v=20261209-softgrid1`
-- Compte Emmanuel · sync-trees · deploy en cours
+- Compte Emmanuel · sync-trees · deploy main `a822e22e` · preview `1991ecbd` · atelier `a52eec43`
 - Prod https://galerie-vittet-preview.pages.dev/
 
 ## Gridair2 — encore un peu d’air (2026-12-09)
