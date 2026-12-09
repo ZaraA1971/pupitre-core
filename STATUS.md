@@ -2,6 +2,14 @@
 
 **Statut : bloqué — attente API token du compte Vittet**
 
+## Gridhover2 — hover ne fait plus disparaître haut centre/droit (2026-12-09)
+
+- Filter SVG sur `.art-open` (stable) ; hover = translate + box-shadow sur l’img
+- Plus de z-index / drop-shadow qui cassait url(#filter) en colonnes
+- Cache-bust `?v=20261209-gridhover2`
+- Compte Emmanuel · sync-trees · deploy main / preview / atelier-kv-preview
+- Prod https://galerie-vittet-preview.pages.dev/
+
 ## Gridhover1 — fly-hover propre en colonnes (2026-12-09)
 
 - Hover : drop-shadow dans le filter (plus de box-shadow qui lavait l’image)
