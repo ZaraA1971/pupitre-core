@@ -391,7 +391,8 @@ function workAssetPaths(work) {
     (work && work.carousel_image) || "",
     rev
   );
-  return { display, preview, original, carousel };
+  const une = withAssetRev((work && work.section_une_image) || "", rev);
+  return { display, preview, original, carousel, une };
 }
 
 function countFor(name) {
@@ -635,6 +636,7 @@ function applySection(name, { resetPage = true } = {}) {
   }
   activeSection = name;
   if (resetPage) currentPage = 1;
+  presentSectionHero(name);
   filters.forEach((button) => {
     const on = button.dataset.filter === name;
     button.classList.toggle("active", on);
@@ -645,14 +647,12 @@ function applySection(name, { resetPage = true } = {}) {
   renderPage();
 }
 
-function scrollToCollection() {
-  const target = document.getElementById("collection");
-  if (!target) return;
+function scrollToTop() {
   if (searchMode) leaveSearchView({ replaceHash: true });
   else if (location.hash) history.replaceState(null, "", pathWithSearch(""));
-  target.scrollIntoView({
+  window.scrollTo({
+    top: 0,
     behavior: prefersReduce() ? "auto" : "smooth",
-    block: "start",
   });
 }
 
@@ -660,7 +660,7 @@ filters.forEach((button) => {
   button.addEventListener("click", () => {
     if (button.disabled || button.hidden) return;
     applySection(button.dataset.filter);
-    scrollToCollection();
+    scrollToTop();
   });
 });
 
@@ -719,10 +719,15 @@ function normalizePayload(data) {
       original: item.original || "",
       preview: item.preview || item.image || "",
       carousel_image: item.carousel_image || "",
+      section_une_image: item.section_une_image || "",
       updated_at: item.updated_at || "",
       order: Number(item.order) || 0,
       carousel:
         item.carousel === true || item.carousel === 1 || item.carousel === "1",
+      section_une:
+        item.section_une === true ||
+        item.section_une === 1 ||
+        item.section_une === "1",
     }))
     .sort(compareByFrontOrder);
 }
@@ -1114,6 +1119,27 @@ function hydrateHeroWindow(centerIndex) {
   });
 }
 
+function buildUneSlide(work) {
+  const figure = document.createElement("figure");
+  figure.className = "hero-slide is-active";
+  figure.dataset.title = work.title || "";
+  figure.dataset.artist = work.artist || "";
+  figure.dataset.id = work.id || "";
+  const assets = workAssetPaths(work);
+  const img = document.createElement("img");
+  img.className = "art-hero";
+  if (assets.une) {
+    img.dataset.carouselCrop = "1";
+    figure.dataset.carouselCrop = "1";
+  }
+  const url = assets.une || assets.display || assets.preview;
+  img.dataset.src = url;
+  img.alt = work.alt || work.title || "";
+  img.decoding = "async";
+  figure.append(img);
+  return figure;
+}
+
 function buildHeroSlide(work, index, startIndex = 0) {
   const isStart = index === startIndex;
   const figure = document.createElement("figure");
@@ -1192,9 +1218,87 @@ function syncHeroFromWorks(list) {
   heroPrevBtn.hidden = slides.length < 2;
   heroNextBtn.hidden = slides.length < 2;
   heroSynced = true;
-  heroStage.classList.remove("is-pending");
+  heroPresentation = "carousel";
+  savedCarouselWorks = source.slice();
+  savedCarouselIndex = startIndex;
+  heroStage.classList.remove("is-section-une", "is-pending");
+  heroStage.setAttribute("aria-roledescription", "carousel");
   heroStage.setAttribute("aria-busy", "false");
   showHero(startIndex);
+}
+
+/** Carousel Peintures, conservé quand on visite une autre section. */
+let heroPresentation = "carousel";
+let savedCarouselWorks = [];
+let savedCarouselIndex = 0;
+
+function captureCarousel() {
+  if (heroPresentation !== "carousel") return;
+  savedCarouselWorks = heroWorks.slice();
+  savedCarouselIndex = heroIndex;
+}
+
+function mountCarousel(source, startIndex) {
+  stopHeroAutoplay();
+  heroViewport.replaceChildren();
+  heroWorks = source.slice();
+  source.forEach((work, index) => {
+    heroViewport.append(buildHeroSlide(work, index, startIndex));
+  });
+  slides = [...heroViewport.querySelectorAll(".hero-slide")];
+  heroViewport.classList.toggle("is-static", slides.length < 2);
+  heroPrevBtn.hidden = slides.length < 2;
+  heroNextBtn.hidden = slides.length < 2;
+  showHero(source.length ? startIndex : 0);
+}
+
+/**
+ * Peintures : carousel plein écran.
+ * Autres sections : une seule photo, moitié de la hauteur, sans défilement.
+ */
+function presentSectionHero(section) {
+  if (!heroViewport || !heroSynced) return;
+  const une = section && section !== "peinture";
+  if (!une) {
+    heroStage.classList.remove("is-section-une");
+    heroStage.setAttribute("aria-roledescription", "carousel");
+    if (heroPresentation !== "carousel") {
+      heroPresentation = "carousel";
+      const count = savedCarouselWorks.length;
+      const start = count ? wrap(savedCarouselIndex, count) : 0;
+      mountCarousel(savedCarouselWorks, start);
+    }
+    return;
+  }
+  captureCarousel();
+  heroPresentation = section;
+  heroStage.classList.add("is-section-une");
+  heroStage.removeAttribute("aria-roledescription");
+  const cover = works.find(
+    (work) =>
+      work &&
+      work.section_une &&
+      sectionOf(work) === section &&
+      (work.section_une_image || work.web || work.image || work.preview)
+  );
+  stopHeroAutoplay();
+  heroViewport.replaceChildren();
+  if (!cover) {
+    heroWorks = [];
+    slides = [];
+    heroViewport.classList.add("is-static");
+    heroPrevBtn.hidden = true;
+    heroNextBtn.hidden = true;
+    showHero(0);
+    return;
+  }
+  heroWorks = [cover];
+  heroViewport.append(buildUneSlide(cover));
+  slides = [...heroViewport.querySelectorAll(".hero-slide")];
+  heroViewport.classList.add("is-static");
+  heroPrevBtn.hidden = true;
+  heroNextBtn.hidden = true;
+  showHero(0);
 }
 
 const HERO_AUTOPLAY_MS = 4000;
@@ -1230,7 +1334,9 @@ function showHero(index) {
     heroArtist.textContent = "";
     heroCurrent.textContent = "";
     heroTotal.textContent = "";
-    heroLive.textContent = t("heroEmpty");
+    heroLive.textContent = heroStage.classList.contains("is-section-une")
+      ? t("heroUneEmpty")
+      : t("heroEmpty");
     renderHeroDots();
     return;
   }
@@ -1245,6 +1351,17 @@ function showHero(index) {
   // Légendes photo masquées (herocaption0) — texte seulement pour #hero-live / a11y.
   heroTitle.textContent = slide.dataset.title;
   heroArtist.textContent = slide.dataset.artist;
+  if (heroStage.classList.contains("is-section-une")) {
+    heroCurrent.textContent = "";
+    heroTotal.textContent = "";
+    heroLive.textContent = t("heroUneLive", {
+      title: slide.dataset.title || "",
+      artist: slide.dataset.artist || "",
+    });
+    renderHeroDots();
+    stopHeroAutoplay();
+    return;
+  }
   heroCurrent.textContent = pad(heroIndex + 1);
   heroTotal.textContent = pad(slides.length);
   heroLive.textContent = t("heroLive", {
@@ -1260,6 +1377,7 @@ function showHero(index) {
 heroPrevBtn.addEventListener("click", () => showHero(heroIndex - 1));
 heroNextBtn.addEventListener("click", () => showHero(heroIndex + 1));
 heroStage.addEventListener("keydown", (event) => {
+  if (heroStage.classList.contains("is-section-une")) return;
   if (event.key === "ArrowRight") {
     event.preventDefault();
     showHero(heroIndex + 1);
@@ -1450,7 +1568,7 @@ heroViewport.addEventListener("pointerup", (event) => {
   const dy = event.clientY - swipe.y;
   const wasSwipe = Math.abs(dx) >= 48 && Math.abs(dx) > Math.abs(dy);
   swipe = null;
-  if (wasSwipe) {
+  if (wasSwipe && !heroStage.classList.contains("is-section-une")) {
     showHero(heroIndex + (dx < 0 ? 1 : -1));
     return;
   }

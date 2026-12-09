@@ -110,6 +110,7 @@ async function onPost(context) {
     }
     // Ancien crop hero : plus valide pour la nouvelle photo.
     await env.IMAGES.delete(keys.carousel).catch(() => {});
+    await env.IMAGES.delete(keys.une).catch(() => {});
     return json(200, updated);
   } catch (error) {
     if (error && error.message === "path") {

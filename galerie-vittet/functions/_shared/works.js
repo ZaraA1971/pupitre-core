@@ -8,7 +8,7 @@ import {
 /** Colonnes métadonnées Artlogic (labels FR atelier : artiste, titre, note,
  * signé et date, support, dimensions, éditions) + tags peinture/miniature/aquarelle. */
 const SELECT_COLS =
-  "id, artist, title, note, signed_dated, support, dimensions, editions, source_file, alt, categories, image, web, preview, carousel_image, created_at, updated_at, exposed, carousel, sort_order";
+  "id, artist, title, note, signed_dated, support, dimensions, editions, source_file, alt, categories, image, web, preview, carousel_image, section_une_image, created_at, updated_at, exposed, carousel, section_une, sort_order";
 
 const META_COLUMNS = [
   ["signed_dated", "TEXT NOT NULL DEFAULT ''"],
@@ -20,6 +20,8 @@ const META_COLUMNS = [
   ["web", "TEXT NOT NULL DEFAULT ''"],
   /** Recadrage dédié au hero carousel (collection garde web/original). */
   ["carousel_image", "TEXT NOT NULL DEFAULT ''"],
+  /** Recadrage de la une de section (hors Peintures). */
+  ["section_une_image", "TEXT NOT NULL DEFAULT ''"],
 ];
 
 /** Horodatage SQLite `datetime('now')` → `YYYY-MM-DD HH:MM:SS` (UTC). */
@@ -59,10 +61,12 @@ export function rowToWork(row) {
     web: row.web || "",
     preview: row.preview,
     carousel_image: row.carousel_image || "",
+    section_une_image: row.section_une_image || "",
     created_at: row.created_at || "",
     updated_at: row.updated_at || row.created_at || "",
     exposed,
     carousel,
+    section_une: Number(row.section_une) === 1,
     order: Number(row.sort_order) || (isExposee ? 0 : 1000),
     source: isExposee ? "exposee" : "ajout",
   };
@@ -78,6 +82,36 @@ export function displayImagePath(work) {
 export function originalImagePath(work) {
   return (work && typeof work.image === "string" && work.image) || "";
 }
+
+function foldArtist(value) {
+  return String(value || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+}
+
+/**
+ * Section publique d’une œuvre. Même ordre que `sectionOf` dans main.js :
+ * Nicolle (artiste), puis dessin, miniature, peinture.
+ */
+export function publicSectionOf(work) {
+  const artist = foldArtist(work && work.artist);
+  if (artist.includes("nicolle") && artist.includes("victor")) return "nicolle";
+  const cats = (Array.isArray(work && work.categories) ? work.categories : []).map(
+    (item) => String(item).toLowerCase()
+  );
+  if (cats.includes("dessin")) return "dessin";
+  if (cats.includes("miniature")) return "miniature";
+  if (cats.includes("peinture")) return "peinture";
+  const text = `${(work && work.note) || ""} ${(work && work.support) || ""} ${(work && work.title) || ""} ${(work && work.id) || ""}`.toLowerCase();
+  if (text.includes("miniature")) return "miniature";
+  return "peinture";
+}
+
+/** Sections dont le haut de page est une photo unique, pas le carousel. */
+export const UNE_SECTIONS = new Set(["miniature", "nicolle", "dessin"]);
 
 export async function ensureSchema(db) {
   // Colonnes déjà migrées en remote ; CREATE/ALTER idempotent si possible.
@@ -96,6 +130,13 @@ export async function ensureSchema(db) {
   try {
     await db
       .prepare("ALTER TABLE oeuvres ADD COLUMN carousel INTEGER NOT NULL DEFAULT 0")
+      .run();
+  } catch {
+    /* already present */
+  }
+  try {
+    await db
+      .prepare("ALTER TABLE oeuvres ADD COLUMN section_une INTEGER NOT NULL DEFAULT 0")
       .run();
   } catch {
     /* already present */
@@ -272,7 +313,7 @@ export async function updateWorkImages(
     .prepare(
       `UPDATE oeuvres
        SET image = ?, web = ?, preview = ?, detail_ctype = ?, preview_ctype = ?,
-           source_file = ?, carousel_image = '', updated_at = ?
+           source_file = ?, carousel_image = '', section_une_image = '', updated_at = ?
        WHERE id = ?`
     )
     .bind(
@@ -306,7 +347,40 @@ export async function updateWorkCarouselImage(db, id, { carousel_image }) {
 }
 
 /**
- * Met à jour les légendes (et éventuellement exposed / carousel).
+ * Enregistre / remplace le dérivé « une de section » sans toucher web/original/carousel.
+ */
+export async function updateWorkUneImage(db, id, { section_une_image }) {
+  if (!LIBRARY_ID_RE.test(id)) throw new Error("id");
+  if (section_une_image && !ASSET_RE.test(section_une_image)) throw new Error("path");
+  await ensureSchema(db);
+  const current = await getWork(db, id);
+  if (!current) return null;
+  await db
+    .prepare(`UPDATE oeuvres SET section_une_image = ?, updated_at = ? WHERE id = ?`)
+    .bind(section_une_image || "", stampNow(), id)
+    .run();
+  return getWork(db, id);
+}
+
+/** Une seule une par section (les autres coches de la même section retombent). */
+async function clearOtherSectionUnes(db, section, keepId) {
+  const all = await listWorks(db);
+  const stamp = stampNow();
+  const stmts = [];
+  for (const work of all) {
+    if (!work || work.id === keepId || !work.section_une) continue;
+    if (publicSectionOf(work) !== section) continue;
+    stmts.push(
+      db
+        .prepare("UPDATE oeuvres SET section_une = 0, updated_at = ? WHERE id = ?")
+        .bind(stamp, work.id)
+    );
+  }
+  if (stmts.length) await db.batch(stmts);
+}
+
+/**
+ * Met à jour les légendes (et éventuellement exposed / carousel / une).
  * Ne touche jamais aux chemins image / id.
  */
 export async function updateWorkMeta(db, id, patch) {
@@ -344,6 +418,26 @@ export async function updateWorkMeta(db, id, patch) {
       : current.carousel
         ? 1
         : 0;
+  let sectionUne =
+    patch.section_une !== undefined
+      ? patch.section_une
+        ? 1
+        : 0
+      : current.section_une
+        ? 1
+        : 0;
+  const section = publicSectionOf({
+    id: current.id,
+    artist,
+    title,
+    note,
+    support,
+    categories,
+  });
+  if (sectionUne && !UNE_SECTIONS.has(section)) {
+    if (patch.section_une) throw new Error("une-peinture");
+    sectionUne = 0;
+  }
   let sortOrder = current.order;
   if (patch.order !== undefined) {
     const next = Number(patch.order);
@@ -362,7 +456,7 @@ export async function updateWorkMeta(db, id, patch) {
       `UPDATE oeuvres
        SET artist = ?, title = ?, note = ?, signed_dated = ?, support = ?,
            dimensions = ?, editions = ?, alt = ?, categories = ?, exposed = ?,
-           carousel = ?, sort_order = ?, updated_at = ?
+           carousel = ?, section_une = ?, sort_order = ?, updated_at = ?
        WHERE id = ?`
     )
     .bind(
@@ -377,11 +471,14 @@ export async function updateWorkMeta(db, id, patch) {
       JSON.stringify(categories),
       exposed,
       carousel,
+      sectionUne,
       sortOrder,
       stampNow(),
       id
     )
     .run();
+
+  if (sectionUne) await clearOtherSectionUnes(db, section, id);
 
   return getWork(db, id);
 }

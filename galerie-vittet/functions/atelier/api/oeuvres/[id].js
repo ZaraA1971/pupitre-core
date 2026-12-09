@@ -36,6 +36,7 @@ export async function onRequestDelete(context) {
   await context.env.IMAGES.delete(keys.web).catch(() => {});
   await context.env.IMAGES.delete(keys.preview).catch(() => {});
   await context.env.IMAGES.delete(keys.carousel).catch(() => {});
+  await context.env.IMAGES.delete(keys.une).catch(() => {});
   return json(200, { ok: true, id: workId });
 }
 
@@ -93,6 +94,12 @@ async function onRequestPatch(context) {
     patch.carousel =
       body.carousel === true || body.carousel === 1 || body.carousel === "1";
   }
+  if ("section_une" in body) {
+    patch.section_une =
+      body.section_une === true ||
+      body.section_une === 1 ||
+      body.section_une === "1";
+  }
   if ("order" in body) {
     const order = Number(body.order);
     if (!Number.isFinite(order) || order < 0 || order > 1_000_000_000) {
@@ -113,6 +120,7 @@ async function onRequestPatch(context) {
     "categories",
     "exposed",
     "carousel",
+    "section_une",
     "order",
   ];
   if (!patchKeys.some((key) => key in patch)) {
@@ -140,6 +148,12 @@ async function onRequestPatch(context) {
     }
     if (error && error.message === "order") {
       return json(400, { error: "Ordre invalide." });
+    }
+    if (error && error.message === "une-peinture") {
+      return json(400, {
+        error:
+          "La une de section concerne Miniatures, Nicolle ou Dessins & gouaches. Les peintures gardent le carousel.",
+      });
     }
     return json(500, { error: "Enregistrement impossible." });
   }
