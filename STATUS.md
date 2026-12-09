@@ -7,7 +7,7 @@
 - Grille : plus aucun `filter` CSS sur `.art-open` / `.art-preview` (évite les décalages de couleur)
 - Hover = `translateY(-4px)` seulement ; enhance conservé lightbox + hero
 - Cache-bust `?v=20261209-gridhover5`
-- Compte Emmanuel · sync-trees · deploy en cours
+- Compte Emmanuel · sync-trees · deploy main `0395bc7a` · preview `1997cb18` · atelier `6f4b14bc`
 - Prod https://galerie-vittet-preview.pages.dev/
 
 ## Gridhover3 — hover lift seul, ovales OK (2026-12-09)
