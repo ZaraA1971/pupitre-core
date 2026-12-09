@@ -1,6 +1,6 @@
 # Transfert Galerie Vittet → compte Cloudflare dédié
 
-**Statut : copie du jour (softgrid1, 9 déc. 2026) sur le compte Vittet — l’ancien site Emmanuel est intact**
+**Statut : on ne travaille plus que sur https://galerie-vittet.pages.dev/ (compte Vittet). L’ancien site n’est plus modifié.**
 
 ## Herolazy1 — hero charge active + voisines seulement (2026-11-25)
 

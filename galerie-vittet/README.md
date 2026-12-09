@@ -28,4 +28,4 @@ npx wrangler pages deploy . --project-name=galerie-vittet --branch=main
 Public: https://galerie-vittet.pages.dev/
 Atelier: https://galerie-vittet.pages.dev/atelier/
 
-L’ancienne copie sur le compte Emmanuel reste en place : https://galerie-vittet-preview.pages.dev/
+Depuis le 9 décembre 2026, on ne modifie plus que ce site. Ne plus déployer sur l’ancien compte.

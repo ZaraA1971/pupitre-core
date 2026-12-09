@@ -2,8 +2,8 @@
 
 Guide simple pour gérer les œuvres au quotidien.
 
-**Adresse :** https://atelier-kv-preview.galerie-vittet-preview.pages.dev/atelier/  
-**Site public :** https://galerie-vittet-preview.pages.dev/
+**Adresse :** https://galerie-vittet.pages.dev/atelier/  
+**Site public :** https://galerie-vittet.pages.dev/
 
 Un identifiant et un mot de passe vous seront donnés à part. Sans eux, la page demande une connexion.
 

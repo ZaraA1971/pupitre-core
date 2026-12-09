@@ -23,6 +23,9 @@
 - D1 `galerie-vittet-oeuvres` `65960b4e-5a4c-465f-9a38-49d8f9a8c28c`
 - KV `galerie-vittet-images` `ce76b59ee0ce498eabd7ad7cf1dfd20d`
 
+## Règle
+Depuis le 9 décembre 2026, on ne modifie plus que https://galerie-vittet.pages.dev/. L’ancien site reste en place, sans nouveaux changements.
+
 ## Encore à faire
 - Remettre le mot de passe de l’atelier (`ATELIER_USER` / `ATELIER_PASS`). Il n’est pas lisible sur l’ancien compte, donc l’atelier répond « non configuré » tant qu’il n’est pas saisi.
 - Aucun nom de domaine à basculer : les deux comptes n’ont pas de zone DNS.
