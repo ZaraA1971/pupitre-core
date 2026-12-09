@@ -7,7 +7,7 @@
 - Hover : drop-shadow dans le filter (plus de box-shadow qui lavait l’image)
 - z-index carte au survol ; easing cubic
 - Cache-bust `?v=20261209-gridhover1`
-- Compte Emmanuel · sync-trees · deploy main / preview / atelier-kv-preview
+- Compte Emmanuel · sync-trees · deploy main `8e92596a` · preview `79527f97` · atelier `91780f6f`
 - Prod https://galerie-vittet-preview.pages.dev/
 
 ## Gridvert1 — grille 3 colonnes verticales (2026-12-09)
