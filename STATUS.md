@@ -6,7 +6,7 @@
 
 - Marges bas cartouches : 40→56 · 36→52 · 32→48 · mobile 28→40
 - Cache-bust `?v=20261209-gridair1`
-- Compte Emmanuel · sync-trees · deploy en cours
+- Compte Emmanuel · sync-trees · deploy main `232d1a7a` · preview `37a091a2` · atelier `c51522d5`
 - Prod https://galerie-vittet-preview.pages.dev/
 
 ## Cleanup11 — restes post-hover (2026-12-09)
