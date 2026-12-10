@@ -14,6 +14,7 @@ import {
   slugify,
   validateImageForKv,
 } from "../../_shared/limits.js";
+import { bustPublicCatalogCache } from "../../_shared/catalog-cache.js";
 import {
   ensureLibrary,
   insertWork,
@@ -77,6 +78,7 @@ async function onPatch(context) {
       }
     }
     const result = await updateWorkOrders(env.DB, orders);
+    bustPublicCatalogCache(context);
     return json(200, { ok: true, count: result.count, updated_at: result.updated_at });
   } catch (error) {
     if (error && (error.message === "id" || error.message === "order" || error.message === "orders")) {
@@ -242,6 +244,7 @@ async function onPost(context) {
   }
 
   const { detail_ctype, preview_ctype, ...publicWork } = work;
+  bustPublicCatalogCache(context);
   return json(201, {
     ...publicWork,
     source: "ajout",

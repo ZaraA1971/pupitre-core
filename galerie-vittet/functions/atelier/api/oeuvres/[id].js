@@ -10,6 +10,7 @@ import {
   json,
   kvKeys,
 } from "../../../_shared/limits.js";
+import { bustPublicCatalogCache } from "../../../_shared/catalog-cache.js";
 import { deleteWork, getWork, updateWorkMeta } from "../../../_shared/works.js";
 
 export async function onRequestDelete(context) {
@@ -39,6 +40,7 @@ export async function onRequestDelete(context) {
   await context.env.IMAGES.delete(keys.preview).catch(() => {});
   await context.env.IMAGES.delete(keys.carousel).catch(() => {});
   await context.env.IMAGES.delete(keys.une).catch(() => {});
+  bustPublicCatalogCache(context);
   return json(200, { ok: true, id: workId });
 }
 
@@ -124,6 +126,7 @@ async function onRequestPatch(context) {
   try {
     const updated = await updateWorkMeta(context.env.DB, workId, patch);
     if (!updated) return json(404, { error: "Œuvre inconnue." });
+    bustPublicCatalogCache(context);
     return json(200, updated);
   } catch (error) {
     if (error && error.message === "required") {

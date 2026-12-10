@@ -86,7 +86,11 @@ export function originalImagePath(work) {
   return (work && typeof work.image === "string" && work.image) || "";
 }
 
+/** One-shot per isolate — ALTER spam was ~seconds on every public /api/oeuvres hit. */
+let schemaReady = false;
+
 export async function ensureSchema(db) {
+  if (schemaReady) return;
   // Colonnes déjà migrées en remote ; CREATE/ALTER idempotent si possible.
   try {
     await db.prepare("ALTER TABLE oeuvres ADD COLUMN exposed INTEGER NOT NULL DEFAULT 0").run();
@@ -132,6 +136,7 @@ export async function ensureSchema(db) {
   } catch {
     /* ignore */
   }
+  schemaReady = true;
 }
 
 /** Schéma D1 uniquement — pas de re-seed. Les œuvres viennent de l’atelier. */
@@ -144,6 +149,21 @@ export async function listWorks(db) {
   const result = await db
     .prepare(
       `SELECT ${SELECT_COLS} FROM oeuvres ORDER BY sort_order ASC, created_at ASC, id ASC`
+    )
+    .all();
+  return (result.results || []).map(rowToWork);
+}
+
+/**
+ * Hot path public — no ensureSchema (prod schema is stable).
+ * Filters exposed=1 in SQL instead of loading the full library.
+ */
+export async function listExposedWorks(db) {
+  const result = await db
+    .prepare(
+      `SELECT ${SELECT_COLS} FROM oeuvres
+       WHERE exposed = 1
+       ORDER BY sort_order ASC, created_at ASC, id ASC`
     )
     .all();
   return (result.results || []).map(rowToWork);

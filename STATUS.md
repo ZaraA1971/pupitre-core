@@ -2,6 +2,13 @@
 
 **Statut : prod = https://galerie-vittet.pages.dev/ (compte Vittet) · secret OK**
 
+## perf4 — catalogue API plus rapide (2026-12-10)
+
+- Plus d’ALTER schéma à chaque GET public ; SQL `exposed=1` seul
+- Cache edge (`caches.default`) + bust atelier
+- Cache `?v=20261210-perf4`
+- Deploy main `12fbb747` · API MISS ~150 ms / HIT ~50 ms (avant ~1,5 s)
+
 ## perf3 — plus d’aperçu hero ; cache catalogue (2026-12-10)
 
 - Hero : image web directe (pas de preview)
