@@ -1,6 +1,6 @@
 # Transfert Galerie Vittet → compte Cloudflare dédié
 
-**Statut : jeton CF créé (« Galerie Vittet-Wrangler ») — attente secret Cursor `CLOUDFLARE_VITTET_API_TOKEN`**
+**Statut : transfert Vittet en pause — secret Cursor `CLOUDFLARE_VITTET_API_TOKEN` passé / non fourni ; site reste sur compte Emmanuel**
 
 ## Softgrid1 — même grille soft pour miniatures (2026-12-09)
 
@@ -1072,10 +1072,10 @@
 - Dashboard: https://dash.cloudflare.com/485af5da677b9be3c881813bc01b9ee8/home
 
 ## Token
-- Jeton dashboard : **Galerie Vittet-Wrangler** (compte Vittet `485af5da…`) — créé
-- Secret Cursor `CLOUDFLARE_VITTET_API_TOKEN` : **à ajouter** (ne pas coller dans le chat)
-- Optionnel : `CLOUDFLARE_VITTET_ACCOUNT_ID` = `485af5da677b9be3c881813bc01b9ee8`
-- `CLOUDFLARE_API_TOKEN` actuel = Compte Emmanuel seulement — ne pas l’utiliser pour provisionner Vittet
+- Jeton dashboard : **Galerie Vittet-Wrangler** (compte Vittet `485af5da…`) — créé côté CF
+- Secret Cursor `CLOUDFLARE_VITTET_API_TOKEN` : **passé** (non injecté) → pas de provisionnement Vittet pour l’instant
+- Optionnel plus tard : `CLOUDFLARE_VITTET_ACCOUNT_ID` = `485af5da677b9be3c881813bc01b9ee8`
+- Déploiements courants : `CLOUDFLARE_API_TOKEN` = Compte Emmanuel (`69008766…`)
 
 ## Crédit footer (2026-11-01)
 - « Site réalisé par Emmanuel Torregano » + mailto `emmanueltorregano@mac.com`

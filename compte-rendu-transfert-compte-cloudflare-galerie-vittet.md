@@ -1,6 +1,6 @@
 # Transfert Galerie Vittet → compte Cloudflare dédié
 
-**Statut : jeton créé — attente secret Cursor**
+**Statut : en pause — secret Cursor non fourni**
 
 ## Cible
 - Email: vittet.claude@yahoo.fr
@@ -8,14 +8,12 @@
 - Dashboard: https://dash.cloudflare.com/485af5da677b9be3c881813bc01b9ee8/home
 
 ## Token
-- Nom dashboard : **Galerie Vittet-Wrangler**
-- Secret Cursor requis : `CLOUDFLARE_VITTET_API_TOKEN` (ne pas coller dans le chat)
-- Optionnel : `CLOUDFLARE_VITTET_ACCOUNT_ID` = `485af5da677b9be3c881813bc01b9ee8`
-- Wrangler / `CLOUDFLARE_API_TOKEN` actuel = Compte Emmanuel — non utilisé pour provisionner Vittet
+- Nom dashboard : **Galerie Vittet-Wrangler** (créé)
+- Secret Cursor `CLOUDFLARE_VITTET_API_TOKEN` : passé / non injecté dans l’environnement agent
+- Déploiements actuels : compte Emmanuel uniquement
 
-## Prêt dès secret injecté
-- D1 dump + schema, inventaire KV, arbres sync, migration Pages/D1/KV sur le compte Vittet
-- Source Emmanuel laissée intacte jusqu’à bascule DNS / URLs
+## Suite possible
+Réintroduire le secret d’environnement Cursor `CLOUDFLARE_VITTET_API_TOKEN` (sans le coller dans le chat), puis relancer la migration D1/KV/Pages.
 
 ## Source Emmanuel (intact)
 - https://galerie-vittet-preview.pages.dev/
