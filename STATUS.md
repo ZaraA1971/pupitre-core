@@ -2,6 +2,13 @@
 
 **Statut : prod = https://galerie-vittet.pages.dev/ (compte Vittet) · secret OK**
 
+## perf3 — plus d’aperçu hero ; cache catalogue (2026-12-10)
+
+- Hero : image web directe (pas de preview)
+- Attente avant photo = API → cache localStorage + fetch lancé tout de suite
+- Cache `?v=20261210-perf3`
+- Deploy main `85223731`
+
 ## perf2 — ressenti chargement (2026-12-10)
 
 - Hero : preview immédiat puis web (plus de crop carousel sur le réseau)

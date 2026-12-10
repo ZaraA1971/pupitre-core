@@ -731,8 +731,10 @@ pageNext.addEventListener("click", () => goToPage(currentPage + 1));
 
 /** Same-origin Functions only — D1 via `/api/oeuvres` (no cross-host fallback). */
 const OEUVRES_API = "/api/oeuvres";
+/** Instant hero on return visits — paint from last good payload while fetch runs. */
+const WORKS_CACHE_KEY = "gv-oeuvres-cache-v1";
 
-async function loadWorks() {
+async function fetchWorksPayload() {
   // credentials:omit matches <link rel=preload as=fetch crossorigin> (anonymous).
   const response = await fetch(OEUVRES_API, {
     credentials: "omit",
@@ -740,13 +742,47 @@ async function loadWorks() {
   });
   if (!response.ok) throw new Error(`${OEUVRES_API} ${response.status}`);
   const type = response.headers.get("content-type") || "";
-  if (!type.includes("application/json") && !type.includes("text/json") && !type.includes("+json")) {
+  if (
+    !type.includes("application/json") &&
+    !type.includes("text/json") &&
+    !type.includes("+json")
+  ) {
     const text = await response.text();
     if (text.trimStart().startsWith("<")) throw new Error(`${OEUVRES_API} html`);
-    return normalizePayload(JSON.parse(text));
+    return JSON.parse(text);
   }
-  return normalizePayload(await response.json());
+  return response.json();
 }
+
+function readWorksCache() {
+  try {
+    const raw = localStorage.getItem(WORKS_CACHE_KEY);
+    if (!raw) return null;
+    const payload = JSON.parse(raw);
+    const list = normalizePayload(payload);
+    return list.length ? list : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeWorksCache(payload) {
+  try {
+    if (!payload || typeof payload !== "object") return;
+    localStorage.setItem(WORKS_CACHE_KEY, JSON.stringify(payload));
+  } catch {
+    /* quota / private mode */
+  }
+}
+
+async function loadWorks() {
+  const payload = await fetchWorksPayload();
+  writeWorksCache(payload);
+  return normalizePayload(payload);
+}
+
+/** Kick off the network catalog immediately (in parallel with the rest of parse). */
+const worksNetworkPromise = loadWorks();
 
 /** Front order ASC (API déjà triée ; filet client). */
 function compareByFrontOrder(a, b) {
@@ -1141,33 +1177,21 @@ function fitAllHeroImages() {
 }
 
 /**
- * Hero: paint preview first (felt speed), then upgrade to web.
- * Skip carousel crops on the wire — object-fit:cover matches the framing at ~½ the bytes.
- * Neighbors stay unloaded until swipe / just-before autoplay.
+ * Hero: web (or une) directly — no preview flash.
+ * Neighbors stay cold until swipe / just-before autoplay.
+ * Catalog wait is the real blocker → cache-first boot below.
  */
 let heroShowToken = 0;
 let heroPrefetchTimer = 0;
 
-function hydrateHeroImage(img, { priority = "auto", quality = "full" } = {}) {
+function hydrateHeroImage(img, { priority = "auto" } = {}) {
   if (!img) return;
-  const full = img.dataset.srcFull || img.dataset.srcLite || "";
-  const lite = img.dataset.srcLite || full;
-  const url = quality === "lite" ? lite : full;
+  const url = img.dataset.src || "";
   if (!url) return;
   const current = img.getAttribute("src") || "";
   if (current === url) {
     if (priority === "high") img.fetchPriority = "high";
     fitHeroImage(img);
-    return;
-  }
-  // Don't downgrade an already-loaded full image to lite.
-  if (
-    quality === "lite" &&
-    current &&
-    full &&
-    current === full &&
-    lite !== full
-  ) {
     return;
   }
   if (priority === "high") img.fetchPriority = "high";
@@ -1181,30 +1205,15 @@ function hydrateHeroWindow(centerIndex) {
   if (!slides.length) return;
   window.clearTimeout(heroPrefetchTimer);
   const activeImg = slides[centerIndex]?.querySelector("img");
-  if (!activeImg) return;
-  const lite = activeImg.dataset.srcLite || "";
-  const full = activeImg.dataset.srcFull || lite;
-  // 1) Fast first paint with preview.
-  hydrateHeroImage(activeImg, { priority: "high", quality: "lite" });
-  // 2) Upgrade to web when ready (skip if same file).
-  if (full && full !== lite) {
-    const upgrade = () =>
-      hydrateHeroImage(activeImg, { priority: "high", quality: "full" });
-    if (activeImg.complete && activeImg.naturalWidth > 0) {
-      requestAnimationFrame(upgrade);
-    } else {
-      activeImg.addEventListener("load", upgrade, { once: true });
-    }
-  }
+  hydrateHeroImage(activeImg, { priority: "high" });
 }
 
 function prefetchHeroSlide(index) {
   const img = slides[wrap(index, slides.length)]?.querySelector("img");
-  if (!img) return;
-  hydrateHeroImage(img, { priority: "low", quality: "lite" });
+  hydrateHeroImage(img, { priority: "low" });
 }
 
-/** Hero slide — preview (lite) + web (full). Carousel crop unused for network weight. */
+/** Hero slide — web/une URL only (no preview stand-in). */
 function buildHeroFigure(work, { active = false, prefer = "carousel" } = {}) {
   const figure = document.createElement("figure");
   figure.className = "hero-slide" + (active ? " is-active" : "");
@@ -1214,13 +1223,9 @@ function buildHeroFigure(work, { active = false, prefer = "carousel" } = {}) {
   if (!active) figure.setAttribute("aria-hidden", "true");
   const assets = workAssetPaths(work);
   const une = prefer === "une" ? assets.une : "";
-  // Full = web (or une cover), never the heavy carousel derivative.
-  const full = une || assets.display || assets.preview;
-  const lite = assets.preview || full;
   const img = document.createElement("img");
   img.className = "art-hero";
-  img.dataset.srcFull = full;
-  img.dataset.srcLite = lite;
+  img.dataset.src = une || assets.display || assets.preview;
   img.alt = work.alt || work.title || "";
   img.decoding = "async";
   figure.append(img);
@@ -1277,9 +1282,15 @@ function syncHeroFromWorks(list) {
         : [];
   const source = chosen.length ? chosen : fallback;
 
-  // Ordre CMS conservé ; départ aléatoire pour ne pas toujours afficher la même première.
-  const startIndex =
-    source.length > 1 ? Math.floor(Math.random() * source.length) : 0;
+  // Keep the same frame when refreshing after cache-first boot (no random jump).
+  let startIndex = 0;
+  if (heroSynced && heroWorks.length) {
+    const curId = heroWorks[heroIndex]?.id || heroWorks[0]?.id;
+    const found = source.findIndex((work) => work && work.id === curId);
+    startIndex = found >= 0 ? found : 0;
+  } else if (source.length > 1) {
+    startIndex = Math.floor(Math.random() * source.length);
+  }
 
   stopHeroAutoplay();
   heroViewport.replaceChildren();
@@ -2425,25 +2436,41 @@ function refreshUiForLang() {
 
 document.addEventListener("galerie:lang", refreshUiForLang);
 
-loadWorks()
-  .then((list) => {
-    works = list;
+/** Cache-first: show hero/grid immediately on return visits; refresh when network arrives. */
+(function bootCatalog() {
+  let paintedFromCache = false;
+  const cached = readWorksCache();
+  if (cached && cached.length) {
+    works = cached;
     syncHeroFromWorks(works);
     applySection("peinture");
     applySearchRoute();
-  })
-  .catch(() => {
-    works = [];
-    syncHeroFromWorks([]);
-    grid.classList.remove("is-loading");
-    grid.removeAttribute("aria-busy");
-    grid.replaceChildren();
-    collectionStatus.hidden = false;
-    collectionStatus.textContent = t("collectionUnavailable");
-    refreshCounts();
-    pagination.hidden = true;
-    applySearchRoute();
-  });
+    paintedFromCache = true;
+  }
+
+  worksNetworkPromise
+    .then((list) => {
+      works = list;
+      syncHeroFromWorks(works);
+      applySection(activeSection || "peinture", {
+        resetPage: !paintedFromCache,
+      });
+      applySearchRoute();
+    })
+    .catch(() => {
+      if (paintedFromCache) return;
+      works = [];
+      syncHeroFromWorks([]);
+      grid.classList.remove("is-loading");
+      grid.removeAttribute("aria-busy");
+      grid.replaceChildren();
+      collectionStatus.hidden = false;
+      collectionStatus.textContent = t("collectionUnavailable");
+      refreshCounts();
+      pagination.hidden = true;
+      applySearchRoute();
+    });
+})();
 
 /* ?q=… → #recherche?q=… */
 (function adoptQueryParam() {
