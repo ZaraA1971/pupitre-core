@@ -137,7 +137,10 @@ async function onPost(context) {
       return json(400, { error: "L’artiste et le titre sont nécessaires." });
     }
     if (!categories.length) {
-      return json(400, { error: "Cochez au moins une option : peinture, miniature ou Dessins & Gouaches." });
+      return json(400, {
+        error:
+          "Cochez au moins une option : peinture, miniature, aquarelle ou Dessins & Gouaches.",
+      });
     }
     if (!alt) alt = title;
   }

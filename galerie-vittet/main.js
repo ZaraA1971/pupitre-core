@@ -356,10 +356,10 @@ function allowsEmpty(name) {
 }
 
 function sectionOf(work) {
-  if (isNicolleArtist(work)) return "nicolle";
   const cats = categoriesOf(work).map((item) => item.toLowerCase());
-  // `aquarelle` = alias legacy encore toléré.
-  if (cats.includes("dessin") || cats.includes("aquarelle")) return "dessin";
+  // Aquarelle = collection Nicolle (en plus du match artiste Victor Jean Nicolle).
+  if (isNicolleArtist(work) || cats.includes("aquarelle")) return "nicolle";
+  if (cats.includes("dessin")) return "dessin";
   if (cats.includes("miniature")) return "miniature";
   if (cats.includes("peinture")) return "peinture";
   const text = `${work.note || ""} ${work.support || ""} ${work.title || ""} ${work.id || ""}`.toLowerCase();
@@ -369,7 +369,6 @@ function sectionOf(work) {
 
 /** Collection grid by section — carousel works stay in hero and also appear here. */
 function worksFor(section) {
-  if (section === "nicolle") return works.filter(isNicolleArtist);
   return works.filter((work) => sectionOf(work) === section);
 }
 

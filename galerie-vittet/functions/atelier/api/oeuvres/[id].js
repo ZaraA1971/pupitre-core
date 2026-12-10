@@ -82,7 +82,8 @@ async function onRequestPatch(context) {
     patch.categories = canonicalizeCategories(raw.map((item) => clean(item, 40)));
     if (!patch.categories.length) {
       return json(400, {
-        error: "Cochez au moins une option : peinture, miniature ou Dessins & Gouaches.",
+        error:
+          "Cochez au moins une option : peinture, miniature, aquarelle ou Dessins & Gouaches.",
       });
     }
   }
@@ -132,7 +133,8 @@ async function onRequestPatch(context) {
     }
     if (error && error.message === "categories") {
       return json(400, {
-        error: "Cochez au moins une option : peinture, miniature ou Dessins & Gouaches.",
+        error:
+          "Cochez au moins une option : peinture, miniature, aquarelle ou Dessins & Gouaches.",
       });
     }
     if (error && error.message === "order") {

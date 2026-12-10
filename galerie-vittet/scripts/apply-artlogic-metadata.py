@@ -383,23 +383,22 @@ def build_meta_patch(row: dict, mapping: dict[str, str], artist: str, title: str
 
 
 def guess_categories(title: str, note: str, artist: str, support: str = "") -> list[str]:
-    """Uniquement peinture | miniature | dessin (Dessins & Gouaches)."""
+    """peinture | miniature | aquarelle (Nicolle) | dessin (Dessins & Gouaches)."""
     blob = f"{title} {note} {artist} {support}".lower()
     if "miniature" in blob or "minia" in blob:
         return ["miniature"]
-    if any(w in blob for w in ("aquarelle", "watercolor", "watercolour", "gouache")):
-        # petites gouaches souvent miniatures — heuristique dimension dans support/note
-        dim = re.search(r"(\d+[.,]?\d*)\s*x\s*(\d+[.,]?\d*)\s*cm", blob)
-        if dim:
-            try:
-                a = float(dim.group(1).replace(",", "."))
-                b = float(dim.group(2).replace(",", "."))
-                if max(a, b) <= 12:
-                    return ["miniature"]
-            except ValueError:
-                pass
-        if "gouache" in blob and "aquarelle" not in blob:
-            return ["peinture"]
+    dim = re.search(r"(\d+[.,]?\d*)\s*x\s*(\d+[.,]?\d*)\s*cm", blob)
+    if dim:
+        try:
+            a = float(dim.group(1).replace(",", "."))
+            b = float(dim.group(2).replace(",", "."))
+            if max(a, b) <= 12 and ("gouache" in blob or "miniature" in blob):
+                return ["miniature"]
+        except ValueError:
+            pass
+    if any(w in blob for w in ("aquarelle", "watercolor", "watercolour")):
+        return ["aquarelle"]
+    if any(w in blob for w in ("gouache", "dessin", "drawing", "lavis")):
         return ["dessin"]
     return ["peinture"]
 
@@ -695,21 +694,13 @@ def main() -> int:
             )
             continue
         patch = build_meta_patch(row, mapping, artist, title)
-        # categories : peinture | miniature | dessin
+        # categories : peinture | miniature | aquarelle | dessin
         empty_artist = not str(best_w.get("artist") or "").strip()
         if empty_artist or args.refresh:
             existing_cats = best_w.get("categories") or []
-            allowed = {"peinture", "miniature", "dessin", "aquarelle"}
+            allowed = {"peinture", "miniature", "aquarelle", "dessin"}
             if isinstance(existing_cats, list) and existing_cats and set(existing_cats) <= allowed:
-                seen = set()
-                cats = []
-                for c in existing_cats:
-                    key = "dessin" if c == "aquarelle" else c
-                    if key in seen:
-                        continue
-                    seen.add(key)
-                    cats.append(key)
-                patch["categories"] = cats
+                patch["categories"] = existing_cats
             else:
                 patch["categories"] = guess_categories(
                     title, patch["note"], artist, patch.get("support", "")

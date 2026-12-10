@@ -2,6 +2,13 @@
 
 **Statut : prod = https://galerie-vittet.pages.dev/ (compte Vittet) · secret OK**
 
+## cats2 — aquarelle=Nicolle + Dessins & Gouaches (2026-12-10)
+
+- 4 coches : peinture, miniature, aquarelle (Nicolle), Dessins & Gouaches
+- 35 fiches remises en `aquarelle` ; onglet dessin prêt pour les nouvelles
+- Cache `?v=20261210-cats2`
+- Deploy main `1e0d592d`
+
 ## dessin1 — coche Dessins & Gouaches (2026-12-10)
 
 - Atelier : catégorie `dessin` labellée « Dessins & Gouaches » (remplace aquarelle)

@@ -38,7 +38,7 @@ Le lien « Retour à la galerie » ouvre le site public (pour vérifier le résu
 
 1. Cliquez **Choisir images ou dossier**.  
 2. Prenez des fichiers (JPEG, PNG ou WebP) ou un dossier entier.  
-3. Cochez au besoin : peinture / miniature / Dessins & Gouaches.  
+3. Cochez au besoin : peinture / miniature / aquarelle (Nicolle) / Dessins & Gouaches.  
 4. Options à l’ajout (facultatif) :  
    - **Marquer comme exposée** → visible tout de suite sur le site  
    - **Inclure dans le carousel** → grande image en haut du site (uniquement si aussi exposée)  
@@ -75,7 +75,9 @@ Chaque fiche permet de :
 - **Exposée** : visible sur le site.  
 - **Carousel** : dans le défilement d’images en haut (il faut aussi être exposée).  
 - **Une** : photo de couverture des onglets Miniatures / Nicolle / Dessins (hors Peinture). Si pas d’image « une », le site reprend la photo habituelle.  
-- Peinture / miniature / Dessins & Gouaches : catégories atelier (= onglets du site ; Nicolle a priorité si l’artiste est Victor Jean Nicolle).
+- **Peinture** / **miniature** : onglets du même nom.  
+- **Aquarelle** : onglet Nicolle.  
+- **Dessins & Gouaches** : onglet Dessins & Gouaches (catégorie séparée).
 
 Ces coches s’enregistrent **dès que vous cliquez**.
 

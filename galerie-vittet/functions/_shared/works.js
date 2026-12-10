@@ -7,7 +7,8 @@ import {
 } from "./limits.js";
 
 /** Colonnes métadonnées Artlogic (labels FR atelier : artiste, titre, note,
- * signé et date, support, dimensions, éditions) + tags peinture/miniature/dessin. */
+ * signé et date, support, dimensions, éditions)
+ * + tags peinture/miniature/aquarelle (Nicolle)/dessin (Dessins & Gouaches). */
 const SELECT_COLS =
   "id, artist, title, note, signed_dated, support, dimensions, editions, source_file, alt, categories, image, web, preview, carousel_image, section_une_image, created_at, updated_at, exposed, carousel, section_une, sort_order";
 

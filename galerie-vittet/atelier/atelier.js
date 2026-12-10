@@ -78,15 +78,15 @@ const PERIOD_PATTERN = /(XVI{0,3}|XIV|XV|XVII{0,2}|XVIII|XIX|XX)[ᵉe]?\s*siècl
 const CATEGORY_LABELS = {
   peinture: "peinture",
   miniature: "miniature",
+  aquarelle: "aquarelle (Nicolle)",
   dessin: "Dessins & Gouaches",
 };
-const CATEGORY_KEYS = ["peinture", "miniature", "dessin"];
+const CATEGORY_KEYS = ["peinture", "miniature", "aquarelle", "dessin"];
 function canonicalizeCategories(list) {
   const out = [];
   const seen = new Set();
   for (const item of Array.isArray(list) ? list : []) {
-    let key = String(item || "").trim().toLowerCase();
-    if (key === "aquarelle") key = "dessin";
+    const key = String(item || "").trim().toLowerCase();
     if (!CATEGORY_KEYS.includes(key) || seen.has(key)) continue;
     seen.add(key);
     out.push(key);
@@ -1149,7 +1149,8 @@ async function buildPreview() {
       return;
     }
     if (!item.categories.length) {
-      status.textContent = "Cochez au moins peinture, miniature ou Dessins & Gouaches.";
+      status.textContent =
+        "Cochez au moins peinture, miniature, aquarelle ou Dessins & Gouaches.";
       return;
     }
   }
@@ -2731,7 +2732,8 @@ function workItem(work) {
     );
     if (!categories.length) {
       target.checked = true;
-      saveStatus.textContent = "Cochez peinture, miniature ou Dessins & Gouaches.";
+      saveStatus.textContent =
+        "Cochez peinture, miniature, aquarelle ou Dessins & Gouaches.";
       return;
     }
     const ok = await autosaveWorkFlags(
