@@ -7,7 +7,7 @@
 - Cible unique `galerie-vittet` (plus de `galerie-vittet-preview`)
 - `wrangler.toml` branché D1 `65960b4e…` + KV `ce76b59e…`
 - Fix grille : sans cm → aspect pixels ; Francken `-jpg` : taille/support recopiés depuis le doublon non exposé
-- Doublon : `ajout-adoration-franken-1` (non exposée, méta OK) vs `…-jpg` (exposée, méta complétée)
+- Doublon Francken : les deux fiches sont non exposées (`…-1` et `…-jpg`) — plus sur le site
 - Cache-bust `?v=20261210-vittet1`
 - Deploy main `d25fbbc8`
 - Prod https://galerie-vittet.pages.dev/
