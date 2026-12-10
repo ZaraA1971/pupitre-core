@@ -383,7 +383,7 @@ def build_meta_patch(row: dict, mapping: dict[str, str], artist: str, title: str
 
 
 def guess_categories(title: str, note: str, artist: str, support: str = "") -> list[str]:
-    """Uniquement peinture | miniature | aquarelle (plus portraits/paysages)."""
+    """Uniquement peinture | miniature | dessin (Dessins & Gouaches)."""
     blob = f"{title} {note} {artist} {support}".lower()
     if "miniature" in blob or "minia" in blob:
         return ["miniature"]
@@ -400,7 +400,7 @@ def guess_categories(title: str, note: str, artist: str, support: str = "") -> l
                 pass
         if "gouache" in blob and "aquarelle" not in blob:
             return ["peinture"]
-        return ["aquarelle"]
+        return ["dessin"]
     return ["peinture"]
 
 
@@ -695,13 +695,21 @@ def main() -> int:
             )
             continue
         patch = build_meta_patch(row, mapping, artist, title)
-        # categories : peinture | miniature | aquarelle seulement
+        # categories : peinture | miniature | dessin
         empty_artist = not str(best_w.get("artist") or "").strip()
         if empty_artist or args.refresh:
             existing_cats = best_w.get("categories") or []
-            allowed = {"peinture", "miniature", "aquarelle"}
+            allowed = {"peinture", "miniature", "dessin", "aquarelle"}
             if isinstance(existing_cats, list) and existing_cats and set(existing_cats) <= allowed:
-                patch["categories"] = existing_cats
+                seen = set()
+                cats = []
+                for c in existing_cats:
+                    key = "dessin" if c == "aquarelle" else c
+                    if key in seen:
+                        continue
+                    seen.add(key)
+                    cats.append(key)
+                patch["categories"] = cats
             else:
                 patch["categories"] = guess_categories(
                     title, patch["note"], artist, patch.get("support", "")

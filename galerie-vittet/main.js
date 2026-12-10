@@ -358,7 +358,7 @@ function allowsEmpty(name) {
 function sectionOf(work) {
   if (isNicolleArtist(work)) return "nicolle";
   const cats = categoriesOf(work).map((item) => item.toLowerCase());
-  // Atelier tag = aquarelle ; onglet public = Dessins & Gouaches.
+  // `aquarelle` = alias legacy encore toléré.
   if (cats.includes("dessin") || cats.includes("aquarelle")) return "dessin";
   if (cats.includes("miniature")) return "miniature";
   if (cats.includes("peinture")) return "peinture";

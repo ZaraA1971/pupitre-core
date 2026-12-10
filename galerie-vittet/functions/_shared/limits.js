@@ -6,7 +6,25 @@
 export const KV_VALUE_MAX_BYTES = 25 * 1024 * 1024;
 export const APP_MAX_IMAGE_BYTES = 12_000_000;
 export const APP_MAX_BODY_BYTES = 28_000_000;
-export const ALLOWED_CATEGORIES = new Set(["peinture", "miniature", "aquarelle"]);
+/** Catégories atelier (= onglets collection, hors Nicolle). */
+export const ALLOWED_CATEGORIES = new Set(["peinture", "miniature", "dessin"]);
+/** Alias legacy atelier `aquarelle` → `dessin` (Dessins & Gouaches). */
+export function canonicalCategory(value) {
+  const key = String(value || "").trim().toLowerCase();
+  if (key === "aquarelle") return "dessin";
+  return key;
+}
+export function canonicalizeCategories(list) {
+  const out = [];
+  const seen = new Set();
+  for (const item of Array.isArray(list) ? list : []) {
+    const key = canonicalCategory(item);
+    if (!ALLOWED_CATEGORIES.has(key) || seen.has(key)) continue;
+    seen.add(key);
+    out.push(key);
+  }
+  return out;
+}
 /** Ajouts atelier (KV). */
 export const ID_RE = /^ajout-[a-z0-9-]{1,80}$/;
 /** Anciens ids assets site (hors KV) encore acceptés en bibliothèque. */

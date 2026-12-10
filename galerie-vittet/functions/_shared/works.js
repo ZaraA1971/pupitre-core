@@ -3,10 +3,11 @@ import {
   EXPOSEE_ID_RE,
   ID_RE,
   LIBRARY_ID_RE,
+  canonicalizeCategories,
 } from "./limits.js";
 
 /** Colonnes métadonnées Artlogic (labels FR atelier : artiste, titre, note,
- * signé et date, support, dimensions, éditions) + tags peinture/miniature/aquarelle. */
+ * signé et date, support, dimensions, éditions) + tags peinture/miniature/dessin. */
 const SELECT_COLS =
   "id, artist, title, note, signed_dated, support, dimensions, editions, source_file, alt, categories, image, web, preview, carousel_image, section_une_image, created_at, updated_at, exposed, carousel, section_une, sort_order";
 
@@ -42,7 +43,7 @@ export function rowToWork(row) {
   } catch {
     categories = [];
   }
-  if (!Array.isArray(categories)) categories = [];
+  categories = canonicalizeCategories(categories);
   const exposed = Number(row.exposed) === 1;
   const carousel = Number(row.carousel) === 1;
   const section_une = Number(row.section_une) === 1;

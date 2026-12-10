@@ -78,9 +78,21 @@ const PERIOD_PATTERN = /(XVI{0,3}|XIV|XV|XVII{0,2}|XVIII|XIX|XX)[ᵉe]?\s*siècl
 const CATEGORY_LABELS = {
   peinture: "peinture",
   miniature: "miniature",
-  aquarelle: "aquarelle",
+  dessin: "Dessins & Gouaches",
 };
-const CATEGORY_KEYS = ["peinture", "miniature", "aquarelle"];
+const CATEGORY_KEYS = ["peinture", "miniature", "dessin"];
+function canonicalizeCategories(list) {
+  const out = [];
+  const seen = new Set();
+  for (const item of Array.isArray(list) ? list : []) {
+    let key = String(item || "").trim().toLowerCase();
+    if (key === "aquarelle") key = "dessin";
+    if (!CATEGORY_KEYS.includes(key) || seen.has(key)) continue;
+    seen.add(key);
+    out.push(key);
+  }
+  return out;
+}
 
 /** Labels FR des champs Artlogic (artiste, titre, note, …) — plafonds longs. */
 const META_FIELDS = [
@@ -1137,7 +1149,7 @@ async function buildPreview() {
       return;
     }
     if (!item.categories.length) {
-      status.textContent = "Cochez au moins peinture, miniature ou aquarelle.";
+      status.textContent = "Cochez au moins peinture, miniature ou Dessins & Gouaches.";
       return;
     }
   }
@@ -2719,7 +2731,7 @@ function workItem(work) {
     );
     if (!categories.length) {
       target.checked = true;
-      saveStatus.textContent = "Cochez peinture, miniature ou aquarelle.";
+      saveStatus.textContent = "Cochez peinture, miniature ou Dessins & Gouaches.";
       return;
     }
     const ok = await autosaveWorkFlags(
@@ -2900,7 +2912,9 @@ function normalizeWork(raw) {
     section_une_image,
     source: isEx ? "exposee" : "ajout",
     order: Number(raw.order) || (isEx ? 0 : 1000),
-    categories: Array.isArray(raw.categories) ? raw.categories : [],
+    categories: canonicalizeCategories(
+      Array.isArray(raw.categories) ? raw.categories : []
+    ),
     artist: raw.artist || "",
     title: raw.title || "",
     note: raw.note || "",

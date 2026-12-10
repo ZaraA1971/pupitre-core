@@ -2,6 +2,13 @@
 
 **Statut : prod = https://galerie-vittet.pages.dev/ (compte Vittet) · secret OK**
 
+## dessin1 — coche Dessins & Gouaches (2026-12-10)
+
+- Atelier : catégorie `dessin` labellée « Dessins & Gouaches » (remplace aquarelle)
+- API canonise `aquarelle` → `dessin` ; 35 fiches migrées en D1 Vittet
+- Cache `?v=20261210-dessin1`
+- Deploy main `7677569f`
+
 ## cleanup12 — consolidation champs / dérivés (2026-12-10)
 
 - Handler partagé carousel+une, `asFlag`, export via `workToExportRow`

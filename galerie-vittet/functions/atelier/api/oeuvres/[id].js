@@ -1,9 +1,9 @@
 import { requireBasicAuth } from "../../../_shared/auth.js";
 import {
-  ALLOWED_CATEGORIES,
   LIBRARY_ID_RE,
   META_MAX,
   asFlag,
+  canonicalizeCategories,
   clean,
   cleanMultiline,
   json,
@@ -79,12 +79,10 @@ async function onRequestPatch(context) {
     const raw = Array.isArray(body.categories)
       ? body.categories
       : String(body.categories || "").split(/[\s,]+/);
-    patch.categories = raw
-      .map((item) => clean(item, 40))
-      .filter((item) => ALLOWED_CATEGORIES.has(item));
+    patch.categories = canonicalizeCategories(raw.map((item) => clean(item, 40)));
     if (!patch.categories.length) {
       return json(400, {
-        error: "Cochez au moins une option : peinture, miniature ou aquarelle.",
+        error: "Cochez au moins une option : peinture, miniature ou Dessins & Gouaches.",
       });
     }
   }
@@ -134,7 +132,7 @@ async function onRequestPatch(context) {
     }
     if (error && error.message === "categories") {
       return json(400, {
-        error: "Cochez au moins une option : peinture, miniature ou aquarelle.",
+        error: "Cochez au moins une option : peinture, miniature ou Dessins & Gouaches.",
       });
     }
     if (error && error.message === "order") {
