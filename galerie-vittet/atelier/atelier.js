@@ -1751,6 +1751,9 @@ function mergeLibraryWork(workId, payload, fallback = {}) {
   if (prev && !merged.carousel_image && prev.carousel_image) {
     merged.carousel_image = prev.carousel_image;
   }
+  if (prev && !merged.section_une_image && prev.section_une_image) {
+    merged.section_une_image = prev.section_une_image;
+  }
   if (idx >= 0) libraryWorks[idx] = merged;
   return merged;
 }
@@ -2589,7 +2592,14 @@ function workItem(work) {
   carouselInput.dataset.edit = "carousel";
   carouselInput.checked = !!work.carousel;
   carouselLabel.append(carouselInput, document.createTextNode(" Carousel"));
-  flags.append(exposeLabel, carouselLabel);
+  const uneLabel = document.createElement("label");
+  uneLabel.className = "edit-une";
+  const uneInput = document.createElement("input");
+  uneInput.type = "checkbox";
+  uneInput.dataset.edit = "section_une";
+  uneInput.checked = !!work.section_une;
+  uneLabel.append(uneInput, document.createTextNode(" Une (cover section)"));
+  flags.append(exposeLabel, carouselLabel, uneLabel);
   editor.append(flags);
 
   const cropTools = document.createElement("div");
@@ -2763,6 +2773,18 @@ function workItem(work) {
     if (carousel) await maybePromptCrop();
   });
 
+  uneInput.addEventListener("change", async () => {
+    const section_une = !!uneInput.checked;
+    const ok = await autosaveWorkFlags(
+      work,
+      item,
+      saveStatus,
+      { section_une },
+      { busyEl: uneInput }
+    );
+    if (!ok) uneInput.checked = !section_une;
+  });
+
   if (isAjout(work) && work.image) {
     const originalLink = document.createElement("a");
     originalLink.className = "button-quiet";
@@ -2842,6 +2864,8 @@ function normalizeWork(raw) {
   const web = typeof raw.web === "string" ? raw.web : "";
   const carousel_image =
     typeof raw.carousel_image === "string" ? raw.carousel_image : "";
+  let section_une_image =
+    typeof raw.section_une_image === "string" ? raw.section_une_image : "";
   if (!id || !preview || !LIBRARY_ID_PATTERN.test(id)) return null;
 
   const isEx = EXPOSEE_ID_PATTERN.test(id);
@@ -2856,6 +2880,12 @@ function normalizeWork(raw) {
   ) {
     return null;
   }
+  if (
+    section_une_image &&
+    !section_une_image.startsWith("images/ajouts/une/")
+  ) {
+    section_une_image = "";
+  }
 
   return {
     ...raw,
@@ -2864,6 +2894,7 @@ function normalizeWork(raw) {
     web,
     preview,
     carousel_image,
+    section_une_image,
     source: isEx ? "exposee" : "ajout",
     order: Number(raw.order) || (isEx ? 0 : 1000),
     categories: Array.isArray(raw.categories) ? raw.categories : [],
@@ -2879,6 +2910,7 @@ function normalizeWork(raw) {
     updated_at: raw.updated_at || raw.created_at || "",
     exposed: raw.exposed === true || raw.exposed === 1,
     carousel: raw.carousel === true || raw.carousel === 1,
+    section_une: raw.section_une === true || raw.section_une === 1,
   };
 }
 

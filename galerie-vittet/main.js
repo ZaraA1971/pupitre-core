@@ -358,7 +358,8 @@ function allowsEmpty(name) {
 function sectionOf(work) {
   if (isNicolleArtist(work)) return "nicolle";
   const cats = categoriesOf(work).map((item) => item.toLowerCase());
-  if (cats.includes("dessin")) return "dessin";
+  // Atelier tag = aquarelle ; onglet public = Dessins & Gouaches.
+  if (cats.includes("dessin") || cats.includes("aquarelle")) return "dessin";
   if (cats.includes("miniature")) return "miniature";
   if (cats.includes("peinture")) return "peinture";
   const text = `${work.note || ""} ${work.support || ""} ${work.title || ""} ${work.id || ""}`.toLowerCase();

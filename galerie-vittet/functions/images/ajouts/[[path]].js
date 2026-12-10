@@ -4,7 +4,7 @@ import { getWork } from "../../_shared/works.js";
 
 /**
  * Sert les binaires KV derrière le même chemin logique que Scaleway.
- * Variantes : original, web/ (affichage), preview/ (vignette), carousel/ (hero recadré).
+ * Variantes : original, web/, preview/, carousel/ (hero), une/ (cover section).
  * Public uniquement si l’œuvre est exposed=1 ; sinon Basic Auth (brouillons).
  */
 export async function onRequestGet(context) {
@@ -26,6 +26,9 @@ export async function onRequestGet(context) {
   } else if (relative.startsWith("carousel/")) {
     kind = "carousel";
     fileName = relative.slice("carousel/".length);
+  } else if (relative.startsWith("une/")) {
+    kind = "une";
+    fileName = relative.slice("une/".length);
   }
 
   const match = /^([a-z0-9][a-z0-9._-]{0,80})\.(webp|jpg|png)$/.exec(fileName);
@@ -33,8 +36,8 @@ export async function onRequestGet(context) {
     return new Response("Introuvable.", { status: 404 });
   }
   const id = match[1];
-  // Carousel crop may exist for exposee-* as well as ajout-*.
-  if (kind === "carousel" ? !LIBRARY_ID_RE.test(id) : !ID_RE.test(id)) {
+  // Carousel / une crops may exist for exposee-* as well as ajout-*.
+  if (kind === "carousel" || kind === "une" ? !LIBRARY_ID_RE.test(id) : !ID_RE.test(id)) {
     return new Response("Introuvable.", { status: 404 });
   }
 
@@ -50,7 +53,9 @@ export async function onRequestGet(context) {
         ? work.web
         : kind === "carousel"
           ? work.carousel_image
-          : work.image;
+          : kind === "une"
+            ? work.section_une_image
+            : work.image;
   if (!expected || expected !== assetPath) {
     return new Response("Introuvable.", { status: 404 });
   }
@@ -68,7 +73,9 @@ export async function onRequestGet(context) {
         ? keys.web
         : kind === "carousel"
           ? keys.carousel
-          : keys.detail;
+          : kind === "une"
+            ? keys.une
+            : keys.detail;
   const result = await context.env.IMAGES.getWithMetadata(key, { type: "arrayBuffer" });
   if (!result || !result.value) {
     return new Response("Introuvable.", { status: 404 });

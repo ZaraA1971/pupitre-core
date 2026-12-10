@@ -8,7 +8,7 @@ import {
 /** Colonnes métadonnées Artlogic (labels FR atelier : artiste, titre, note,
  * signé et date, support, dimensions, éditions) + tags peinture/miniature/aquarelle. */
 const SELECT_COLS =
-  "id, artist, title, note, signed_dated, support, dimensions, editions, source_file, alt, categories, image, web, preview, carousel_image, created_at, updated_at, exposed, carousel, sort_order";
+  "id, artist, title, note, signed_dated, support, dimensions, editions, source_file, alt, categories, image, web, preview, carousel_image, section_une_image, created_at, updated_at, exposed, carousel, section_une, sort_order";
 
 const META_COLUMNS = [
   ["signed_dated", "TEXT NOT NULL DEFAULT ''"],
@@ -20,6 +20,9 @@ const META_COLUMNS = [
   ["web", "TEXT NOT NULL DEFAULT ''"],
   /** Recadrage dédié au hero carousel (collection garde web/original). */
   ["carousel_image", "TEXT NOT NULL DEFAULT ''"],
+  /** Cover demi-hauteur des onglets hors Peinture. */
+  ["section_une_image", "TEXT NOT NULL DEFAULT ''"],
+  ["section_une", "INTEGER NOT NULL DEFAULT 0"],
 ];
 
 /** Horodatage SQLite `datetime('now')` → `YYYY-MM-DD HH:MM:SS` (UTC). */
@@ -42,6 +45,7 @@ export function rowToWork(row) {
   if (!Array.isArray(categories)) categories = [];
   const exposed = Number(row.exposed) === 1;
   const carousel = Number(row.carousel) === 1;
+  const section_une = Number(row.section_une) === 1;
   const isExposee = EXPOSEE_ID_RE.test(row.id || "");
   return {
     id: row.id,
@@ -59,10 +63,12 @@ export function rowToWork(row) {
     web: row.web || "",
     preview: row.preview,
     carousel_image: row.carousel_image || "",
+    section_une_image: row.section_une_image || "",
     created_at: row.created_at || "",
     updated_at: row.updated_at || row.created_at || "",
     exposed,
     carousel,
+    section_une,
     order: Number(row.sort_order) || (isExposee ? 0 : 1000),
     source: isExposee ? "exposee" : "ajout",
   };
@@ -272,7 +278,7 @@ export async function updateWorkImages(
     .prepare(
       `UPDATE oeuvres
        SET image = ?, web = ?, preview = ?, detail_ctype = ?, preview_ctype = ?,
-           source_file = ?, carousel_image = '', updated_at = ?
+           source_file = ?, carousel_image = '', section_une_image = '', updated_at = ?
        WHERE id = ?`
     )
     .bind(
@@ -306,7 +312,23 @@ export async function updateWorkCarouselImage(db, id, { carousel_image }) {
 }
 
 /**
- * Met à jour les légendes (et éventuellement exposed / carousel).
+ * Enregistre / remplace le dérivé « une » (cover section) sans toucher web/original.
+ */
+export async function updateWorkUneImage(db, id, { section_une_image }) {
+  if (!LIBRARY_ID_RE.test(id)) throw new Error("id");
+  if (section_une_image && !ASSET_RE.test(section_une_image)) throw new Error("path");
+  await ensureSchema(db);
+  const current = await getWork(db, id);
+  if (!current) return null;
+  await db
+    .prepare(`UPDATE oeuvres SET section_une_image = ?, updated_at = ? WHERE id = ?`)
+    .bind(section_une_image || "", stampNow(), id)
+    .run();
+  return getWork(db, id);
+}
+
+/**
+ * Met à jour les légendes (et éventuellement exposed / carousel / une).
  * Ne touche jamais aux chemins image / id.
  */
 export async function updateWorkMeta(db, id, patch) {
@@ -344,6 +366,14 @@ export async function updateWorkMeta(db, id, patch) {
       : current.carousel
         ? 1
         : 0;
+  const section_une =
+    patch.section_une !== undefined
+      ? patch.section_une
+        ? 1
+        : 0
+      : current.section_une
+        ? 1
+        : 0;
   let sortOrder = current.order;
   if (patch.order !== undefined) {
     const next = Number(patch.order);
@@ -362,7 +392,7 @@ export async function updateWorkMeta(db, id, patch) {
       `UPDATE oeuvres
        SET artist = ?, title = ?, note = ?, signed_dated = ?, support = ?,
            dimensions = ?, editions = ?, alt = ?, categories = ?, exposed = ?,
-           carousel = ?, sort_order = ?, updated_at = ?
+           carousel = ?, section_une = ?, sort_order = ?, updated_at = ?
        WHERE id = ?`
     )
     .bind(
@@ -377,6 +407,7 @@ export async function updateWorkMeta(db, id, patch) {
       JSON.stringify(categories),
       exposed,
       carousel,
+      section_une,
       sortOrder,
       stampNow(),
       id

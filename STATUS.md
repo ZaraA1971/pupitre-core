@@ -2,6 +2,13 @@
 
 **Statut : prod = https://galerie-vittet.pages.dev/ (compte Vittet) · secret OK**
 
+## Audit champs Atelier↔front (2026-12-10)
+
+- Écart trouvé après bascule compte Vittet : D1/KV avaient `section_une` + `une:*`, mais Functions git ne les exposaient plus → covers sections vides
+- Rétablit SELECT/API/gate/`ASSET_RE`/`kvKeys` + case Atelier « Une » + `aquarelle` → onglet Dessins
+- Données : 101 exposées ; 4 sans taille ; 1 doublon Francken non exposé ; Dessins vide car toutes les aquarelles = Nicolle
+- Cache `?v=20261210-vittet2`
+
 ## Vittet1 — deploy galerie-vittet.pages.dev (2026-12-10)
 
 - Cible unique `galerie-vittet` (plus de `galerie-vittet-preview`)
