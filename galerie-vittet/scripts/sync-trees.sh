@@ -32,6 +32,18 @@ copy_tree() {
   )
 }
 
+minify_main() {
+  local dest="$1"
+  if [[ ! -f "$dest/main.js" ]]; then
+    echo "sync-trees: missing $dest/main.js" >&2
+    exit 1
+  fi
+  # Keep repo source readable; ship a minified main.js in deploy/mirror trees.
+  npx --yes terser "$dest/main.js" -c -m -o "$dest/main.js" --comments false
+  node --check "$dest/main.js"
+  echo "→ minified $dest/main.js ($(wc -c < "$dest/main.js" | tr -d ' ') bytes)"
+}
+
 echo "→ sync full package to $PAGES"
 mkdir -p "$PAGES"
 copy_tree "$ROOT" "$PAGES"
@@ -48,10 +60,14 @@ if [[ ! -f "$PAGES/functions/images/ajouts/[[path]].js" ]]; then
   echo "sync-trees: missing functions/images/ajouts/[[path]].js in $PAGES" >&2
   exit 1
 fi
+minify_main "$PAGES"
 
 echo "→ sync front-only mirror to $SITE"
 mkdir -p "$SITE"
 cp -f "$ROOT/index.html" "$ROOT/main.js" "$ROOT/style.css" "$SITE/"
+if [[ -f "$ROOT/i18n.js" ]]; then
+  cp -f "$ROOT/i18n.js" "$SITE/"
+fi
 if [[ -d "$ROOT/fonts" ]]; then
   mkdir -p "$SITE/fonts"
   cp -f "$ROOT/fonts/"*.woff2 "$SITE/fonts/" 2>/dev/null || true
@@ -70,6 +86,7 @@ rm -f "$SITE/images/galeristes.webp"
 rm -f "$SITE/images/galerie-galeristes.webp"
 rm -f "$SITE/images/galerie-claude.webp"
 rm -rf "$SITE/atelier" "$SITE/data" "$SITE/functions"
+minify_main "$SITE"
 cat > "$SITE/README.md" <<'MD'
 # Galerie Vittet — front mirror only
 
@@ -79,6 +96,7 @@ Do **not** edit this tree as a third CMS copy.
 - Live edit tree: `/tmp/galerie-vittet-atelier-cf/`
 - Production deploy package: `/tmp/galerie-vittet-pages/`
 - Sync: `scripts/sync-trees.sh` from the source tree
+- `main.js` in this mirror is minified at sync time; edit the git source
 
 Public data plane: same-origin `GET /api/oeuvres` (D1) + `/images/...` (KV / static).
 MD

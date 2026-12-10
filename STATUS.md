@@ -2,6 +2,12 @@
 
 **Statut : prod = https://galerie-vittet.pages.dev/ (compte Vittet) · secret OK**
 
+## perf6 — minify main.js (2026-12-10)
+
+- `sync-trees.sh` minifie `main.js` (terser) dans pages/site ; source git inchangé
+- ~82 → ~52 Ko avant gzip · Cache `?v=20261210-perf6`
+- Deploy main `ec4c9580`
+
 ## perf5 — hors images (2026-12-10)
 
 - Payload `/api/oeuvres` compact (v2) : plus de doublon `carousel`, champs vides omis (~28 % JSON)
