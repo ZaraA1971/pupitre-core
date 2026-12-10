@@ -3,7 +3,7 @@ const PAGE_SIZE_FIRST = 15;
 /** From page 2: gallery hidden → 18 works. */
 const PAGE_SIZE_NEXT = 18;
 const PAGE_WINDOW = 5;
-/** Public tabs: category tags for peinture/miniature/dessin; artist match for nicolle. */
+/** Tabs: peinture | miniature | nicolle←aquarelle/artiste | dessin←Dessins & Gouaches. */
 const SECTIONS = ["peinture", "miniature", "nicolle", "dessin"];
 const CONTACT_MAIL = "vittet.claude@yahoo.fr";
 
@@ -357,7 +357,6 @@ function allowsEmpty(name) {
 
 function sectionOf(work) {
   const cats = categoriesOf(work).map((item) => item.toLowerCase());
-  // Aquarelle = collection Nicolle (en plus du match artiste Victor Jean Nicolle).
   if (isNicolleArtist(work) || cats.includes("aquarelle")) return "nicolle";
   if (cats.includes("dessin")) return "dessin";
   if (cats.includes("miniature")) return "miniature";

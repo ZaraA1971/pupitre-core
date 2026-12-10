@@ -700,7 +700,11 @@ def main() -> int:
             existing_cats = best_w.get("categories") or []
             allowed = {"peinture", "miniature", "aquarelle", "dessin"}
             if isinstance(existing_cats, list) and existing_cats and set(existing_cats) <= allowed:
-                patch["categories"] = existing_cats
+                # dédoublonne en gardant l’ordre
+                seen = set()
+                patch["categories"] = [
+                    c for c in existing_cats if not (c in seen or seen.add(c))
+                ]
             else:
                 patch["categories"] = guess_categories(
                     title, patch["note"], artist, patch.get("support", "")

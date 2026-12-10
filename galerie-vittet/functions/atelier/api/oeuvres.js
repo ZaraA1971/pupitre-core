@@ -1,5 +1,6 @@
 import { requireBasicAuth } from "../../_shared/auth.js";
 import {
+  CATEGORIES_REQUIRED_ERROR,
   canonicalizeCategories,
   APP_MAX_BODY_BYTES,
   ID_RE,
@@ -137,10 +138,7 @@ async function onPost(context) {
       return json(400, { error: "L’artiste et le titre sont nécessaires." });
     }
     if (!categories.length) {
-      return json(400, {
-        error:
-          "Cochez au moins une option : peinture, miniature, aquarelle ou Dessins & Gouaches.",
-      });
+      return json(400, { error: CATEGORIES_REQUIRED_ERROR });
     }
     if (!alt) alt = title;
   }

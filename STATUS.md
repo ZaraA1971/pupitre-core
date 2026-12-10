@@ -2,6 +2,13 @@
 
 **Statut : prod = https://galerie-vittet.pages.dev/ (compte Vittet) · secret OK**
 
+## cleanup13 — catégories consolidées (2026-12-10)
+
+- `CATEGORY_KEYS` / message d’erreur partagés ; coches atelier unifiées
+- Pas de changement de logique aquarelle=Nicolle / dessin=Dessins & Gouaches
+- Cache `?v=20261210-cleanup13`
+- Deploy main `b1c8ca38`
+
 ## cats2 — aquarelle=Nicolle + Dessins & Gouaches (2026-12-10)
 
 - 4 coches : peinture, miniature, aquarelle (Nicolle), Dessins & Gouaches

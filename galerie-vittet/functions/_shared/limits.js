@@ -7,17 +7,14 @@ export const KV_VALUE_MAX_BYTES = 25 * 1024 * 1024;
 export const APP_MAX_IMAGE_BYTES = 12_000_000;
 export const APP_MAX_BODY_BYTES = 28_000_000;
 /**
- * Catégories atelier :
- * - peinture / miniature
- * - aquarelle → onglet Nicolle
- * - dessin → onglet Dessins & Gouaches
+ * Catégories atelier (= coches) :
+ * peinture | miniature | aquarelle→Nicolle | dessin→Dessins & Gouaches.
  */
-export const ALLOWED_CATEGORIES = new Set([
-  "peinture",
-  "miniature",
-  "aquarelle",
-  "dessin",
-]);
+export const CATEGORY_KEYS = ["peinture", "miniature", "aquarelle", "dessin"];
+export const ALLOWED_CATEGORIES = new Set(CATEGORY_KEYS);
+export const CATEGORIES_REQUIRED_ERROR =
+  "Cochez au moins une option : peinture, miniature, aquarelle ou Dessins & Gouaches.";
+
 export function canonicalizeCategories(list) {
   const out = [];
   const seen = new Set();

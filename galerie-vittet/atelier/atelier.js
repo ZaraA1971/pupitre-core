@@ -75,13 +75,16 @@ const SORT_STORAGE_KEY = "atelier-catalog-sort";
 const SORT_DEFAULT = SORT_RECENT;
 /** Siècles déjà présents dans les notes — pas de dates inventées. */
 const PERIOD_PATTERN = /(XVI{0,3}|XIV|XV|XVII{0,2}|XVIII|XIX|XX)[ᵉe]?\s*siècle/i;
+const CATEGORY_KEYS = ["peinture", "miniature", "aquarelle", "dessin"];
 const CATEGORY_LABELS = {
   peinture: "peinture",
   miniature: "miniature",
   aquarelle: "aquarelle (Nicolle)",
   dessin: "Dessins & Gouaches",
 };
-const CATEGORY_KEYS = ["peinture", "miniature", "aquarelle", "dessin"];
+const CATEGORIES_REQUIRED =
+  "Cochez au moins peinture, miniature, aquarelle ou Dessins & Gouaches.";
+
 function canonicalizeCategories(list) {
   const out = [];
   const seen = new Set();
@@ -92,6 +95,21 @@ function canonicalizeCategories(list) {
     out.push(key);
   }
   return out;
+}
+
+/** Coches catégories (upload preview ou fiche éditeur). */
+function appendCategoryChecks(fieldset, { checkedOf, datasetKey, onChange }) {
+  CATEGORY_KEYS.forEach((key) => {
+    const label = document.createElement("label");
+    const input = document.createElement("input");
+    input.type = "checkbox";
+    input.value = key;
+    input.checked = !!checkedOf(key);
+    if (datasetKey) input.dataset[datasetKey] = "1";
+    if (onChange) input.addEventListener("change", onChange);
+    label.append(input, document.createTextNode(` ${CATEGORY_LABELS[key]}`));
+    fieldset.append(label);
+  });
 }
 
 /** Labels FR des champs Artlogic (artiste, titre, note, …) — plafonds longs. */
@@ -982,16 +1000,10 @@ function renderUploadQueue() {
     const legend = document.createElement("legend");
     legend.textContent = "à cocher";
     cats.append(legend);
-    CATEGORY_KEYS.forEach((key) => {
-      const label = document.createElement("label");
-      const input = document.createElement("input");
-      input.type = "checkbox";
-      input.dataset.cat = "1";
-      input.value = key;
-      input.checked = item.categories.includes(key);
-      input.addEventListener("change", markStale);
-      label.append(input, document.createTextNode(` ${CATEGORY_LABELS[key]}`));
-      cats.append(label);
+    appendCategoryChecks(cats, {
+      checkedOf: (key) => item.categories.includes(key),
+      datasetKey: "cat",
+      onChange: markStale,
     });
     fields.append(cats);
 
@@ -1149,8 +1161,7 @@ async function buildPreview() {
       return;
     }
     if (!item.categories.length) {
-      status.textContent =
-        "Cochez au moins peinture, miniature, aquarelle ou Dessins & Gouaches.";
+      status.textContent = CATEGORIES_REQUIRED;
       return;
     }
   }
@@ -2577,15 +2588,9 @@ function workItem(work) {
   legend.textContent = "à cocher";
   cats.append(legend);
   const currentCats = Array.isArray(work.categories) ? work.categories : [];
-  CATEGORY_KEYS.forEach((key) => {
-    const label = document.createElement("label");
-    const input = document.createElement("input");
-    input.type = "checkbox";
-    input.dataset.editCat = "1";
-    input.value = key;
-    input.checked = currentCats.includes(key);
-    label.append(input, document.createTextNode(` ${CATEGORY_LABELS[key]}`));
-    cats.append(label);
+  appendCategoryChecks(cats, {
+    checkedOf: (key) => currentCats.includes(key),
+    datasetKey: "editCat",
   });
   editor.append(cats);
 
@@ -2732,8 +2737,7 @@ function workItem(work) {
     );
     if (!categories.length) {
       target.checked = true;
-      saveStatus.textContent =
-        "Cochez peinture, miniature, aquarelle ou Dessins & Gouaches.";
+      saveStatus.textContent = CATEGORIES_REQUIRED;
       return;
     }
     const ok = await autosaveWorkFlags(

@@ -1,5 +1,6 @@
 import { requireBasicAuth } from "../../../_shared/auth.js";
 import {
+  CATEGORIES_REQUIRED_ERROR,
   LIBRARY_ID_RE,
   META_MAX,
   asFlag,
@@ -81,10 +82,7 @@ async function onRequestPatch(context) {
       : String(body.categories || "").split(/[\s,]+/);
     patch.categories = canonicalizeCategories(raw.map((item) => clean(item, 40)));
     if (!patch.categories.length) {
-      return json(400, {
-        error:
-          "Cochez au moins une option : peinture, miniature, aquarelle ou Dessins & Gouaches.",
-      });
+      return json(400, { error: CATEGORIES_REQUIRED_ERROR });
     }
   }
   if ("exposed" in body) patch.exposed = asFlag(body.exposed);
@@ -132,10 +130,7 @@ async function onRequestPatch(context) {
       return json(400, { error: "Le titre est nécessaire." });
     }
     if (error && error.message === "categories") {
-      return json(400, {
-        error:
-          "Cochez au moins une option : peinture, miniature, aquarelle ou Dessins & Gouaches.",
-      });
+      return json(400, { error: CATEGORIES_REQUIRED_ERROR });
     }
     if (error && error.message === "order") {
       return json(400, { error: "Ordre invalide." });
