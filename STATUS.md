@@ -1,6 +1,16 @@
 # Transfert Galerie Vittet → compte Cloudflare dédié
 
-**Statut : transfert Vittet en pause — secret Cursor `CLOUDFLARE_VITTET_API_TOKEN` passé / non fourni ; site reste sur compte Emmanuel**
+**Statut : cible unique https://galerie-vittet.pages.dev/ — déploiement bloqué sans `CLOUDFLARE_VITTET_API_TOKEN`**
+
+## Vittet1 — cible galerie-vittet.pages.dev + aspect sans dims (2026-12-10)
+
+- Plus de travail sur `galerie-vittet-preview` (compte Emmanuel)
+- Sync front depuis le live Vittet (une/dessin) puis fix grille : sans cm → aspect pixels (plus de carré 1×1)
+- Cas Francken Adoration (`ajout-adoration-franken-1-jpg`) : `dimensions`/`support` vides en API publique → pas de cartouche taille ; position bizarre corrigée côté front
+- Remplir taille/support dans l’Atelier du compte Vittet pour l’affichage des faits
+- Cache-bust `?v=20261210-vittet1`
+- Deploy : **en attente** secret Cursor `CLOUDFLARE_VITTET_API_TOKEN` (projet Pages `galerie-vittet`)
+- Prod https://galerie-vittet.pages.dev/
 
 ## Softgrid1 — même grille soft pour miniatures (2026-12-09)
 

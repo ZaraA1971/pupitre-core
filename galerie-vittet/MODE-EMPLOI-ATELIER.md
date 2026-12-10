@@ -2,8 +2,9 @@
 
 Guide simple pour gérer les œuvres au quotidien.
 
-**Adresse :** https://atelier-kv-preview.galerie-vittet-preview.pages.dev/atelier/  
-**Site public :** https://galerie-vittet-preview.pages.dev/
+**Site public (cible) :** https://galerie-vittet.pages.dev/  
+**Atelier :** via le même projet Pages compte Vittet (Basic Auth).  
+*(Ancien bac à sable Emmanuel : galerie-vittet-preview — ne plus y déployer.)*
 
 Un identifiant et un mot de passe vous seront donnés à part. Sans eux, la page demande une connexion.
 
