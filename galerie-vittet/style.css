@@ -129,7 +129,7 @@
  * Galerie Vittet — style.css
  * Map (search banners):
  *   A. Fonts (self-host woff2)
- *   B. Tokens (:root) — --paper / --stage / --lightbox-well / --hero-ar
+ *   B. Tokens (:root) — --paper / --stage / --lightbox-well
  *   C. Base + shared surfaces / type
  *   D. Header (full-bleed over hero)
  *   E. Hero / carousel
@@ -154,10 +154,8 @@
   --paper: #f5efe6;       /* page, collection, about — not hero letterbox */
   --paper-lift: color-mix(in srgb, var(--paper) 72%, white); /* chrome / hover */
   --shade: color-mix(in srgb, var(--paper) 88%, black);     /* skeleton ONLY */
-  --stage: color-mix(in srgb, var(--paper) 12%, black);     /* hero contain letterbox */
+  --stage: color-mix(in srgb, var(--paper) 12%, black);     /* hero stage behind cover */
   --lightbox-well: #ffffff; /* fond image lightbox = blanc */
-  /* Hero desktop = même cadre que le crop atelier (évite bandes noires en contain). */
-  --hero-ar: 16 / 9;
 
   /* —— Ink —— */
   --ink-full: #2c261f;    /* footer wordmark / paper fields */
@@ -268,7 +266,6 @@ section { scroll-margin-top: 48px; }
 }
 
 /* —— Shared type patterns (titles / artists / section heads) —— */
-.hero-title,
 .art-meta h3 {
   margin: 0;
   font: 400 var(--type-meta) / 1.4 var(--sans);
@@ -276,7 +273,6 @@ section { scroll-margin-top: 48px; }
   color: var(--ink);
 }
 
-.hero-artist,
 .art-meta .art-artist {
   margin: 6px 0 0;
   font: 400 var(--type-artist) / 1.25 var(--serif);
@@ -962,19 +958,13 @@ footer a {
   max-height: none;
   /* Fallback before JS measures aspect; fitHeroImage overrides per slide. */
   object-fit: cover;
-  /* Cover default: bottom-anchored (fitHeroImage may switch to contain/center). */
+  /* Cover: bottom-anchored so painting feet stay in frame. */
   object-position: center bottom;
   margin: 0;
   user-select: none;
   -webkit-user-drag: none;
-  /* Prefer crisp downscale from web (~1800) over soft upscale from preview. */
   image-rendering: auto;
   filter: var(--img-enhance-hero);
-}
-
-/* Caption DOM kept for #hero-live / a11y; not painted on the photo (herocaption0). */
-.hero-caption {
-  display: none;
 }
 
 .hero-meta {

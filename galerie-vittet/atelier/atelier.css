@@ -866,7 +866,7 @@
 .crop-frame {
   position: relative;
   width: min(100%, 860px);
-  aspect-ratio: 16 / 9; /* = --hero-ar front */
+  aspect-ratio: 16 / 9;
   overflow: hidden;
   background: #0f0b08;
   cursor: grab;

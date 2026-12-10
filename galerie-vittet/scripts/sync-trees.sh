@@ -47,11 +47,6 @@ minify_main() {
 echo "→ sync full package to $PAGES"
 mkdir -p "$PAGES"
 copy_tree "$ROOT" "$PAGES"
-# Ghost / retired paths — tar extract does not delete orphans on dest
-rm -f "$PAGES/functions/_shared/exposes.js"
-rm -f "$PAGES/images/galeristes.webp"
-rm -f "$PAGES/images/galerie-galeristes.webp"
-rm -f "$PAGES/images/galerie-claude.webp"
 # Empty local placeholder (KV serves preview/ via functions/images)
 rmdir "$PAGES/images/ajouts/preview" 2>/dev/null || true
 rmdir "$ROOT/images/ajouts/preview" 2>/dev/null || true
@@ -82,9 +77,6 @@ if [[ -d "$ROOT/images" ]]; then
     tar -xf -
   )
 fi
-rm -f "$SITE/images/galeristes.webp"
-rm -f "$SITE/images/galerie-galeristes.webp"
-rm -f "$SITE/images/galerie-claude.webp"
 rm -rf "$SITE/atelier" "$SITE/data" "$SITE/functions"
 minify_main "$SITE"
 cat > "$SITE/README.md" <<'MD'

@@ -43,7 +43,7 @@ const PREVIEW_MAX_EDGE = 720;
 const PREVIEW_ENCODE_QUALITY = 0.72;
 const PREVIEW_TARGET_BYTES = 90_000;
 /**
- * Cadre crop = hero desktop verrouillé 16:9 (même --hero-ar côté front).
+ * Cadre crop = hero desktop verrouillé 16:9 (aligné atelier.css).
  * Front : contain pour afficher 100 % de ce cadre (pas de re-zoom CSS).
  */
 const CAROUSEL_AR = 16 / 9;

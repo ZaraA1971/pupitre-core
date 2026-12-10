@@ -27,16 +27,11 @@ const META_COLUMNS = [
 ];
 
 /** Horodatage SQLite `datetime('now')` → `YYYY-MM-DD HH:MM:SS` (UTC). */
-export function stampNow() {
+function stampNow() {
   return new Date().toISOString().slice(0, 19).replace("T", " ");
 }
 
-/** Légende publique / PDF : support · dimensions · note (champs séparés). */
-export function workCaption(work) {
-  return [work.support, work.dimensions, work.note].filter(Boolean).join(" · ");
-}
-
-export function rowToWork(row) {
+function rowToWork(row) {
   let categories = [];
   try {
     categories = JSON.parse(row.categories);
@@ -89,7 +84,7 @@ export function originalImagePath(work) {
 /** One-shot per isolate — ALTER spam was ~seconds on every public /api/oeuvres hit. */
 let schemaReady = false;
 
-export async function ensureSchema(db) {
+async function ensureSchema(db) {
   if (schemaReady) return;
   // Colonnes déjà migrées en remote ; CREATE/ALTER idempotent si possible.
   try {

@@ -4,18 +4,15 @@
  * hero = carousel ; #collection = toutes les exposées (carousel inclus).
  * Ordre stable : sort_order ASC, created_at ASC, id ASC (via listExposedWorks).
  *
- * Perf: Cache API edge + SQL exposed-only + payload compact (pas de tableau
- * `carousel` dupliqué, champs vides / faux omis).
+ * Perf: Cache API edge + SQL exposed-only + payload compact (champs vides / faux omis).
+ * Les dérivés `carousel_image` restent atelier-only (le hero public utilise web/une).
  */
+import { publicCatalogCacheKey } from "../_shared/catalog-cache.js";
 import {
   displayImagePath,
   listExposedWorks,
   originalImagePath,
 } from "../_shared/works.js";
-
-const CACHE_PATH = "/api/oeuvres";
-/** Bump when public payload shape changes so edge Cache API drops the fat blob. */
-const CACHE_KEY_QUERY = "v=2";
 
 function catalogHeaders() {
   return {
@@ -71,7 +68,6 @@ function publicWork(work) {
     image: display,
     original,
     preview: work.preview || "",
-    carousel_image: work.carousel_image || "",
     section_une_image: work.section_une_image || "",
     updated_at: work.updated_at || "",
     order: work.order || 0,
@@ -83,22 +79,16 @@ function publicWork(work) {
 }
 
 function cacheKeyFor(request) {
-  const url = new URL(request.url);
-  url.pathname = CACHE_PATH;
-  url.search = CACHE_KEY_QUERY;
-  url.hash = "";
-  return new Request(url.toString(), { method: "GET" });
+  const origin = new URL(request.url).origin;
+  return publicCatalogCacheKey(origin);
 }
 
 async function buildCatalog(env) {
   const works = await listExposedWorks(env.DB);
-  const oeuvres = works.map(publicWork);
   return {
-    version: 2,
-    pageSize: 15,
-    pageSizeAfterFirst: 18,
+    version: 3,
     sections: ["peinture", "miniature", "nicolle", "dessin"],
-    oeuvres,
+    oeuvres: works.map(publicWork),
   };
 }
 

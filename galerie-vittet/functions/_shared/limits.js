@@ -10,7 +10,7 @@ export const APP_MAX_BODY_BYTES = 28_000_000;
  * Catégories atelier (= coches) :
  * peinture | miniature | aquarelle→Nicolle | dessin→Dessins & Gouaches.
  */
-export const CATEGORY_KEYS = ["peinture", "miniature", "aquarelle", "dessin"];
+const CATEGORY_KEYS = ["peinture", "miniature", "aquarelle", "dessin"];
 export const ALLOWED_CATEGORIES = new Set(CATEGORY_KEYS);
 export const CATEGORIES_REQUIRED_ERROR =
   "Cochez au moins une option : peinture, miniature, aquarelle ou Dessins & Gouaches.";
@@ -112,7 +112,7 @@ function startsWith(bytes, prefix) {
   return true;
 }
 
-export function imageKind(bytes) {
+function imageKind(bytes) {
   const view = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
   if (startsWith(view, PNG)) return "png";
   if (startsWith(view, JPEG)) return "jpeg";
@@ -129,11 +129,11 @@ export function imageKind(bytes) {
   return "";
 }
 
-export function extensionFor(kind) {
+function extensionFor(kind) {
   return { webp: "webp", jpeg: "jpg", png: "png" }[kind] || "";
 }
 
-export function contentTypeFor(kind) {
+function contentTypeFor(kind) {
   return { webp: "image/webp", jpeg: "image/jpeg", png: "image/png" }[kind] || "";
 }
 
