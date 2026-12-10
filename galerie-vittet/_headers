@@ -1,0 +1,12 @@
+# Long-lived static assets (cache-busted via ?v= on HTML links).
+/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/style.css
+  Cache-Control: public, max-age=604800
+
+/main.js
+  Cache-Control: public, max-age=604800
+
+/i18n.js
+  Cache-Control: public, max-age=604800

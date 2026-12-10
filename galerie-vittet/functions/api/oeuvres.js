@@ -1,20 +1,21 @@
 /**
  * Endpoint public (sans Basic Auth) — œuvres marquées exposed=1 uniquement.
- * Champ `carousel` inclus (bool). Payload : toutes les exposées (y compris
- * carousel=1) + tableau `carousel` dérivé. Le front filtre :
+ * Champ `carousel` inclus (bool) sur chaque œuvre. Le front filtre :
  * hero = carousel ; #collection = toutes les exposées (carousel inclus).
  * Ordre stable : sort_order ASC, created_at ASC, id ASC (via listExposedWorks).
  *
- * Perf: Cache API edge + SQL exposed-only (pas d’ensureSchema sur le hot path).
+ * Perf: Cache API edge + SQL exposed-only + payload compact (pas de tableau
+ * `carousel` dupliqué, champs vides / faux omis).
  */
 import {
   displayImagePath,
   listExposedWorks,
   originalImagePath,
-  workCaption,
 } from "../_shared/works.js";
 
 const CACHE_PATH = "/api/oeuvres";
+/** Bump when public payload shape changes so edge Cache API drops the fat blob. */
+const CACHE_KEY_QUERY = "v=2";
 
 function catalogHeaders() {
   return {
@@ -33,32 +34,43 @@ function json(status, payload, extraHeaders = {}) {
   });
 }
 
+/** Drop empty strings, false flags, empty arrays — keeps gzip smaller & parse faster. */
+function compact(record) {
+  const out = {};
+  for (const [key, value] of Object.entries(record)) {
+    if (value === "" || value === false || value == null) continue;
+    if (Array.isArray(value) && value.length === 0) continue;
+    out[key] = value;
+  }
+  return out;
+}
+
 /**
  * Public remap (documented):
- * - image / web = display (web derivative preferred)
+ * - image = display (web derivative preferred)
  * - original = D1 `image` (loupe, lazy)
+ * - `web` omitted when identical to `image`
  * - atelier APIs keep D1 `image` as original, no remap
  */
 function publicWork(work) {
   const display = displayImagePath(work);
   const original = originalImagePath(work);
-  return {
+  const web = work.web || "";
+  const record = {
     id: work.id,
-    artist: work.artist,
-    title: work.title,
+    artist: work.artist || "",
+    title: work.title || "",
     note: work.note || "",
     signed_dated: work.signed_dated || "",
     support: work.support || "",
     dimensions: work.dimensions || "",
     editions: work.editions || "",
-    caption: workCaption(work),
     alt: work.alt || "",
     categories: work.categories || [],
     source_file: work.source_file || "",
     image: display,
-    web: work.web || "",
     original,
-    preview: work.preview,
+    preview: work.preview || "",
     carousel_image: work.carousel_image || "",
     section_une_image: work.section_une_image || "",
     updated_at: work.updated_at || "",
@@ -66,12 +78,14 @@ function publicWork(work) {
     carousel: !!work.carousel,
     section_une: !!work.section_une,
   };
+  if (web && web !== display) record.web = web;
+  return compact(record);
 }
 
 function cacheKeyFor(request) {
   const url = new URL(request.url);
   url.pathname = CACHE_PATH;
-  url.search = "";
+  url.search = CACHE_KEY_QUERY;
   url.hash = "";
   return new Request(url.toString(), { method: "GET" });
 }
@@ -79,14 +93,12 @@ function cacheKeyFor(request) {
 async function buildCatalog(env) {
   const works = await listExposedWorks(env.DB);
   const oeuvres = works.map(publicWork);
-  const carousel = oeuvres.filter((work) => work.carousel);
   return {
-    version: 1,
+    version: 2,
     pageSize: 15,
     pageSizeAfterFirst: 18,
     sections: ["peinture", "miniature", "nicolle", "dessin"],
     oeuvres,
-    carousel,
   };
 }
 

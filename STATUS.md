@@ -2,6 +2,14 @@
 
 **Statut : prod = https://galerie-vittet.pages.dev/ (compte Vittet) · secret OK**
 
+## perf5 — hors images (2026-12-10)
+
+- Payload `/api/oeuvres` compact (v2) : plus de doublon `carousel`, champs vides omis (~28 % JSON)
+- Preload Playfair retiré (critique = DM Sans seul)
+- `_headers` cache long fonts/JS/CSS
+- Cache `?v=20261210-perf5`
+- Deploy main `bd5289be` · JSON 92→60 Ko · Playfair hors preload
+
 ## perf4 — catalogue API plus rapide (2026-12-10)
 
 - Plus d’ALTER schéma à chaque GET public ; SQL `exposed=1` seul

@@ -2,8 +2,12 @@
 export function bustPublicCatalogCache(context) {
   try {
     const origin = new URL(context.request.url).origin;
-    const key = new Request(`${origin}/api/oeuvres`, { method: "GET" });
-    const done = caches.default.delete(key);
+    // Keep in sync with functions/api/oeuvres.js CACHE_KEY_QUERY.
+    const keys = [
+      new Request(`${origin}/api/oeuvres`, { method: "GET" }),
+      new Request(`${origin}/api/oeuvres?v=2`, { method: "GET" }),
+    ];
+    const done = Promise.all(keys.map((key) => caches.default.delete(key)));
     if (context.waitUntil) context.waitUntil(done);
   } catch {
     /* optional */

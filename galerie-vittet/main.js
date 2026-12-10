@@ -732,7 +732,7 @@ pageNext.addEventListener("click", () => goToPage(currentPage + 1));
 /** Same-origin Functions only — D1 via `/api/oeuvres` (no cross-host fallback). */
 const OEUVRES_API = "/api/oeuvres";
 /** Instant hero on return visits — paint from last good payload while fetch runs. */
-const WORKS_CACHE_KEY = "gv-oeuvres-cache-v1";
+const WORKS_CACHE_KEY = "gv-oeuvres-cache-v2";
 
 async function fetchWorksPayload() {
   // credentials:omit matches <link rel=preload as=fetch crossorigin> (anonymous).
