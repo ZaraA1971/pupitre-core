@@ -2,6 +2,14 @@
 
 **Statut : prod = https://galerie-vittet.pages.dev/ (compte Vittet) · secret OK**
 
+## perf2 — ressenti chargement (2026-12-10)
+
+- Hero : preview immédiat puis web (plus de crop carousel sur le réseau)
+- Voisins hero : zéro prefetch jusqu’au clic / juste avant autoplay
+- Grille : 1 eager ; marge IO 48px ; photos « La galerie » différées
+- Cache `?v=20261210-perf2`
+- Deploy main `4ed43b02` · ~0,6 Mo images au 1er écran (vs ~4 Mo / ~1,2 Mo)
+
 ## perf1 — chargement allégé (2026-12-10)
 
 - Hero : crop lourd seulement sur la slide active ; voisins en preview différé

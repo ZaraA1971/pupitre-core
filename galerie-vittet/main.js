@@ -584,7 +584,7 @@ function ensurePreviewObserver() {
         previewObserver.unobserve(img);
       });
     },
-    { root: null, rootMargin: "140px 0px", threshold: 0.01 }
+    { root: null, rootMargin: "48px 0px", threshold: 0.01 }
   );
   return previewObserver;
 }
@@ -647,7 +647,7 @@ function renderPage() {
   grid.removeAttribute("aria-busy");
   grid.replaceChildren();
   cards = pageWorks.map((work, index) =>
-    makeCard(work, { eager: index < 3 })
+    makeCard(work, { eager: index < 1 })
   );
   cards.forEach((card, index) => {
     grid.append(card);
@@ -1141,11 +1141,12 @@ function fitAllHeroImages() {
 }
 
 /**
- * Hero images: lite (preview) for neighbors, full (carousel/web) for active only.
- * Carousel crops are often 2–3× heavier than web — defer them until needed.
+ * Hero: paint preview first (felt speed), then upgrade to web.
+ * Skip carousel crops on the wire — object-fit:cover matches the framing at ~½ the bytes.
+ * Neighbors stay unloaded until swipe / just-before autoplay.
  */
-let heroNeighborTimer = 0;
 let heroShowToken = 0;
+let heroPrefetchTimer = 0;
 
 function hydrateHeroImage(img, { priority = "auto", quality = "full" } = {}) {
   if (!img) return;
@@ -1176,35 +1177,34 @@ function hydrateHeroImage(img, { priority = "auto", quality = "full" } = {}) {
   fitHeroImage(img);
 }
 
-function neighborIndices(centerIndex) {
-  const n = slides.length;
-  if (n <= 1) return [];
-  if (n === 2) return [wrap(centerIndex + 1, n)];
-  return [wrap(centerIndex - 1, n), wrap(centerIndex + 1, n)];
-}
-
-/** Active slide full quality now; neighbors lite after idle (swipe-ready, low cost). */
 function hydrateHeroWindow(centerIndex) {
   if (!slides.length) return;
-  window.clearTimeout(heroNeighborTimer);
+  window.clearTimeout(heroPrefetchTimer);
   const activeImg = slides[centerIndex]?.querySelector("img");
-  hydrateHeroImage(activeImg, { priority: "high", quality: "full" });
-  const neighbors = neighborIndices(centerIndex);
-  if (!neighbors.length) return;
-  const run = () => {
-    neighbors.forEach((i) => {
-      const img = slides[i]?.querySelector("img");
-      hydrateHeroImage(img, { priority: "low", quality: "lite" });
-    });
-  };
-  if (typeof requestIdleCallback === "function") {
-    requestIdleCallback(run, { timeout: 900 });
-  } else {
-    heroNeighborTimer = window.setTimeout(run, 400);
+  if (!activeImg) return;
+  const lite = activeImg.dataset.srcLite || "";
+  const full = activeImg.dataset.srcFull || lite;
+  // 1) Fast first paint with preview.
+  hydrateHeroImage(activeImg, { priority: "high", quality: "lite" });
+  // 2) Upgrade to web when ready (skip if same file).
+  if (full && full !== lite) {
+    const upgrade = () =>
+      hydrateHeroImage(activeImg, { priority: "high", quality: "full" });
+    if (activeImg.complete && activeImg.naturalWidth > 0) {
+      requestAnimationFrame(upgrade);
+    } else {
+      activeImg.addEventListener("load", upgrade, { once: true });
+    }
   }
 }
 
-/** Hero slide — lite+full URLs; hydrateHeroWindow chooses what to fetch. */
+function prefetchHeroSlide(index) {
+  const img = slides[wrap(index, slides.length)]?.querySelector("img");
+  if (!img) return;
+  hydrateHeroImage(img, { priority: "low", quality: "lite" });
+}
+
+/** Hero slide — preview (lite) + web (full). Carousel crop unused for network weight. */
 function buildHeroFigure(work, { active = false, prefer = "carousel" } = {}) {
   const figure = document.createElement("figure");
   figure.className = "hero-slide" + (active ? " is-active" : "");
@@ -1213,15 +1213,10 @@ function buildHeroFigure(work, { active = false, prefer = "carousel" } = {}) {
   figure.dataset.id = work.id || "";
   if (!active) figure.setAttribute("aria-hidden", "true");
   const assets = workAssetPaths(work);
-  const preferred =
-    prefer === "une"
-      ? assets.une
-      : prefer === "carousel"
-        ? assets.carousel
-        : "";
-  // Prefer web over huge carousel when no dedicated crop — same visual via object-fit cover.
-  const full = preferred || assets.display || assets.preview;
-  const lite = assets.preview || assets.display || full;
+  const une = prefer === "une" ? assets.une : "";
+  // Full = web (or une cover), never the heavy carousel derivative.
+  const full = une || assets.display || assets.preview;
+  const lite = assets.preview || full;
   const img = document.createElement("img");
   img.className = "art-hero";
   img.dataset.srcFull = full;
@@ -1380,7 +1375,8 @@ function presentSectionHero(section) {
   showHero(0);
 }
 
-const HERO_AUTOPLAY_MS = 4000;
+const HERO_AUTOPLAY_MS = 6500;
+const HERO_PREFETCH_MS = 900;
 let heroAutoplayTimer = 0;
 let heroAutoplayPaused = false;
 
@@ -1391,6 +1387,7 @@ function stopHeroAutoplay() {
 
 function scheduleHeroAutoplay() {
   stopHeroAutoplay();
+  window.clearTimeout(heroPrefetchTimer);
   if (
     heroAutoplayPaused ||
     prefersReduce() ||
@@ -1399,6 +1396,10 @@ function scheduleHeroAutoplay() {
   ) {
     return;
   }
+  // Prefetch only the upcoming slide shortly before the advance.
+  heroPrefetchTimer = window.setTimeout(() => {
+    prefetchHeroSlide(heroIndex + 1);
+  }, Math.max(0, HERO_AUTOPLAY_MS - HERO_PREFETCH_MS));
   heroAutoplayTimer = window.setTimeout(() => {
     showHero(heroIndex + 1);
   }, HERO_AUTOPLAY_MS);
@@ -1465,8 +1466,14 @@ function showHero(index) {
   }
 }
 
-heroPrevBtn.addEventListener("click", () => showHero(heroIndex - 1));
-heroNextBtn.addEventListener("click", () => showHero(heroIndex + 1));
+heroPrevBtn.addEventListener("click", () => {
+  prefetchHeroSlide(heroIndex - 1);
+  showHero(heroIndex - 1);
+});
+heroNextBtn.addEventListener("click", () => {
+  prefetchHeroSlide(heroIndex + 1);
+  showHero(heroIndex + 1);
+});
 heroStage.addEventListener("keydown", (event) => {
   if (heroStage.classList.contains("is-section-une")) return;
   if (event.key === "ArrowRight") {
@@ -2364,6 +2371,33 @@ function enableReveal() {
 }
 
 enableReveal();
+
+/** About photos: no src until the block nears the viewport (native lazy was still early). */
+(function deferAboutPhotos() {
+  const imgs = [...document.querySelectorAll("#galerie img[data-src]")];
+  if (!imgs.length) return;
+  const arm = (img) => {
+    const url = img.dataset.src;
+    if (!url || img.getAttribute("src")) return;
+    img.src = url;
+    delete img.dataset.src;
+  };
+  if (!("IntersectionObserver" in window)) {
+    imgs.forEach(arm);
+    return;
+  }
+  const io = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        arm(entry.target);
+        io.unobserve(entry.target);
+      });
+    },
+    { rootMargin: "80px 0px", threshold: 0.01 }
+  );
+  imgs.forEach((img) => io.observe(img));
+})();
 
 if (window.GalerieI18n) window.GalerieI18n.init();
 
