@@ -2862,7 +2862,7 @@ function normalizeWork(raw) {
   const preview = typeof raw.preview === "string" ? raw.preview : "";
   const image = typeof raw.image === "string" ? raw.image : preview;
   const web = typeof raw.web === "string" ? raw.web : "";
-  const carousel_image =
+  let carousel_image =
     typeof raw.carousel_image === "string" ? raw.carousel_image : "";
   let section_une_image =
     typeof raw.section_une_image === "string" ? raw.section_une_image : "";
@@ -2874,11 +2874,12 @@ function normalizeWork(raw) {
   if (isAd && !preview.startsWith("images/ajouts/preview/")) return null;
   if (isEx && (preview.includes("/ajouts/") || !preview.startsWith("images/"))) return null;
   if (isAd && web && !web.startsWith("images/ajouts/web/")) return null;
+  // Chemins dérivés invalides : on les ignore (ne pas faire disparaître toute la fiche).
   if (
     carousel_image &&
     !carousel_image.startsWith("images/ajouts/carousel/")
   ) {
-    return null;
+    carousel_image = "";
   }
   if (
     section_une_image &&
@@ -2886,6 +2887,8 @@ function normalizeWork(raw) {
   ) {
     section_une_image = "";
   }
+
+  const asFlag = (value) => value === true || value === 1 || value === "1";
 
   return {
     ...raw,
@@ -2908,9 +2911,9 @@ function normalizeWork(raw) {
     alt: raw.alt || "",
     created_at: raw.created_at || "",
     updated_at: raw.updated_at || raw.created_at || "",
-    exposed: raw.exposed === true || raw.exposed === 1,
-    carousel: raw.carousel === true || raw.carousel === 1,
-    section_une: raw.section_une === true || raw.section_une === 1,
+    exposed: asFlag(raw.exposed),
+    carousel: asFlag(raw.carousel),
+    section_une: asFlag(raw.section_une),
   };
 }
 

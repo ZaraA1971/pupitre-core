@@ -16,7 +16,7 @@ L’atelier sert à :
 
 1. **Ajouter** des photos d’œuvres  
 2. **Corriger** les textes (artiste, titre, note…)  
-3. **Choisir** ce qui apparaît sur le site (exposé, carousel, catégorie)  
+3. **Choisir** ce qui apparaît sur le site (exposé, carousel, une, catégorie)  
 4. **Ranger** l’ordre des œuvres sur la vitrine  
 5. **Exporter** un catalogue PDF si besoin  
 
@@ -48,7 +48,7 @@ Le lien « Retour à la galerie » ouvre le site public (pour vérifier le résu
 
 Sans la coche « exposée », l’œuvre est bien enregistrée mais **reste cachée** du public.
 
-Limite pratique : une image ne doit pas dépasser environ 40 Mo.
+Limite pratique : une image ne doit pas dépasser environ 12 Mo.
 
 ---
 
@@ -59,7 +59,7 @@ Chaque fiche permet de :
 | Action | Effet |
 |---|---|
 | Modifier le texte puis **Enregistrer** | Sauve artiste, titre, note, dimensions… |
-| Cocher / décocher **Exposée**, **Carousel**, catégories | Pris en compte **tout de suite** (pas besoin d’Enregistrer) |
+| Cocher / décocher **Exposée**, **Carousel**, **Une**, catégories | Pris en compte **tout de suite** (pas besoin d’Enregistrer) |
 | **Remplacer** | Change la photo (garde le reste de la fiche) |
 | **Recadrer** (carousel) | Cadre uniquement la grande image du haut de page |
 | Supprimer | Retire l’œuvre |
@@ -74,7 +74,8 @@ Chaque fiche permet de :
 
 - **Exposée** : visible sur le site.  
 - **Carousel** : dans le défilement d’images en haut (il faut aussi être exposée).  
-- Peinture / miniature / aquarelle : onglets de la collection.
+- **Une** : photo de couverture des onglets Miniatures / Nicolle / Dessins (hors Peinture). Si pas d’image « une », le site reprend la photo habituelle.  
+- Peinture / miniature / aquarelle : catégories atelier (aquarelle → onglet Dessins & Gouaches ; Nicolle a priorité).
 
 Ces coches s’enregistrent **dès que vous cliquez**.
 

@@ -257,7 +257,8 @@
 .edit-cats label,
 .expose-default,
 .edit-exposed,
-.edit-carousel {
+.edit-carousel,
+.edit-une {
   display: flex;
   align-items: center;
   gap: 8px;

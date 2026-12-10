@@ -4,7 +4,7 @@
  * Chemins image uniquement — pas de binaires.
  */
 import { requireBasicAuth } from "../../../_shared/auth.js";
-import { ensureLibrary, listWorks } from "../../../_shared/works.js";
+import { ensureLibrary, listWorks, workToExportRow } from "../../../_shared/works.js";
 
 function exportFilename(date = new Date()) {
   const stamp = date.toISOString().slice(0, 10);
@@ -18,31 +18,7 @@ function exportPayload(works) {
     exported_at: new Date().toISOString(),
     source: "galerie-vittet-oeuvres",
     count: works.length,
-    oeuvres: works.map((work) => ({
-      id: work.id,
-      artist: work.artist || "",
-      title: work.title || "",
-      note: work.note || "",
-      signed_dated: work.signed_dated || "",
-      support: work.support || "",
-      dimensions: work.dimensions || "",
-      editions: work.editions || "",
-      source_file: work.source_file || "",
-      alt: work.alt || "",
-      categories: Array.isArray(work.categories) ? work.categories : [],
-      image: work.image || "",
-      web: work.web || "",
-      preview: work.preview || "",
-      carousel_image: work.carousel_image || "",
-      section_une_image: work.section_une_image || "",
-      created_at: work.created_at || "",
-      updated_at: work.updated_at || work.created_at || "",
-      exposed: !!work.exposed,
-      carousel: !!work.carousel,
-      section_une: !!work.section_une,
-      order: Number.isFinite(work.order) ? work.order : 1000,
-      source: work.source || "",
-    })),
+    oeuvres: works.map(workToExportRow),
   };
 }
 

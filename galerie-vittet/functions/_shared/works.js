@@ -296,35 +296,60 @@ export async function updateWorkImages(
 }
 
 /**
- * Enregistre / remplace le dérivé carousel (hero) sans toucher web/original/collection.
+ * Enregistre / efface un chemin dérivé (carousel_image | section_une_image).
+ * Ne touche ni web, ni original, ni collection.
  */
-export async function updateWorkCarouselImage(db, id, { carousel_image }) {
+async function updateWorkDerivativePath(db, id, column, path) {
   if (!LIBRARY_ID_RE.test(id)) throw new Error("id");
-  if (carousel_image && !ASSET_RE.test(carousel_image)) throw new Error("path");
+  if (column !== "carousel_image" && column !== "section_une_image") {
+    throw new Error("column");
+  }
+  if (path && !ASSET_RE.test(path)) throw new Error("path");
   await ensureSchema(db);
   const current = await getWork(db, id);
   if (!current) return null;
   await db
-    .prepare(`UPDATE oeuvres SET carousel_image = ?, updated_at = ? WHERE id = ?`)
-    .bind(carousel_image || "", stampNow(), id)
+    .prepare(`UPDATE oeuvres SET ${column} = ?, updated_at = ? WHERE id = ?`)
+    .bind(path || "", stampNow(), id)
     .run();
   return getWork(db, id);
 }
 
-/**
- * Enregistre / remplace le dérivé « une » (cover section) sans toucher web/original.
- */
+export async function updateWorkCarouselImage(db, id, { carousel_image }) {
+  return updateWorkDerivativePath(db, id, "carousel_image", carousel_image || "");
+}
+
 export async function updateWorkUneImage(db, id, { section_une_image }) {
-  if (!LIBRARY_ID_RE.test(id)) throw new Error("id");
-  if (section_une_image && !ASSET_RE.test(section_une_image)) throw new Error("path");
-  await ensureSchema(db);
-  const current = await getWork(db, id);
-  if (!current) return null;
-  await db
-    .prepare(`UPDATE oeuvres SET section_une_image = ?, updated_at = ? WHERE id = ?`)
-    .bind(section_une_image || "", stampNow(), id)
-    .run();
-  return getWork(db, id);
+  return updateWorkDerivativePath(db, id, "section_une_image", section_une_image || "");
+}
+
+/** Ligne export JSON (métadonnées + chemins, sans binaires). */
+export function workToExportRow(work) {
+  return {
+    id: work.id,
+    artist: work.artist || "",
+    title: work.title || "",
+    note: work.note || "",
+    signed_dated: work.signed_dated || "",
+    support: work.support || "",
+    dimensions: work.dimensions || "",
+    editions: work.editions || "",
+    source_file: work.source_file || "",
+    alt: work.alt || "",
+    categories: Array.isArray(work.categories) ? work.categories : [],
+    image: work.image || "",
+    web: work.web || "",
+    preview: work.preview || "",
+    carousel_image: work.carousel_image || "",
+    section_une_image: work.section_une_image || "",
+    created_at: work.created_at || "",
+    updated_at: work.updated_at || work.created_at || "",
+    exposed: !!work.exposed,
+    carousel: !!work.carousel,
+    section_une: !!work.section_une,
+    order: Number.isFinite(work.order) ? work.order : 1000,
+    source: work.source || "",
+  };
 }
 
 /**

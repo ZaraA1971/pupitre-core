@@ -49,6 +49,11 @@ export const META_MAX = {
   source_file: 300,
 };
 
+/** Flags D1/API/atelier : true | 1 | "1". */
+export function asFlag(value) {
+  return value === true || value === 1 || value === "1";
+}
+
 export function clean(value, limit) {
   return String(value || "")
     .split(/\s+/)

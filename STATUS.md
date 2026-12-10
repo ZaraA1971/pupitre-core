@@ -2,6 +2,15 @@
 
 **Statut : prod = https://galerie-vittet.pages.dev/ (compte Vittet) · secret OK**
 
+## cleanup12 — consolidation champs / dérivés (2026-12-10)
+
+- Handler partagé carousel+une, `asFlag`, export via `workToExportRow`
+- Gate images : map kind ; soft-clear chemins dérivés invalides en atelier
+- CSS mort `data-carousel-crop` retiré ; hero slides unifiés
+- Docs/scripts : cible galerie-vittet.pages.dev, limite 12 Mo, coche Une
+- Cache `?v=20261210-cleanup12`
+- Deploy main `93b87a12`
+
 ## Audit champs Atelier↔front (2026-12-10)
 
 - Écart trouvé après bascule compte Vittet : D1/KV avaient `section_une` + `une:*`, mais Functions git ne les exposaient plus → covers sections vides

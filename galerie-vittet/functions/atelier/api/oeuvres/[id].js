@@ -3,6 +3,7 @@ import {
   ALLOWED_CATEGORIES,
   LIBRARY_ID_RE,
   META_MAX,
+  asFlag,
   clean,
   cleanMultiline,
   json,
@@ -87,17 +88,9 @@ async function onRequestPatch(context) {
       });
     }
   }
-  if ("exposed" in body) {
-    patch.exposed = body.exposed === true || body.exposed === 1 || body.exposed === "1";
-  }
-  if ("carousel" in body) {
-    patch.carousel =
-      body.carousel === true || body.carousel === 1 || body.carousel === "1";
-  }
-  if ("section_une" in body) {
-    patch.section_une =
-      body.section_une === true || body.section_une === 1 || body.section_une === "1";
-  }
+  if ("exposed" in body) patch.exposed = asFlag(body.exposed);
+  if ("carousel" in body) patch.carousel = asFlag(body.carousel);
+  if ("section_une" in body) patch.section_une = asFlag(body.section_une);
   if ("order" in body) {
     const order = Number(body.order);
     if (!Number.isFinite(order) || order < 0 || order > 1_000_000_000) {

@@ -724,6 +724,10 @@ function compareByFrontOrder(a, b) {
  * Contract: GET /api/oeuvres → { oeuvres: exposed[] } (carousel flag included).
  * Hero = carousel; collection tabs = all exposed (carousel included).
  */
+function asFlag(value) {
+  return value === true || value === 1 || value === "1";
+}
+
 function normalizePayload(data) {
   const list = Array.isArray(data && data.oeuvres) ? data.oeuvres : [];
   return list
@@ -748,12 +752,8 @@ function normalizePayload(data) {
       section_une_image: item.section_une_image || "",
       updated_at: item.updated_at || "",
       order: Number(item.order) || 0,
-      carousel:
-        item.carousel === true || item.carousel === 1 || item.carousel === "1",
-      section_une:
-        item.section_une === true ||
-        item.section_une === 1 ||
-        item.section_une === "1",
+      carousel: asFlag(item.carousel),
+      section_une: asFlag(item.section_une),
     }))
     .sort(compareByFrontOrder);
 }
@@ -1145,49 +1145,39 @@ function hydrateHeroWindow(centerIndex) {
   });
 }
 
-function buildUneSlide(work) {
+/** Hero slide — src hydraté plus tard (hydrateHeroWindow) pour limiter les fetches. */
+function buildHeroFigure(work, { active = false, prefer = "carousel" } = {}) {
   const figure = document.createElement("figure");
-  figure.className = "hero-slide is-active";
+  figure.className = "hero-slide" + (active ? " is-active" : "");
   figure.dataset.title = work.title || "";
   figure.dataset.artist = work.artist || "";
   figure.dataset.id = work.id || "";
+  if (!active) figure.setAttribute("aria-hidden", "true");
   const assets = workAssetPaths(work);
+  const preferred =
+    prefer === "une"
+      ? assets.une
+      : prefer === "carousel"
+        ? assets.carousel
+        : "";
   const img = document.createElement("img");
   img.className = "art-hero";
-  if (assets.une) {
-    img.dataset.carouselCrop = "1";
-    figure.dataset.carouselCrop = "1";
-  }
-  const url = assets.une || assets.display || assets.preview;
-  img.dataset.src = url;
+  img.dataset.src = preferred || assets.display || assets.preview;
   img.alt = work.alt || work.title || "";
   img.decoding = "async";
   figure.append(img);
   return figure;
 }
 
+function buildUneSlide(work) {
+  return buildHeroFigure(work, { active: true, prefer: "une" });
+}
+
 function buildHeroSlide(work, index, startIndex = 0) {
-  const isStart = index === startIndex;
-  const figure = document.createElement("figure");
-  figure.className = "hero-slide" + (isStart ? " is-active" : "");
-  figure.dataset.title = work.title || "";
-  figure.dataset.artist = work.artist || "";
-  figure.dataset.id = work.id || "";
-  if (!isStart) figure.setAttribute("aria-hidden", "true");
-  const assets = workAssetPaths(work);
-  const img = document.createElement("img");
-  img.className = "art-hero";
-  if (assets.carousel) {
-    img.dataset.carouselCrop = "1";
-    figure.dataset.carouselCrop = "1";
-  }
-  const url = assets.carousel || assets.display || assets.preview;
-  img.dataset.src = url;
-  img.alt = work.alt || work.title || "";
-  img.decoding = "async";
-  // Pas de src ici — hydrateHeroWindow au showHero (évite 11× web/carousel d’un coup).
-  figure.append(img);
-  return figure;
+  return buildHeroFigure(work, {
+    active: index === startIndex,
+    prefer: "carousel",
+  });
 }
 
 function renderHeroDots() {

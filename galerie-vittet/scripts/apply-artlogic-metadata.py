@@ -27,7 +27,7 @@ import urllib.request
 from collections import Counter, defaultdict
 from pathlib import Path
 
-BASE_DEFAULT = "https://atelier-kv-preview.galerie-vittet-preview.pages.dev"
+BASE_DEFAULT = "https://galerie-vittet.pages.dev"
 SEARCH_ROOTS = [
     Path("/workspace"),
     Path("/tmp"),
