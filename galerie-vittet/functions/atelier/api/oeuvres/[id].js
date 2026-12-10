@@ -1,13 +1,16 @@
 import { requireBasicAuth } from "../../../_shared/auth.js";
 import {
-  ALLOWED_CATEGORIES,
+  CATEGORIES_REQUIRED_ERROR,
   LIBRARY_ID_RE,
   META_MAX,
+  asFlag,
+  canonicalizeCategories,
   clean,
   cleanMultiline,
   json,
   kvKeys,
 } from "../../../_shared/limits.js";
+import { bustPublicCatalogCache } from "../../../_shared/catalog-cache.js";
 import { deleteWork, getWork, updateWorkMeta } from "../../../_shared/works.js";
 
 export async function onRequestDelete(context) {
@@ -36,6 +39,8 @@ export async function onRequestDelete(context) {
   await context.env.IMAGES.delete(keys.web).catch(() => {});
   await context.env.IMAGES.delete(keys.preview).catch(() => {});
   await context.env.IMAGES.delete(keys.carousel).catch(() => {});
+  await context.env.IMAGES.delete(keys.une).catch(() => {});
+  bustPublicCatalogCache(context);
   return json(200, { ok: true, id: workId });
 }
 
@@ -77,22 +82,14 @@ async function onRequestPatch(context) {
     const raw = Array.isArray(body.categories)
       ? body.categories
       : String(body.categories || "").split(/[\s,]+/);
-    patch.categories = raw
-      .map((item) => clean(item, 40))
-      .filter((item) => ALLOWED_CATEGORIES.has(item));
+    patch.categories = canonicalizeCategories(raw.map((item) => clean(item, 40)));
     if (!patch.categories.length) {
-      return json(400, {
-        error: "Cochez au moins une option : peinture, miniature ou aquarelle.",
-      });
+      return json(400, { error: CATEGORIES_REQUIRED_ERROR });
     }
   }
-  if ("exposed" in body) {
-    patch.exposed = body.exposed === true || body.exposed === 1 || body.exposed === "1";
-  }
-  if ("carousel" in body) {
-    patch.carousel =
-      body.carousel === true || body.carousel === 1 || body.carousel === "1";
-  }
+  if ("exposed" in body) patch.exposed = asFlag(body.exposed);
+  if ("carousel" in body) patch.carousel = asFlag(body.carousel);
+  if ("section_une" in body) patch.section_une = asFlag(body.section_une);
   if ("order" in body) {
     const order = Number(body.order);
     if (!Number.isFinite(order) || order < 0 || order > 1_000_000_000) {
@@ -113,6 +110,7 @@ async function onRequestPatch(context) {
     "categories",
     "exposed",
     "carousel",
+    "section_une",
     "order",
   ];
   if (!patchKeys.some((key) => key in patch)) {
@@ -128,15 +126,14 @@ async function onRequestPatch(context) {
   try {
     const updated = await updateWorkMeta(context.env.DB, workId, patch);
     if (!updated) return json(404, { error: "Œuvre inconnue." });
+    bustPublicCatalogCache(context);
     return json(200, updated);
   } catch (error) {
     if (error && error.message === "required") {
       return json(400, { error: "Le titre est nécessaire." });
     }
     if (error && error.message === "categories") {
-      return json(400, {
-        error: "Cochez au moins une option : peinture, miniature ou aquarelle.",
-      });
+      return json(400, { error: CATEGORIES_REQUIRED_ERROR });
     }
     if (error && error.message === "order") {
       return json(400, { error: "Ordre invalide." });

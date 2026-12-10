@@ -1,6 +1,7 @@
 import { requireBasicAuth } from "../../_shared/auth.js";
 import {
-  ALLOWED_CATEGORIES,
+  CATEGORIES_REQUIRED_ERROR,
+  canonicalizeCategories,
   APP_MAX_BODY_BYTES,
   ID_RE,
   ASSET_RE,
@@ -13,6 +14,7 @@ import {
   slugify,
   validateImageForKv,
 } from "../../_shared/limits.js";
+import { bustPublicCatalogCache } from "../../_shared/catalog-cache.js";
 import {
   ensureLibrary,
   insertWork,
@@ -76,6 +78,7 @@ async function onPatch(context) {
       }
     }
     const result = await updateWorkOrders(env.DB, orders);
+    bustPublicCatalogCache(context);
     return json(200, { ok: true, count: result.count, updated_at: result.updated_at });
   } catch (error) {
     if (error && (error.message === "id" || error.message === "order" || error.message === "orders")) {
@@ -116,9 +119,9 @@ async function onPost(context) {
   const editions = clean(form.get("editions"), META_MAX.editions);
   const source_file = clean(form.get("source_file"), META_MAX.source_file);
   let alt = clean(form.get("alt"), META_MAX.alt);
-  let categories = clean(form.get("categories"), 80)
-    .split(" ")
-    .filter((item) => ALLOWED_CATEGORIES.has(item));
+  let categories = canonicalizeCategories(
+    clean(form.get("categories"), 80).split(" ")
+  );
   const exposedRaw = clean(form.get("exposed"), 8);
   const carouselRaw = clean(form.get("carousel"), 8);
   // Import rapide : jamais exposé / carousel (placeholders minimaux).
@@ -137,7 +140,7 @@ async function onPost(context) {
       return json(400, { error: "L’artiste et le titre sont nécessaires." });
     }
     if (!categories.length) {
-      return json(400, { error: "Cochez au moins une option : peinture, miniature ou aquarelle." });
+      return json(400, { error: CATEGORIES_REQUIRED_ERROR });
     }
     if (!alt) alt = title;
   }
@@ -241,6 +244,7 @@ async function onPost(context) {
   }
 
   const { detail_ctype, preview_ctype, ...publicWork } = work;
+  bustPublicCatalogCache(context);
   return json(201, {
     ...publicWork,
     source: "ajout",

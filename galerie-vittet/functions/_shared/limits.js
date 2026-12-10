@@ -6,16 +6,35 @@
 export const KV_VALUE_MAX_BYTES = 25 * 1024 * 1024;
 export const APP_MAX_IMAGE_BYTES = 12_000_000;
 export const APP_MAX_BODY_BYTES = 28_000_000;
-export const ALLOWED_CATEGORIES = new Set(["peinture", "miniature", "aquarelle"]);
+/**
+ * Catégories atelier (= coches) :
+ * peinture | miniature | aquarelle→Nicolle | dessin→Dessins & Gouaches.
+ */
+const CATEGORY_KEYS = ["peinture", "miniature", "aquarelle", "dessin"];
+export const ALLOWED_CATEGORIES = new Set(CATEGORY_KEYS);
+export const CATEGORIES_REQUIRED_ERROR =
+  "Cochez au moins une option : peinture, miniature, aquarelle ou Dessins & Gouaches.";
+
+export function canonicalizeCategories(list) {
+  const out = [];
+  const seen = new Set();
+  for (const item of Array.isArray(list) ? list : []) {
+    const key = String(item || "").trim().toLowerCase();
+    if (!ALLOWED_CATEGORIES.has(key) || seen.has(key)) continue;
+    seen.add(key);
+    out.push(key);
+  }
+  return out;
+}
 /** Ajouts atelier (KV). */
 export const ID_RE = /^ajout-[a-z0-9-]{1,80}$/;
 /** Anciens ids assets site (hors KV) encore acceptés en bibliothèque. */
 export const EXPOSEE_ID_RE = /^exposee-[a-z0-9-]{1,80}$/;
 /** Toute entrée bibliothèque D1. */
 export const LIBRARY_ID_RE = /^(ajout|exposee)-[a-z0-9-]{1,80}$/;
-/** original | web/ (affichage) | preview/ (vignette) | carousel/ (hero recadré) — même stem id. */
+/** original | web/ | preview/ | carousel/ (hero) | une/ (cover section) — même stem id. */
 export const ASSET_RE =
-  /^images\/ajouts\/(?:preview\/|web\/|carousel\/)?[a-z0-9][a-z0-9._-]{0,80}\.(webp|jpg|png)$/;
+  /^images\/ajouts\/(?:preview\/|web\/|carousel\/|une\/)?[a-z0-9][a-z0-9._-]{0,80}\.(webp|jpg|png)$/;
 /** Chemins images site (hors /ajouts KV) pour proxy atelier/media. */
 export const PUBLIC_ASSET_RE =
   /^images\/(?:preview\/|web\/)?[a-z0-9][a-z0-9._-]{0,80}\.(webp|jpg|png)$/;
@@ -48,6 +67,11 @@ export const META_MAX = {
   alt: 500,
   source_file: 300,
 };
+
+/** Flags D1/API/atelier : true | 1 | "1". */
+export function asFlag(value) {
+  return value === true || value === 1 || value === "1";
+}
 
 export function clean(value, limit) {
   return String(value || "")
@@ -88,7 +112,7 @@ function startsWith(bytes, prefix) {
   return true;
 }
 
-export function imageKind(bytes) {
+function imageKind(bytes) {
   const view = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
   if (startsWith(view, PNG)) return "png";
   if (startsWith(view, JPEG)) return "jpeg";
@@ -105,11 +129,11 @@ export function imageKind(bytes) {
   return "";
 }
 
-export function extensionFor(kind) {
+function extensionFor(kind) {
   return { webp: "webp", jpeg: "jpg", png: "png" }[kind] || "";
 }
 
-export function contentTypeFor(kind) {
+function contentTypeFor(kind) {
   return { webp: "image/webp", jpeg: "image/jpeg", png: "image/png" }[kind] || "";
 }
 
@@ -154,5 +178,6 @@ export function kvKeys(workId) {
     web: `web:${workId}`,
     preview: `preview:${workId}`,
     carousel: `carousel:${workId}`,
+    une: `une:${workId}`,
   };
 }

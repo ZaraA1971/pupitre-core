@@ -43,7 +43,7 @@ const PREVIEW_MAX_EDGE = 720;
 const PREVIEW_ENCODE_QUALITY = 0.72;
 const PREVIEW_TARGET_BYTES = 90_000;
 /**
- * Cadre crop = hero desktop verrouillé 16:9 (même --hero-ar côté front).
+ * Cadre crop = hero desktop verrouillé 16:9 (aligné atelier.css).
  * Front : contain pour afficher 100 % de ce cadre (pas de re-zoom CSS).
  */
 const CAROUSEL_AR = 16 / 9;
@@ -75,12 +75,42 @@ const SORT_STORAGE_KEY = "atelier-catalog-sort";
 const SORT_DEFAULT = SORT_RECENT;
 /** Siècles déjà présents dans les notes — pas de dates inventées. */
 const PERIOD_PATTERN = /(XVI{0,3}|XIV|XV|XVII{0,2}|XVIII|XIX|XX)[ᵉe]?\s*siècle/i;
+const CATEGORY_KEYS = ["peinture", "miniature", "aquarelle", "dessin"];
 const CATEGORY_LABELS = {
   peinture: "peinture",
   miniature: "miniature",
-  aquarelle: "aquarelle",
+  aquarelle: "aquarelle (Nicolle)",
+  dessin: "Dessins & Gouaches",
 };
-const CATEGORY_KEYS = ["peinture", "miniature", "aquarelle"];
+const CATEGORIES_REQUIRED =
+  "Cochez au moins peinture, miniature, aquarelle ou Dessins & Gouaches.";
+
+function canonicalizeCategories(list) {
+  const out = [];
+  const seen = new Set();
+  for (const item of Array.isArray(list) ? list : []) {
+    const key = String(item || "").trim().toLowerCase();
+    if (!CATEGORY_KEYS.includes(key) || seen.has(key)) continue;
+    seen.add(key);
+    out.push(key);
+  }
+  return out;
+}
+
+/** Coches catégories (upload preview ou fiche éditeur). */
+function appendCategoryChecks(fieldset, { checkedOf, datasetKey, onChange }) {
+  CATEGORY_KEYS.forEach((key) => {
+    const label = document.createElement("label");
+    const input = document.createElement("input");
+    input.type = "checkbox";
+    input.value = key;
+    input.checked = !!checkedOf(key);
+    if (datasetKey) input.dataset[datasetKey] = "1";
+    if (onChange) input.addEventListener("change", onChange);
+    label.append(input, document.createTextNode(` ${CATEGORY_LABELS[key]}`));
+    fieldset.append(label);
+  });
+}
 
 /** Labels FR des champs Artlogic (artiste, titre, note, …) — plafonds longs. */
 const META_FIELDS = [
@@ -970,16 +1000,10 @@ function renderUploadQueue() {
     const legend = document.createElement("legend");
     legend.textContent = "à cocher";
     cats.append(legend);
-    CATEGORY_KEYS.forEach((key) => {
-      const label = document.createElement("label");
-      const input = document.createElement("input");
-      input.type = "checkbox";
-      input.dataset.cat = "1";
-      input.value = key;
-      input.checked = item.categories.includes(key);
-      input.addEventListener("change", markStale);
-      label.append(input, document.createTextNode(` ${CATEGORY_LABELS[key]}`));
-      cats.append(label);
+    appendCategoryChecks(cats, {
+      checkedOf: (key) => item.categories.includes(key),
+      datasetKey: "cat",
+      onChange: markStale,
     });
     fields.append(cats);
 
@@ -1137,7 +1161,7 @@ async function buildPreview() {
       return;
     }
     if (!item.categories.length) {
-      status.textContent = "Cochez au moins peinture, miniature ou aquarelle.";
+      status.textContent = CATEGORIES_REQUIRED;
       return;
     }
   }
@@ -1750,6 +1774,9 @@ function mergeLibraryWork(workId, payload, fallback = {}) {
   if (!merged) return null;
   if (prev && !merged.carousel_image && prev.carousel_image) {
     merged.carousel_image = prev.carousel_image;
+  }
+  if (prev && !merged.section_une_image && prev.section_une_image) {
+    merged.section_une_image = prev.section_une_image;
   }
   if (idx >= 0) libraryWorks[idx] = merged;
   return merged;
@@ -2561,15 +2588,9 @@ function workItem(work) {
   legend.textContent = "à cocher";
   cats.append(legend);
   const currentCats = Array.isArray(work.categories) ? work.categories : [];
-  CATEGORY_KEYS.forEach((key) => {
-    const label = document.createElement("label");
-    const input = document.createElement("input");
-    input.type = "checkbox";
-    input.dataset.editCat = "1";
-    input.value = key;
-    input.checked = currentCats.includes(key);
-    label.append(input, document.createTextNode(` ${CATEGORY_LABELS[key]}`));
-    cats.append(label);
+  appendCategoryChecks(cats, {
+    checkedOf: (key) => currentCats.includes(key),
+    datasetKey: "editCat",
   });
   editor.append(cats);
 
@@ -2589,7 +2610,14 @@ function workItem(work) {
   carouselInput.dataset.edit = "carousel";
   carouselInput.checked = !!work.carousel;
   carouselLabel.append(carouselInput, document.createTextNode(" Carousel"));
-  flags.append(exposeLabel, carouselLabel);
+  const uneLabel = document.createElement("label");
+  uneLabel.className = "edit-une";
+  const uneInput = document.createElement("input");
+  uneInput.type = "checkbox";
+  uneInput.dataset.edit = "section_une";
+  uneInput.checked = !!work.section_une;
+  uneLabel.append(uneInput, document.createTextNode(" Une (cover section)"));
+  flags.append(exposeLabel, carouselLabel, uneLabel);
   editor.append(flags);
 
   const cropTools = document.createElement("div");
@@ -2709,7 +2737,7 @@ function workItem(work) {
     );
     if (!categories.length) {
       target.checked = true;
-      saveStatus.textContent = "Cochez peinture, miniature ou aquarelle.";
+      saveStatus.textContent = CATEGORIES_REQUIRED;
       return;
     }
     const ok = await autosaveWorkFlags(
@@ -2761,6 +2789,18 @@ function workItem(work) {
     }
     await refreshCropChrome();
     if (carousel) await maybePromptCrop();
+  });
+
+  uneInput.addEventListener("change", async () => {
+    const section_une = !!uneInput.checked;
+    const ok = await autosaveWorkFlags(
+      work,
+      item,
+      saveStatus,
+      { section_une },
+      { busyEl: uneInput }
+    );
+    if (!ok) uneInput.checked = !section_une;
   });
 
   if (isAjout(work) && work.image) {
@@ -2840,8 +2880,10 @@ function normalizeWork(raw) {
   const preview = typeof raw.preview === "string" ? raw.preview : "";
   const image = typeof raw.image === "string" ? raw.image : preview;
   const web = typeof raw.web === "string" ? raw.web : "";
-  const carousel_image =
+  let carousel_image =
     typeof raw.carousel_image === "string" ? raw.carousel_image : "";
+  let section_une_image =
+    typeof raw.section_une_image === "string" ? raw.section_une_image : "";
   if (!id || !preview || !LIBRARY_ID_PATTERN.test(id)) return null;
 
   const isEx = EXPOSEE_ID_PATTERN.test(id);
@@ -2850,12 +2892,21 @@ function normalizeWork(raw) {
   if (isAd && !preview.startsWith("images/ajouts/preview/")) return null;
   if (isEx && (preview.includes("/ajouts/") || !preview.startsWith("images/"))) return null;
   if (isAd && web && !web.startsWith("images/ajouts/web/")) return null;
+  // Chemins dérivés invalides : on les ignore (ne pas faire disparaître toute la fiche).
   if (
     carousel_image &&
     !carousel_image.startsWith("images/ajouts/carousel/")
   ) {
-    return null;
+    carousel_image = "";
   }
+  if (
+    section_une_image &&
+    !section_une_image.startsWith("images/ajouts/une/")
+  ) {
+    section_une_image = "";
+  }
+
+  const asFlag = (value) => value === true || value === 1 || value === "1";
 
   return {
     ...raw,
@@ -2864,9 +2915,12 @@ function normalizeWork(raw) {
     web,
     preview,
     carousel_image,
+    section_une_image,
     source: isEx ? "exposee" : "ajout",
     order: Number(raw.order) || (isEx ? 0 : 1000),
-    categories: Array.isArray(raw.categories) ? raw.categories : [],
+    categories: canonicalizeCategories(
+      Array.isArray(raw.categories) ? raw.categories : []
+    ),
     artist: raw.artist || "",
     title: raw.title || "",
     note: raw.note || "",
@@ -2877,8 +2931,9 @@ function normalizeWork(raw) {
     alt: raw.alt || "",
     created_at: raw.created_at || "",
     updated_at: raw.updated_at || raw.created_at || "",
-    exposed: raw.exposed === true || raw.exposed === 1,
-    carousel: raw.carousel === true || raw.carousel === 1,
+    exposed: asFlag(raw.exposed),
+    carousel: asFlag(raw.carousel),
+    section_une: asFlag(raw.section_une),
   };
 }
 

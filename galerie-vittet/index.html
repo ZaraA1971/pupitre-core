@@ -35,9 +35,9 @@
   <meta name="description" content="Galerie Vittet — peintures anciennes, œuvres choisies avec exigence à Paris depuis 1988.">
   <title>Galerie Vittet — L’art du regard</title>
   <link rel="preload" href="/api/oeuvres" as="fetch" crossorigin>
+  <!-- Body text only on critical path; Playfair loads via CSS (swap) for titles. -->
   <link rel="preload" href="fonts/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="fonts/playfair-display-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=20261127-clean10">
+  <link rel="stylesheet" href="style.css?v=20261210-cleanup14">
 </head>
 <body>
   <!-- Balance des blancs douce pour --img-enhance (pas de teinte brune / sépia). -->
@@ -73,6 +73,7 @@
               <button class="filter active" type="button" role="tab" id="tab-peinture" data-filter="peinture" aria-selected="true" aria-controls="collection-panel"><span data-i18n="section.peinture">Peintures</span></button>
               <button class="filter" type="button" role="tab" id="tab-miniature" data-filter="miniature" aria-selected="false" aria-controls="collection-panel"><span data-i18n="section.miniature">Miniatures</span></button>
               <button class="filter" type="button" role="tab" id="tab-nicolle" data-filter="nicolle" aria-selected="false" aria-controls="collection-panel"><span data-i18n="section.nicolle">Aquarelles de J. V. Nicolle</span></button>
+              <button class="filter" type="button" role="tab" id="tab-dessin" data-filter="dessin" aria-selected="false" aria-controls="collection-panel"><span data-i18n="section.dessin">Dessins & Gouaches</span></button>
             </div>
             <a href="#galerie" data-section="galerie" data-i18n="navGallery">Galerie</a>
           </nav>
@@ -88,10 +89,6 @@
         </div>
       </div>
       <div class="hero-meta">
-        <div class="hero-caption">
-          <p class="hero-title" id="hero-title"></p>
-          <p class="hero-artist" id="hero-artist"></p>
-        </div>
         <div class="hero-controls">
           <button class="hero-prev" type="button" hidden data-i18n-aria="heroPrev" aria-label="Œuvre précédente">←</button>
           <div class="hero-pager">
@@ -197,10 +194,10 @@
       </div>
       <div class="about-gallery">
         <figure class="about-photo about-photo--facade">
-          <img src="images/galerie-facade.webp" data-i18n-alt="facadeAlt" alt="Façade de la Galerie Claude Vittet, 21 quai Voltaire" loading="lazy" width="1024" height="705">
+          <img data-src="images/galerie-facade.webp" data-i18n-alt="facadeAlt" alt="Façade de la Galerie Claude Vittet, 21 quai Voltaire" width="1024" height="705" decoding="async">
         </figure>
         <figure class="about-photo about-photo--salle">
-          <img src="images/galerie-salle.webp" data-i18n-alt="salleAlt" alt="Intérieur de la Galerie Vittet, quai Voltaire" loading="lazy" width="1024" height="530">
+          <img data-src="images/galerie-salle.webp" data-i18n-alt="salleAlt" alt="Intérieur de la Galerie Vittet, quai Voltaire" width="1024" height="530" decoding="async">
         </figure>
       </div>
     </section>
@@ -275,7 +272,7 @@
       </div>
     </div>
   </dialog>
-  <script src="i18n.js?v=20261127-clean10" defer></script>
-  <script src="main.js?v=20261127-clean10" defer></script>
+  <script src="i18n.js?v=20261210-cleanup14" defer></script>
+  <script src="main.js?v=20261210-cleanup14" defer></script>
 </body>
 </html>

@@ -3,12 +3,13 @@ import {
   EXPOSEE_ID_RE,
   ID_RE,
   LIBRARY_ID_RE,
+  canonicalizeCategories,
 } from "./limits.js";
 
 /** Colonnes métadonnées Artlogic (labels FR atelier : artiste, titre, note,
- * signé et date, support, dimensions, éditions) + tags peinture/miniature/aquarelle. */
+ * signé et date, support, dimensions, éditions + CATEGORY_KEYS. */
 const SELECT_COLS =
-  "id, artist, title, note, signed_dated, support, dimensions, editions, source_file, alt, categories, image, web, preview, carousel_image, created_at, updated_at, exposed, carousel, sort_order";
+  "id, artist, title, note, signed_dated, support, dimensions, editions, source_file, alt, categories, image, web, preview, carousel_image, section_une_image, created_at, updated_at, exposed, carousel, section_une, sort_order";
 
 const META_COLUMNS = [
   ["signed_dated", "TEXT NOT NULL DEFAULT ''"],
@@ -20,28 +21,27 @@ const META_COLUMNS = [
   ["web", "TEXT NOT NULL DEFAULT ''"],
   /** Recadrage dédié au hero carousel (collection garde web/original). */
   ["carousel_image", "TEXT NOT NULL DEFAULT ''"],
+  /** Cover demi-hauteur des onglets hors Peinture. */
+  ["section_une_image", "TEXT NOT NULL DEFAULT ''"],
+  ["section_une", "INTEGER NOT NULL DEFAULT 0"],
 ];
 
 /** Horodatage SQLite `datetime('now')` → `YYYY-MM-DD HH:MM:SS` (UTC). */
-export function stampNow() {
+function stampNow() {
   return new Date().toISOString().slice(0, 19).replace("T", " ");
 }
 
-/** Légende publique / PDF : support · dimensions · note (champs séparés). */
-export function workCaption(work) {
-  return [work.support, work.dimensions, work.note].filter(Boolean).join(" · ");
-}
-
-export function rowToWork(row) {
+function rowToWork(row) {
   let categories = [];
   try {
     categories = JSON.parse(row.categories);
   } catch {
     categories = [];
   }
-  if (!Array.isArray(categories)) categories = [];
+  categories = canonicalizeCategories(categories);
   const exposed = Number(row.exposed) === 1;
   const carousel = Number(row.carousel) === 1;
+  const section_une = Number(row.section_une) === 1;
   const isExposee = EXPOSEE_ID_RE.test(row.id || "");
   return {
     id: row.id,
@@ -59,10 +59,12 @@ export function rowToWork(row) {
     web: row.web || "",
     preview: row.preview,
     carousel_image: row.carousel_image || "",
+    section_une_image: row.section_une_image || "",
     created_at: row.created_at || "",
     updated_at: row.updated_at || row.created_at || "",
     exposed,
     carousel,
+    section_une,
     order: Number(row.sort_order) || (isExposee ? 0 : 1000),
     source: isExposee ? "exposee" : "ajout",
   };
@@ -79,7 +81,11 @@ export function originalImagePath(work) {
   return (work && typeof work.image === "string" && work.image) || "";
 }
 
-export async function ensureSchema(db) {
+/** One-shot per isolate — ALTER spam was ~seconds on every public /api/oeuvres hit. */
+let schemaReady = false;
+
+async function ensureSchema(db) {
+  if (schemaReady) return;
   // Colonnes déjà migrées en remote ; CREATE/ALTER idempotent si possible.
   try {
     await db.prepare("ALTER TABLE oeuvres ADD COLUMN exposed INTEGER NOT NULL DEFAULT 0").run();
@@ -125,6 +131,7 @@ export async function ensureSchema(db) {
   } catch {
     /* ignore */
   }
+  schemaReady = true;
 }
 
 /** Schéma D1 uniquement — pas de re-seed. Les œuvres viennent de l’atelier. */
@@ -137,6 +144,21 @@ export async function listWorks(db) {
   const result = await db
     .prepare(
       `SELECT ${SELECT_COLS} FROM oeuvres ORDER BY sort_order ASC, created_at ASC, id ASC`
+    )
+    .all();
+  return (result.results || []).map(rowToWork);
+}
+
+/**
+ * Hot path public — no ensureSchema (prod schema is stable).
+ * Filters exposed=1 in SQL instead of loading the full library.
+ */
+export async function listExposedWorks(db) {
+  const result = await db
+    .prepare(
+      `SELECT ${SELECT_COLS} FROM oeuvres
+       WHERE exposed = 1
+       ORDER BY sort_order ASC, created_at ASC, id ASC`
     )
     .all();
   return (result.results || []).map(rowToWork);
@@ -272,7 +294,7 @@ export async function updateWorkImages(
     .prepare(
       `UPDATE oeuvres
        SET image = ?, web = ?, preview = ?, detail_ctype = ?, preview_ctype = ?,
-           source_file = ?, carousel_image = '', updated_at = ?
+           source_file = ?, carousel_image = '', section_une_image = '', updated_at = ?
        WHERE id = ?`
     )
     .bind(
@@ -290,23 +312,64 @@ export async function updateWorkImages(
 }
 
 /**
- * Enregistre / remplace le dérivé carousel (hero) sans toucher web/original/collection.
+ * Enregistre / efface un chemin dérivé (carousel_image | section_une_image).
+ * Ne touche ni web, ni original, ni collection.
  */
-export async function updateWorkCarouselImage(db, id, { carousel_image }) {
+async function updateWorkDerivativePath(db, id, column, path) {
   if (!LIBRARY_ID_RE.test(id)) throw new Error("id");
-  if (carousel_image && !ASSET_RE.test(carousel_image)) throw new Error("path");
+  if (column !== "carousel_image" && column !== "section_une_image") {
+    throw new Error("column");
+  }
+  if (path && !ASSET_RE.test(path)) throw new Error("path");
   await ensureSchema(db);
   const current = await getWork(db, id);
   if (!current) return null;
   await db
-    .prepare(`UPDATE oeuvres SET carousel_image = ?, updated_at = ? WHERE id = ?`)
-    .bind(carousel_image || "", stampNow(), id)
+    .prepare(`UPDATE oeuvres SET ${column} = ?, updated_at = ? WHERE id = ?`)
+    .bind(path || "", stampNow(), id)
     .run();
   return getWork(db, id);
 }
 
+export async function updateWorkCarouselImage(db, id, { carousel_image }) {
+  return updateWorkDerivativePath(db, id, "carousel_image", carousel_image || "");
+}
+
+export async function updateWorkUneImage(db, id, { section_une_image }) {
+  return updateWorkDerivativePath(db, id, "section_une_image", section_une_image || "");
+}
+
+/** Ligne export JSON (métadonnées + chemins, sans binaires). */
+export function workToExportRow(work) {
+  return {
+    id: work.id,
+    artist: work.artist || "",
+    title: work.title || "",
+    note: work.note || "",
+    signed_dated: work.signed_dated || "",
+    support: work.support || "",
+    dimensions: work.dimensions || "",
+    editions: work.editions || "",
+    source_file: work.source_file || "",
+    alt: work.alt || "",
+    categories: Array.isArray(work.categories) ? work.categories : [],
+    image: work.image || "",
+    web: work.web || "",
+    preview: work.preview || "",
+    carousel_image: work.carousel_image || "",
+    section_une_image: work.section_une_image || "",
+    created_at: work.created_at || "",
+    updated_at: work.updated_at || work.created_at || "",
+    exposed: !!work.exposed,
+    carousel: !!work.carousel,
+    section_une: !!work.section_une,
+    order: Number.isFinite(work.order) ? work.order : 1000,
+    source: work.source || "",
+  };
+}
+
 /**
- * Met à jour les légendes (et éventuellement exposed / carousel).
+ * Met à jour les légendes (et éventuellement exposed / carousel / une).
  * Ne touche jamais aux chemins image / id.
  */
 export async function updateWorkMeta(db, id, patch) {
@@ -344,6 +407,14 @@ export async function updateWorkMeta(db, id, patch) {
       : current.carousel
         ? 1
         : 0;
+  const section_une =
+    patch.section_une !== undefined
+      ? patch.section_une
+        ? 1
+        : 0
+      : current.section_une
+        ? 1
+        : 0;
   let sortOrder = current.order;
   if (patch.order !== undefined) {
     const next = Number(patch.order);
@@ -362,7 +433,7 @@ export async function updateWorkMeta(db, id, patch) {
       `UPDATE oeuvres
        SET artist = ?, title = ?, note = ?, signed_dated = ?, support = ?,
            dimensions = ?, editions = ?, alt = ?, categories = ?, exposed = ?,
-           carousel = ?, sort_order = ?, updated_at = ?
+           carousel = ?, section_une = ?, sort_order = ?, updated_at = ?
        WHERE id = ?`
     )
     .bind(
@@ -377,6 +448,7 @@ export async function updateWorkMeta(db, id, patch) {
       JSON.stringify(categories),
       exposed,
       carousel,
+      section_une,
       sortOrder,
       stampNow(),
       id

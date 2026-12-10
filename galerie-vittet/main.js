@@ -1,10 +1,10 @@
-/** Collection page 1: 5 rows × 3 columns (room for the gallery block below). */
+/** Collection page 1: 15 works (3 vertical columns). Room for the gallery block below. */
 const PAGE_SIZE_FIRST = 15;
-/** From page 2: +1 row (gallery hidden) → 6 × 3. */
+/** From page 2: gallery hidden → 18 works. */
 const PAGE_SIZE_NEXT = 18;
 const PAGE_WINDOW = 5;
-/** Public tabs: category tags for peinture/miniature; artist match for nicolle. */
-const SECTIONS = ["peinture", "miniature", "nicolle"];
+/** Tabs: peinture | miniature | nicolle←aquarelle/artiste | dessin←Dessins & Gouaches. */
+const SECTIONS = ["peinture", "miniature", "nicolle", "dessin"];
 const CONTACT_MAIL = "vittet.claude@yahoo.fr";
 
 function t(key, vars) {
@@ -55,8 +55,6 @@ let searchGrid = document.getElementById("search-grid");
 const heroStage = document.querySelector(".hero-stage");
 const heroViewport = document.querySelector(".hero-viewport");
 const heroDots = document.getElementById("hero-dots");
-const heroTitle = document.getElementById("hero-title");
-const heroArtist = document.getElementById("hero-artist");
 const heroCurrent = document.querySelector(".hero-current");
 const heroTotal = document.querySelector(".hero-total");
 const heroLive = document.getElementById("hero-live");
@@ -169,7 +167,7 @@ function displayDimensions(value) {
 const SIZE_CSS_FALLBACKS = {
   "--size-ref-cm": 24,
   "--size-log-k": 0.8,
-  "--size-min-scale": 0.9,
+  "--size-min-scale": 0.62,
   "--loupe-max": 1.8,
   "--loupe-small-max": 1.2,
   "--loupe-small-edge-cm": 15,
@@ -292,7 +290,7 @@ function setPhysCss(el, { physW = 1, physH = 1, soft = 1 } = {}) {
 }
 
 /**
- * Lightbox repos : même soft / aspect que la grille (pas de cm→px « taille réelle »).
+ * Lightbox repos : même soft / aspect que la grille.
  * Cap puits + natif (pas d’upscale). Loupe → plein puits.
  */
 function applyLightboxPhysDisplay({ forLoupe = false } = {}) {
@@ -318,6 +316,28 @@ function applySizeScale(el, raw) {
 }
 
 /**
+ * Sans dimensions cm : aspect = pixels naturels (évite le carré 1×1
+ * qui déforme la place dans la grille colonnes).
+ */
+function bindNaturalAspectFallback(button, img) {
+  if (!button || !img) return;
+  const apply = () => {
+    if (parsePhysCm(button.dataset.dimensions || "")) return;
+    const nw = img.naturalWidth;
+    const nh = img.naturalHeight;
+    if (!(nw > 0 && nh > 0)) return;
+    const edge = Math.max(nw, nh);
+    setPhysCss(button, {
+      physW: roundPhys(nw / edge),
+      physH: roundPhys(nh / edge),
+      soft: 1,
+    });
+  };
+  if (img.complete && img.naturalWidth > 0) apply();
+  else img.addEventListener("load", apply, { once: true });
+}
+
+/**
  * Soft artist match for the NICOLLE tab: fold case/accents, require NICOLLE
  * + Victor (covers Victor-Jean / Victor Jean / NICOLLE / Nicolle).
  * Excludes homonyms like Nicolas TAUNAY / Louis Nicolas BLARENBERGHE.
@@ -329,9 +349,14 @@ function isNicolleArtist(work) {
   return artist.includes("nicolle") && artist.includes("victor");
 }
 
+function allowsEmpty(name) {
+  return name === "dessin";
+}
+
 function sectionOf(work) {
-  if (isNicolleArtist(work)) return "nicolle";
   const cats = categoriesOf(work).map((item) => item.toLowerCase());
+  if (isNicolleArtist(work) || cats.includes("aquarelle")) return "nicolle";
+  if (cats.includes("dessin")) return "dessin";
   if (cats.includes("miniature")) return "miniature";
   if (cats.includes("peinture")) return "peinture";
   const text = `${work.note || ""} ${work.support || ""} ${work.title || ""} ${work.id || ""}`.toLowerCase();
@@ -341,7 +366,6 @@ function sectionOf(work) {
 
 /** Collection grid by section — carousel works stay in hero and also appear here. */
 function worksFor(section) {
-  if (section === "nicolle") return works.filter(isNicolleArtist);
   return works.filter((work) => sectionOf(work) === section);
 }
 
@@ -367,8 +391,8 @@ function withAssetRev(path, rev) {
  * - display = web derivative when present, else image
  * - preview = vignette
  * - original = loupe source only when distinct from display
- * - carousel = hero crop only (collection keeps display)
- * All paths carry `updated_at` so Remplacer / Recadré invalidates caches.
+ * - une = section cover crop (tabs hors peinture)
+ * All paths carry `updated_at` so Remplacer invalidates caches.
  */
 function workAssetPaths(work) {
   const rev = work && work.updated_at;
@@ -382,11 +406,8 @@ function workAssetPaths(work) {
   const originalBase = rawOriginal.split("?")[0];
   const original =
     originalBase && originalBase !== displayBase ? rawOriginal : "";
-  const carousel = withAssetRev(
-    (work && work.carousel_image) || "",
-    rev
-  );
-  return { display, preview, original, carousel };
+  const une = withAssetRev((work && work.section_une_image) || "", rev);
+  return { display, preview, original, une };
 }
 
 function countFor(name) {
@@ -401,10 +422,11 @@ function refreshCounts() {
     const countEl = button.querySelector(".filter-count");
     if (countEl) countEl.textContent = `(${count})`;
     const empty = count === 0;
-    button.classList.toggle("is-empty", empty);
-    button.disabled = empty;
-    button.hidden = empty;
-    button.setAttribute("aria-disabled", empty ? "true" : "false");
+    const hide = empty && !allowsEmpty(name);
+    button.classList.toggle("is-empty", hide);
+    button.disabled = hide;
+    button.hidden = hide;
+    button.setAttribute("aria-disabled", hide ? "true" : "false");
     if (!empty && !firstAvailable) firstAvailable = name;
   });
   return firstAvailable;
@@ -465,7 +487,7 @@ function positionLabelForButton(button, source = lightboxSource) {
   return position >= 0 ? `${position + 1} / ${visible.length}` : "";
 }
 
-function makeCard(work, { source = "grid" } = {}) {
+function makeCard(work, { source = "grid", eager = false } = {}) {
   const section = sectionOf(work);
   const article = document.createElement("article");
   article.className = "art-card";
@@ -486,7 +508,7 @@ function makeCard(work, { source = "grid" } = {}) {
   button.dataset.note = work.note || "";
   button.dataset.section = section;
   button.dataset.categories = categoriesOf(work).join(" ");
-  applySizeScale(button, work.dimensions || "");
+  const sizeProps = applySizeScale(button, work.dimensions || "");
   button.setAttribute(
     "aria-label",
     t("enlarge", { title: work.title || t("theWork") })
@@ -494,10 +516,13 @@ function makeCard(work, { source = "grid" } = {}) {
 
   const img = document.createElement("img");
   img.className = "art-preview";
-  img.src = assets.preview;
   img.alt = work.alt || work.title || "";
-  img.loading = "lazy";
+  img.decoding = "async";
+  bindGridPreview(img, assets.preview, { eager });
   button.append(img);
+  if (!(sizeProps && sizeProps.edgeCm > 0)) {
+    bindNaturalAspectFallback(button, img);
+  }
 
   const meta = document.createElement("div");
   meta.className = "art-meta";
@@ -533,6 +558,42 @@ function observeCard(card) {
     card.style.setProperty("--reveal-delay", delay);
   }
   cardObserver.observe(card);
+}
+
+/** Grid previews: native lazy is too eager in multi-column; IO with tight margin. */
+let previewObserver = null;
+
+function ensurePreviewObserver() {
+  if (previewObserver || !("IntersectionObserver" in window)) return previewObserver;
+  previewObserver = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        const img = entry.target;
+        const url = img.dataset.previewSrc || "";
+        if (url) {
+          img.src = url;
+          delete img.dataset.previewSrc;
+        }
+        previewObserver.unobserve(img);
+      });
+    },
+    { root: null, rootMargin: "48px 0px", threshold: 0.01 }
+  );
+  return previewObserver;
+}
+
+function bindGridPreview(img, url, { eager = false } = {}) {
+  if (!img || !url) return;
+  if (eager || !("IntersectionObserver" in window)) {
+    img.loading = eager ? "eager" : "lazy";
+    if (eager) img.fetchPriority = "low";
+    img.src = url;
+    return;
+  }
+  img.loading = "lazy";
+  img.dataset.previewSrc = url;
+  ensurePreviewObserver()?.observe(img);
 }
 
 function renderPageNumbers(totalPages) {
@@ -579,7 +640,9 @@ function renderPage() {
   grid.classList.remove("is-loading");
   grid.removeAttribute("aria-busy");
   grid.replaceChildren();
-  cards = pageWorks.map(makeCard);
+  cards = pageWorks.map((work, index) =>
+    makeCard(work, { eager: index < 1 })
+  );
   cards.forEach((card, index) => {
     grid.append(card);
     const delay = `${(index % 3) * 90}ms`;
@@ -623,12 +686,13 @@ function renderPage() {
 
 function applySection(name, { resetPage = true } = {}) {
   if (!SECTIONS.includes(name)) name = "peinture";
-  if (countFor(name) === 0) {
+  if (countFor(name) === 0 && !allowsEmpty(name)) {
     const fallback = SECTIONS.find((section) => countFor(section) > 0);
     if (fallback) name = fallback;
   }
   activeSection = name;
   if (resetPage) currentPage = 1;
+  presentSectionHero(name);
   filters.forEach((button) => {
     const on = button.dataset.filter === name;
     button.classList.toggle("active", on);
@@ -639,14 +703,12 @@ function applySection(name, { resetPage = true } = {}) {
   renderPage();
 }
 
-function scrollToCollection() {
-  const target = document.getElementById("collection");
-  if (!target) return;
+function scrollToTop() {
   if (searchMode) leaveSearchView({ replaceHash: true });
   else if (location.hash) history.replaceState(null, "", pathWithSearch(""));
-  target.scrollIntoView({
+  window.scrollTo({
+    top: 0,
     behavior: prefersReduce() ? "auto" : "smooth",
-    block: "start",
   });
 }
 
@@ -654,7 +716,7 @@ filters.forEach((button) => {
   button.addEventListener("click", () => {
     if (button.disabled || button.hidden) return;
     applySection(button.dataset.filter);
-    scrollToCollection();
+    scrollToTop();
   });
 });
 
@@ -663,8 +725,10 @@ pageNext.addEventListener("click", () => goToPage(currentPage + 1));
 
 /** Same-origin Functions only — D1 via `/api/oeuvres` (no cross-host fallback). */
 const OEUVRES_API = "/api/oeuvres";
+/** Instant hero on return visits — paint from last good payload while fetch runs. */
+const WORKS_CACHE_KEY = "gv-oeuvres-cache-v3";
 
-async function loadWorks() {
+async function fetchWorksPayload() {
   // credentials:omit matches <link rel=preload as=fetch crossorigin> (anonymous).
   const response = await fetch(OEUVRES_API, {
     credentials: "omit",
@@ -672,13 +736,47 @@ async function loadWorks() {
   });
   if (!response.ok) throw new Error(`${OEUVRES_API} ${response.status}`);
   const type = response.headers.get("content-type") || "";
-  if (!type.includes("application/json") && !type.includes("text/json") && !type.includes("+json")) {
+  if (
+    !type.includes("application/json") &&
+    !type.includes("text/json") &&
+    !type.includes("+json")
+  ) {
     const text = await response.text();
     if (text.trimStart().startsWith("<")) throw new Error(`${OEUVRES_API} html`);
-    return normalizePayload(JSON.parse(text));
+    return JSON.parse(text);
   }
-  return normalizePayload(await response.json());
+  return response.json();
 }
+
+function readWorksCache() {
+  try {
+    const raw = localStorage.getItem(WORKS_CACHE_KEY);
+    if (!raw) return null;
+    const payload = JSON.parse(raw);
+    const list = normalizePayload(payload);
+    return list.length ? list : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeWorksCache(payload) {
+  try {
+    if (!payload || typeof payload !== "object") return;
+    localStorage.setItem(WORKS_CACHE_KEY, JSON.stringify(payload));
+  } catch {
+    /* quota / private mode */
+  }
+}
+
+async function loadWorks() {
+  const payload = await fetchWorksPayload();
+  writeWorksCache(payload);
+  return normalizePayload(payload);
+}
+
+/** Kick off the network catalog immediately (in parallel with the rest of parse). */
+const worksNetworkPromise = loadWorks();
 
 /** Front order ASC (API déjà triée ; filet client). */
 function compareByFrontOrder(a, b) {
@@ -692,6 +790,10 @@ function compareByFrontOrder(a, b) {
  * Contract: GET /api/oeuvres → { oeuvres: exposed[] } (carousel flag included).
  * Hero = carousel; collection tabs = all exposed (carousel included).
  */
+function asFlag(value) {
+  return value === true || value === 1 || value === "1";
+}
+
 function normalizePayload(data) {
   const list = Array.isArray(data && data.oeuvres) ? data.oeuvres : [];
   return list
@@ -712,11 +814,11 @@ function normalizePayload(data) {
       web: item.web || "",
       original: item.original || "",
       preview: item.preview || item.image || "",
-      carousel_image: item.carousel_image || "",
+      section_une_image: item.section_une_image || "",
       updated_at: item.updated_at || "",
       order: Number(item.order) || 0,
-      carousel:
-        item.carousel === true || item.carousel === 1 || item.carousel === "1",
+      carousel: asFlag(item.carousel),
+      section_une: asFlag(item.section_une),
     }))
     .sort(compareByFrontOrder);
 }
@@ -1017,23 +1119,15 @@ function bindSiteSearch() {
   }
 }
 
-/**
- * Per-slide hero fit.
- * Always cover the full viewport stage — no letterbox bands on --stage.
- * Cover is anchored to the bottom edge (painting feet stay in frame).
- */
-function applyHeroFit(img, fit = "cover") {
-  img.style.objectFit = fit;
-  img.style.objectPosition = fit === "cover" ? "center bottom" : "center center";
-}
-
+/** Cover the full viewport stage, anchored bottom (painting feet stay in frame). */
 function fitHeroImage(img) {
   if (!img) return;
 
   const apply = () => {
     img.style.setProperty("width", "100%");
     img.style.setProperty("height", "100%");
-    applyHeroFit(img, "cover");
+    img.style.objectFit = "cover";
+    img.style.objectPosition = "center bottom";
   };
 
   if (img.complete && img.naturalWidth > 0) {
@@ -1068,9 +1162,13 @@ function fitAllHeroImages() {
 }
 
 /**
- * Absolute slides ignore native loading=lazy — hydrate src on demand.
- * data-src holds the URL until the slide (or a neighbour) becomes active.
+ * Hero: web (or une) directly — no preview flash.
+ * Neighbors stay cold until swipe / just-before autoplay.
+ * Catalog wait is the real blocker → cache-first boot below.
  */
+let heroShowToken = 0;
+let heroPrefetchTimer = 0;
+
 function hydrateHeroImage(img, { priority = "auto" } = {}) {
   if (!img) return;
   const url = img.dataset.src || "";
@@ -1088,48 +1186,46 @@ function hydrateHeroImage(img, { priority = "auto" } = {}) {
   fitHeroImage(img);
 }
 
-/** Active + previous + next (wrap) — enough for swipe / autoplay without loading all. */
 function hydrateHeroWindow(centerIndex) {
   if (!slides.length) return;
-  const n = slides.length;
-  const indices =
-    n === 1
-      ? [0]
-      : n === 2
-        ? [0, 1]
-        : [
-            wrap(centerIndex - 1, n),
-            wrap(centerIndex, n),
-            wrap(centerIndex + 1, n),
-          ];
-  indices.forEach((i) => {
-    const img = slides[i]?.querySelector("img");
-    hydrateHeroImage(img, { priority: i === centerIndex ? "high" : "low" });
-  });
+  window.clearTimeout(heroPrefetchTimer);
+  const activeImg = slides[centerIndex]?.querySelector("img");
+  hydrateHeroImage(activeImg, { priority: "high" });
 }
 
-function buildHeroSlide(work, index, startIndex = 0) {
-  const isStart = index === startIndex;
+function prefetchHeroSlide(index) {
+  const img = slides[wrap(index, slides.length)]?.querySelector("img");
+  hydrateHeroImage(img, { priority: "low" });
+}
+
+/** Hero slide — web/une URL only (no preview stand-in). */
+function buildHeroFigure(work, { active = false, prefer = "display" } = {}) {
   const figure = document.createElement("figure");
-  figure.className = "hero-slide" + (isStart ? " is-active" : "");
+  figure.className = "hero-slide" + (active ? " is-active" : "");
   figure.dataset.title = work.title || "";
   figure.dataset.artist = work.artist || "";
   figure.dataset.id = work.id || "";
-  if (!isStart) figure.setAttribute("aria-hidden", "true");
+  if (!active) figure.setAttribute("aria-hidden", "true");
   const assets = workAssetPaths(work);
+  const une = prefer === "une" ? assets.une : "";
   const img = document.createElement("img");
   img.className = "art-hero";
-  if (assets.carousel) {
-    img.dataset.carouselCrop = "1";
-    figure.dataset.carouselCrop = "1";
-  }
-  const url = assets.carousel || assets.display || assets.preview;
-  img.dataset.src = url;
+  img.dataset.src = une || assets.display || assets.preview;
   img.alt = work.alt || work.title || "";
   img.decoding = "async";
-  // Pas de src ici — hydrateHeroWindow au showHero (évite 11× web/carousel d’un coup).
   figure.append(img);
   return figure;
+}
+
+function buildUneSlide(work) {
+  return buildHeroFigure(work, { active: true, prefer: "une" });
+}
+
+function buildHeroSlide(work, index, startIndex = 0) {
+  return buildHeroFigure(work, {
+    active: index === startIndex,
+    prefer: "display",
+  });
 }
 
 function renderHeroDots() {
@@ -1171,9 +1267,15 @@ function syncHeroFromWorks(list) {
         : [];
   const source = chosen.length ? chosen : fallback;
 
-  // Ordre CMS conservé ; départ aléatoire pour ne pas toujours afficher la même première.
-  const startIndex =
-    source.length > 1 ? Math.floor(Math.random() * source.length) : 0;
+  // Keep the same frame when refreshing after cache-first boot (no random jump).
+  let startIndex = 0;
+  if (heroSynced && heroWorks.length) {
+    const curId = heroWorks[heroIndex]?.id || heroWorks[0]?.id;
+    const found = source.findIndex((work) => work && work.id === curId);
+    startIndex = found >= 0 ? found : 0;
+  } else if (source.length > 1) {
+    startIndex = Math.floor(Math.random() * source.length);
+  }
 
   stopHeroAutoplay();
   heroViewport.replaceChildren();
@@ -1186,12 +1288,91 @@ function syncHeroFromWorks(list) {
   heroPrevBtn.hidden = slides.length < 2;
   heroNextBtn.hidden = slides.length < 2;
   heroSynced = true;
-  heroStage.classList.remove("is-pending");
+  heroPresentation = "carousel";
+  savedCarouselWorks = source.slice();
+  savedCarouselIndex = startIndex;
+  heroStage.classList.remove("is-section-une", "is-pending");
+  heroStage.setAttribute("aria-roledescription", "carousel");
   heroStage.setAttribute("aria-busy", "false");
   showHero(startIndex);
 }
 
-const HERO_AUTOPLAY_MS = 4000;
+/** Carousel Peintures, conservé quand on visite une autre section. */
+let heroPresentation = "carousel";
+let savedCarouselWorks = [];
+let savedCarouselIndex = 0;
+
+function captureCarousel() {
+  if (heroPresentation !== "carousel") return;
+  savedCarouselWorks = heroWorks.slice();
+  savedCarouselIndex = heroIndex;
+}
+
+function mountCarousel(source, startIndex) {
+  stopHeroAutoplay();
+  heroViewport.replaceChildren();
+  heroWorks = source.slice();
+  source.forEach((work, index) => {
+    heroViewport.append(buildHeroSlide(work, index, startIndex));
+  });
+  slides = [...heroViewport.querySelectorAll(".hero-slide")];
+  heroViewport.classList.toggle("is-static", slides.length < 2);
+  heroPrevBtn.hidden = slides.length < 2;
+  heroNextBtn.hidden = slides.length < 2;
+  showHero(source.length ? startIndex : 0);
+}
+
+/**
+ * Peintures : carousel plein écran.
+ * Autres sections : une seule photo, moitié de la hauteur, sans défilement.
+ */
+function presentSectionHero(section) {
+  if (!heroViewport || !heroSynced) return;
+  const une = section && section !== "peinture";
+  if (!une) {
+    heroStage.classList.remove("is-section-une");
+    heroStage.setAttribute("aria-roledescription", "carousel");
+    if (heroPresentation !== "carousel") {
+      heroPresentation = "carousel";
+      const count = savedCarouselWorks.length;
+      const start = count ? wrap(savedCarouselIndex, count) : 0;
+      mountCarousel(savedCarouselWorks, start);
+    }
+    return;
+  }
+  captureCarousel();
+  heroPresentation = section;
+  heroStage.classList.add("is-section-une");
+  heroStage.removeAttribute("aria-roledescription");
+  const cover = works.find(
+    (work) =>
+      work &&
+      work.section_une &&
+      sectionOf(work) === section &&
+      (work.section_une_image || work.web || work.image || work.preview)
+  );
+  stopHeroAutoplay();
+  heroViewport.replaceChildren();
+  if (!cover) {
+    heroWorks = [];
+    slides = [];
+    heroViewport.classList.add("is-static");
+    heroPrevBtn.hidden = true;
+    heroNextBtn.hidden = true;
+    showHero(0);
+    return;
+  }
+  heroWorks = [cover];
+  heroViewport.append(buildUneSlide(cover));
+  slides = [...heroViewport.querySelectorAll(".hero-slide")];
+  heroViewport.classList.add("is-static");
+  heroPrevBtn.hidden = true;
+  heroNextBtn.hidden = true;
+  showHero(0);
+}
+
+const HERO_AUTOPLAY_MS = 6500;
+const HERO_PREFETCH_MS = 900;
 let heroAutoplayTimer = 0;
 let heroAutoplayPaused = false;
 
@@ -1202,6 +1383,7 @@ function stopHeroAutoplay() {
 
 function scheduleHeroAutoplay() {
   stopHeroAutoplay();
+  window.clearTimeout(heroPrefetchTimer);
   if (
     heroAutoplayPaused ||
     prefersReduce() ||
@@ -1210,6 +1392,10 @@ function scheduleHeroAutoplay() {
   ) {
     return;
   }
+  // Prefetch only the upcoming slide shortly before the advance.
+  heroPrefetchTimer = window.setTimeout(() => {
+    prefetchHeroSlide(heroIndex + 1);
+  }, Math.max(0, HERO_AUTOPLAY_MS - HERO_PREFETCH_MS));
   heroAutoplayTimer = window.setTimeout(() => {
     showHero(heroIndex + 1);
   }, HERO_AUTOPLAY_MS);
@@ -1220,11 +1406,11 @@ function showHero(index) {
   if (!heroSynced) return;
   if (!slides.length) {
     stopHeroAutoplay();
-    heroTitle.textContent = "";
-    heroArtist.textContent = "";
     heroCurrent.textContent = "";
     heroTotal.textContent = "";
-    heroLive.textContent = t("heroEmpty");
+    heroLive.textContent = heroStage.classList.contains("is-section-une")
+      ? t("heroUneEmpty")
+      : t("heroEmpty");
     renderHeroDots();
     return;
   }
@@ -1236,9 +1422,17 @@ function showHero(index) {
     slide.setAttribute("aria-hidden", active ? "false" : "true");
   });
   const slide = slides[heroIndex];
-  // Légendes photo masquées (herocaption0) — texte seulement pour #hero-live / a11y.
-  heroTitle.textContent = slide.dataset.title;
-  heroArtist.textContent = slide.dataset.artist;
+  if (heroStage.classList.contains("is-section-une")) {
+    heroCurrent.textContent = "";
+    heroTotal.textContent = "";
+    heroLive.textContent = t("heroUneLive", {
+      title: slide.dataset.title || "",
+      artist: slide.dataset.artist || "",
+    });
+    renderHeroDots();
+    stopHeroAutoplay();
+    return;
+  }
   heroCurrent.textContent = pad(heroIndex + 1);
   heroTotal.textContent = pad(slides.length);
   heroLive.textContent = t("heroLive", {
@@ -1248,12 +1442,31 @@ function showHero(index) {
     artist: slide.dataset.artist || "",
   });
   renderHeroDots();
-  scheduleHeroAutoplay();
+  // Wait for the active frame before autoplay so we don't race the next heavy crop.
+  const showToken = ++heroShowToken;
+  const armAutoplay = () => {
+    if (showToken !== heroShowToken) return;
+    scheduleHeroAutoplay();
+  };
+  const activeImg = slides[heroIndex]?.querySelector("img");
+  if (activeImg && !(activeImg.complete && activeImg.naturalWidth > 0)) {
+    activeImg.addEventListener("load", armAutoplay, { once: true });
+    window.setTimeout(armAutoplay, 2500);
+  } else {
+    armAutoplay();
+  }
 }
 
-heroPrevBtn.addEventListener("click", () => showHero(heroIndex - 1));
-heroNextBtn.addEventListener("click", () => showHero(heroIndex + 1));
+heroPrevBtn.addEventListener("click", () => {
+  prefetchHeroSlide(heroIndex - 1);
+  showHero(heroIndex - 1);
+});
+heroNextBtn.addEventListener("click", () => {
+  prefetchHeroSlide(heroIndex + 1);
+  showHero(heroIndex + 1);
+});
 heroStage.addEventListener("keydown", (event) => {
+  if (heroStage.classList.contains("is-section-une")) return;
   if (event.key === "ArrowRight") {
     event.preventDefault();
     showHero(heroIndex + 1);
@@ -1444,7 +1657,7 @@ heroViewport.addEventListener("pointerup", (event) => {
   const dy = event.clientY - swipe.y;
   const wasSwipe = Math.abs(dx) >= 48 && Math.abs(dx) > Math.abs(dy);
   swipe = null;
-  if (wasSwipe) {
+  if (wasSwipe && !heroStage.classList.contains("is-section-une")) {
     showHero(heroIndex + (dx < 0 ? 1 : -1));
     return;
   }
@@ -2150,6 +2363,33 @@ function enableReveal() {
 
 enableReveal();
 
+/** About photos: no src until the block nears the viewport (native lazy was still early). */
+(function deferAboutPhotos() {
+  const imgs = [...document.querySelectorAll("#galerie img[data-src]")];
+  if (!imgs.length) return;
+  const arm = (img) => {
+    const url = img.dataset.src;
+    if (!url || img.getAttribute("src")) return;
+    img.src = url;
+    delete img.dataset.src;
+  };
+  if (!("IntersectionObserver" in window)) {
+    imgs.forEach(arm);
+    return;
+  }
+  const io = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        arm(entry.target);
+        io.unobserve(entry.target);
+      });
+    },
+    { rootMargin: "80px 0px", threshold: 0.01 }
+  );
+  imgs.forEach((img) => io.observe(img));
+})();
+
 if (window.GalerieI18n) window.GalerieI18n.init();
 
 function refreshUiForLang() {
@@ -2176,25 +2416,41 @@ function refreshUiForLang() {
 
 document.addEventListener("galerie:lang", refreshUiForLang);
 
-loadWorks()
-  .then((list) => {
-    works = list;
+/** Cache-first: show hero/grid immediately on return visits; refresh when network arrives. */
+(function bootCatalog() {
+  let paintedFromCache = false;
+  const cached = readWorksCache();
+  if (cached && cached.length) {
+    works = cached;
     syncHeroFromWorks(works);
     applySection("peinture");
     applySearchRoute();
-  })
-  .catch(() => {
-    works = [];
-    syncHeroFromWorks([]);
-    grid.classList.remove("is-loading");
-    grid.removeAttribute("aria-busy");
-    grid.replaceChildren();
-    collectionStatus.hidden = false;
-    collectionStatus.textContent = t("collectionUnavailable");
-    refreshCounts();
-    pagination.hidden = true;
-    applySearchRoute();
-  });
+    paintedFromCache = true;
+  }
+
+  worksNetworkPromise
+    .then((list) => {
+      works = list;
+      syncHeroFromWorks(works);
+      applySection(activeSection || "peinture", {
+        resetPage: !paintedFromCache,
+      });
+      applySearchRoute();
+    })
+    .catch(() => {
+      if (paintedFromCache) return;
+      works = [];
+      syncHeroFromWorks([]);
+      grid.classList.remove("is-loading");
+      grid.removeAttribute("aria-busy");
+      grid.replaceChildren();
+      collectionStatus.hidden = false;
+      collectionStatus.textContent = t("collectionUnavailable");
+      refreshCounts();
+      pagination.hidden = true;
+      applySearchRoute();
+    });
+})();
 
 /* ?q=… → #recherche?q=… */
 (function adoptQueryParam() {

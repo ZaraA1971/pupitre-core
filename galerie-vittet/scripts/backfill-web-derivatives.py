@@ -9,7 +9,7 @@ Backfill dérivés web pour Galerie Vittet (ajouts KV).
 
 Usage:
   python3 backfill-web-derivatives.py \\
-    --base https://atelier-kv-preview.galerie-vittet-preview.pages.dev \\
+    --base https://galerie-vittet.pages.dev \\
     --user vittet --password '…'
   # carousel only:
   python3 … --carousel-only --force

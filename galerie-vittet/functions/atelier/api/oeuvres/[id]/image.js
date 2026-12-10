@@ -108,8 +108,9 @@ async function onPost(context) {
     if (!updated) {
       return json(404, { error: "Œuvre inconnue." });
     }
-    // Ancien crop hero : plus valide pour la nouvelle photo.
+    // Anciens crops hero / une : plus valides pour la nouvelle photo.
     await env.IMAGES.delete(keys.carousel).catch(() => {});
+    await env.IMAGES.delete(keys.une).catch(() => {});
     return json(200, updated);
   } catch (error) {
     if (error && error.message === "path") {

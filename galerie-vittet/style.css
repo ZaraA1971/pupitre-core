@@ -129,7 +129,7 @@
  * Galerie Vittet — style.css
  * Map (search banners):
  *   A. Fonts (self-host woff2)
- *   B. Tokens (:root) — --paper / --stage / --lightbox-well / --hero-ar
+ *   B. Tokens (:root) — --paper / --stage / --lightbox-well
  *   C. Base + shared surfaces / type
  *   D. Header (full-bleed over hero)
  *   E. Hero / carousel
@@ -154,10 +154,8 @@
   --paper: #f5efe6;       /* page, collection, about — not hero letterbox */
   --paper-lift: color-mix(in srgb, var(--paper) 72%, white); /* chrome / hover */
   --shade: color-mix(in srgb, var(--paper) 88%, black);     /* skeleton ONLY */
-  --stage: color-mix(in srgb, var(--paper) 12%, black);     /* hero contain letterbox */
+  --stage: color-mix(in srgb, var(--paper) 12%, black);     /* hero stage behind cover */
   --lightbox-well: #ffffff; /* fond image lightbox = blanc */
-  /* Hero desktop = même cadre que le crop atelier (évite bandes noires en contain). */
-  --hero-ar: 16 / 9;
 
   /* —— Ink —— */
   --ink-full: #2c261f;    /* footer wordmark / paper fields */
@@ -222,10 +220,11 @@
     brightness(var(--img-hero-brightness))
     saturate(var(--img-saturate));
 
-  /* Phys size — lus par main.js (grille + lightbox : soft log / aspect). */
+  /* Phys size — une seule méthode (peinture / miniature / Nicolle / search).
+   * Grille + lightbox : aspect × soft log (plein cadre si edge ≥ ref). */
   --size-ref-cm: 24;          /* plein cadre dès grand côté ≥ ref */
   --size-log-k: 0.8;          /* ↑k → petites plus proches du max */
-  --size-min-scale: 0.9;      /* plancher soft (~90 %) */
+  --size-min-scale: 0.62;     /* plancher soft — laisse voir les miniatures */
   --loupe-small-edge-cm: 15;  /* seuil loupe */
   --loupe-small-max: 1.2;     /* plafond < seuil */
   --loupe-max: 1.8;           /* plafond ≥ seuil */
@@ -267,7 +266,6 @@ section { scroll-margin-top: 48px; }
 }
 
 /* —— Shared type patterns (titles / artists / section heads) —— */
-.hero-title,
 .art-meta h3 {
   margin: 0;
   font: 400 var(--type-meta) / 1.4 var(--sans);
@@ -275,7 +273,6 @@ section { scroll-margin-top: 48px; }
   color: var(--ink);
 }
 
-.hero-artist,
 .art-meta .art-artist {
   margin: 6px 0 0;
   font: 400 var(--type-artist) / 1.25 var(--serif);
@@ -894,6 +891,16 @@ footer a {
   background: var(--stage);
 }
 
+/* Une de section : même plein cadre, moitié de la hauteur du carousel. */
+.hero-stage.is-section-une {
+  min-height: 50dvh;
+  min-height: 50svh;
+}
+
+.hero-stage.is-section-une .hero-controls {
+  display: none;
+}
+
 /* —— E. Hero / carousel —— */
 /* Avant /api/oeuvres : cadre stage seul — pas de faux carousel 01–04. */
 .hero-stage.is-pending .hero-controls {
@@ -951,33 +958,13 @@ footer a {
   max-height: none;
   /* Fallback before JS measures aspect; fitHeroImage overrides per slide. */
   object-fit: cover;
-  /* Cover default: bottom-anchored (fitHeroImage may switch to contain/center). */
+  /* Cover: bottom-anchored so painting feet stay in frame. */
   object-position: center bottom;
   margin: 0;
   user-select: none;
   -webkit-user-drag: none;
-  /* Prefer crisp downscale from web (~1800) over soft upscale from preview. */
   image-rendering: auto;
   filter: var(--img-enhance-hero);
-}
-
-/*
- * Dérivé carousel : cover plein cadre (même règle que les autres slides).
- * Priorité = remplir la fenêtre ; léger recadrage acceptable vs bandes --stage.
- */
-.hero-slide[data-carousel-crop="1"] img,
-.hero-slide[data-carousel-crop="1"] .art-hero {
-  width: 100%;
-  height: 100%;
-  max-width: none;
-  max-height: none;
-  object-fit: cover;
-  object-position: center bottom;
-}
-
-/* Caption DOM kept for #hero-live / a11y; not painted on the photo (herocaption0). */
-.hero-caption {
-  display: none;
 }
 
 .hero-meta {
@@ -1126,11 +1113,10 @@ footer a {
 }
 
 .art-grid {
-  display: grid;
-  /* Page 1: 3×5 (15). From page 2: 3×6 (18) with gallery hidden. */
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 40px 14px;
-  align-items: start;
+  /* Une grille pour toutes les sections (+ search) : colonnes CSS verticales. */
+  display: block;
+  column-count: 3;
+  column-gap: 14px;
   min-height: 520px;
 }
 
@@ -1141,6 +1127,9 @@ html.collection-page-deep .art-grid {
 .art-grid.is-loading { min-height: 640px; }
 
 .art-skeleton {
+  break-inside: avoid;
+  width: 100%;
+  margin: 0 0 68px;
   aspect-ratio: 4 / 3;
   /* --shade is skeleton-only; never used as image letterbox. */
   background:
@@ -1151,6 +1140,13 @@ html.collection-page-deep .art-grid {
 }
 
 .art-card {
+  break-inside: avoid;
+  page-break-inside: avoid;
+  -webkit-column-break-inside: avoid;
+  display: inline-block;
+  width: 100%;
+  vertical-align: top;
+  margin: 0 0 68px;
   min-width: 0;
   opacity: 0;
   transform: translateY(8px);
@@ -1165,42 +1161,32 @@ html.collection-page-deep .art-grid {
 .art-open {
   position: relative;
   width: 100%;
-  aspect-ratio: 4 / 3;
+  height: auto;
+  min-height: 0;
   border: 0;
   padding: 0;
-  display: block;
-  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: visible;
   cursor: zoom-in;
-  container-type: size;
+  container-type: inline-size;
 }
 
-/* Fit cellule (cqi/cqb) × --phys-soft ; aspect --phys-w/h (long = 1). */
+/* Soft / aspect = largeur de colonne. */
 .art-open .art-preview {
-  --fit: min(
-    calc(100cqi / max(var(--phys-w, 1), 0.001)),
-    calc(100cqb / max(var(--phys-h, 1), 0.001))
-  );
-  position: absolute;
-  inset: 2px;
-  width: calc(var(--phys-w, 1) * var(--fit) * var(--phys-soft, 1));
-  height: calc(var(--phys-h, 1) * var(--fit) * var(--phys-soft, 1));
-  max-width: calc(100% - 4px);
-  max-height: calc(100% - 4px);
-  margin: auto;
+  display: block;
+  width: calc(var(--phys-w, 1) * var(--phys-soft, 1) * 100cqi);
+  height: calc(var(--phys-h, 1) * var(--phys-soft, 1) * 100cqi);
+  max-width: 100%;
+  margin: 0 auto;
   object-fit: contain;
-  filter: var(--img-enhance);
-  transition: transform .45s ease, box-shadow .45s ease;
-  transform-origin: center center;
+  transition: transform .3s ease;
 }
 
-/* Hover : soulèvement + ombre diffuse (guidance macOS — large blur, low alpha). */
 .art-open:hover .art-preview,
 .art-open:focus-visible .art-preview {
-  transform: translateY(-3px);
-  box-shadow:
-    0 2px 6px rgba(0, 0, 0, .03),
-    0 8px 24px rgba(0, 0, 0, .05),
-    0 18px 48px rgba(0, 0, 0, .06);
+  transform: translateY(-4px);
 }
 
 .art-detail {
@@ -1212,7 +1198,6 @@ html.collection-page-deep .art-grid {
   object-fit: contain;
   object-position: center;
 }
-
 
 .art-meta {
   padding-top: 14px;
@@ -1246,6 +1231,10 @@ html.collection-page-deep .art-grid {
   justify-content: center;
   gap: 12px;
   flex-wrap: wrap;
+}
+
+.pagination[hidden] {
+  display: none;
 }
 
 .page-prev,
@@ -1542,7 +1531,6 @@ footer {
   filter: var(--img-enhance);
   transition: opacity .65s ease;
   transform-origin: center center;
-  will-change: transform;
   user-select: none;
   -webkit-user-drag: none;
 }
@@ -1553,6 +1541,10 @@ footer {
 .lightbox-photo.is-loading-zoom img.art-detail {
   width: auto;
   height: auto;
+}
+
+.lightbox-photo.is-zoomed img.art-detail {
+  will-change: transform;
 }
 
 .lightbox-photo img.art-detail.is-entering {
@@ -1835,7 +1827,9 @@ footer {
 /* —— I. Breakpoints (1100 → 980 → 900 → 700) —— */
 /* Each step only adds overrides; phone layout lives entirely in 700. */
 @media (max-width: 1100px) {
-  .art-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 36px 12px; }
+  .art-grid { column-count: 3; column-gap: 12px; }
+  .art-card,
+  .art-skeleton { margin-bottom: 64px; }
   .header {
     column-gap: 18px;
   }
@@ -1852,8 +1846,10 @@ footer {
 @media (max-width: 980px) {
   /* Hero reste 16:9 (même cadre crop) — pas de min-height plein écran. */
   .collection { padding: 44px var(--page-pad) 64px; }
-  /* Tablet: still two columns; phone (≤700) collapses to one. */
-  .art-grid { grid-template-columns: 1fr 1fr; gap: 32px 12px; }
+  /* Tablet: two vertical columns; phone (≤700) collapses to one. */
+  .art-grid { column-count: 2; column-gap: 12px; }
+  .art-card,
+  .art-skeleton { margin-bottom: 60px; }
   .header {
     /* Keep brand | contact like desktop — do not strip contact block. */
     column-gap: 22px;
@@ -1963,12 +1959,7 @@ footer {
     --type-display-sm: clamp(28px, 7.5vw, 36px);
   }
 
-  /* —— Hero mobile: plein écran (crops en cover via JS) —— */
-  .hero-slide[data-carousel-crop="1"] img,
-  .hero-slide[data-carousel-crop="1"] .art-hero {
-    object-fit: cover;
-    object-position: center bottom;
-  }
+  /* —— Hero mobile: plein écran (cover via .hero-slide img + fitHeroImage) —— */
   .hero-stage {
     width: 100%;
     aspect-ratio: auto;
@@ -2160,39 +2151,22 @@ footer {
     width: 100%;
   }
   .art-grid {
-    grid-template-columns: 1fr;
-    gap: 28px 0;
+    column-count: 1;
+    column-gap: 0;
     min-height: 240px;
   }
+  .art-card,
+  .art-skeleton { margin-bottom: 52px; }
   /* Image flows — caption under; soft × min(92vw, 640px). */
   .art-open {
-    aspect-ratio: unset;
-    height: auto;
-    min-height: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    overflow: visible;
     container-type: normal;
   }
   .art-open .art-preview {
     --mobile-ref: min(92vw, 640px);
-    position: static;
-    inset: auto;
-    left: auto;
-    top: auto;
-    display: block;
     width: calc(var(--mobile-ref) * var(--phys-w, 1) * var(--phys-soft, 1));
     height: calc(var(--mobile-ref) * var(--phys-h, 1) * var(--phys-soft, 1));
     max-width: 100%;
     max-height: calc(var(--mobile-ref) * var(--phys-soft, 1));
-    margin: 0 auto;
-    object-fit: contain;
-    transform: none;
-  }
-  .art-open:hover .art-preview,
-  .art-open:focus-visible .art-preview {
-    transform: translateY(-3px);
   }
   .art-meta {
     padding-top: 6px;
@@ -2368,10 +2342,8 @@ html.motion [data-reveal].is-in {
 html.motion [data-reveal].art-card .art-preview {
   opacity: 0;
   transition:
-    opacity .9s ease calc(var(--reveal-delay, 0ms) + 90ms),
-    transform .45s ease,
-    box-shadow .45s ease,
-    filter .45s ease;
+    opacity .85s ease calc(var(--reveal-delay, 0ms) + 90ms),
+    transform .3s ease;
 }
 
 html.motion [data-reveal].art-card.is-in .art-preview {
@@ -2404,7 +2376,6 @@ html.motion [data-reveal].art-card.is-in .art-preview {
   .lightbox-photo img.art-detail,
   .lightbox-photo img.art-detail.is-entering,
   .lightbox-photo img.art-detail.is-zoomed,
-  .art-open,
   .art-open .art-preview,
   .art-card,
   .art-skeleton {
@@ -2414,9 +2385,4 @@ html.motion [data-reveal].art-card.is-in .art-preview {
     transition: none;
   }
   .hero-slide { transition: none; }
-  .art-open:hover .art-preview,
-  .art-open:focus-visible .art-preview {
-    transform: none;
-    box-shadow: none;
-  }
 }
