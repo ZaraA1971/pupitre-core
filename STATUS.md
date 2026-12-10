@@ -2,6 +2,13 @@
 
 **Statut : prod = https://galerie-vittet.pages.dev/ (compte Vittet) · secret OK**
 
+## perf1 — chargement allégé (2026-12-10)
+
+- Hero : crop lourd seulement sur la slide active ; voisins en preview différé
+- Grille : IntersectionObserver (moins agressif que lazy natif) ; 3 premières eager
+- Cache `?v=20261210-perf1`
+- Deploy main `8a6f0a25` · ~1.2 Mo images initial vs ~4 Mo avant
+
 ## cleanup13 — catégories consolidées (2026-12-10)
 
 - `CATEGORY_KEYS` / message d’erreur partagés ; coches atelier unifiées
