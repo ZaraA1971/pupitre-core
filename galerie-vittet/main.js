@@ -165,7 +165,7 @@ function displayDimensions(value) {
  * Guides: FR H×W (« avec cadre » wins); grille = aspect × soft log
  * (plein cadre si edge ≥ ref). Lightbox = même soft / aspect que la grille. */
 const SIZE_CSS_FALLBACKS = {
-  "--size-ref-cm": 24,
+  "--size-ref-cm": 40,
   "--size-log-k": 0.8,
   "--size-min-scale": 0.62,
   "--loupe-max": 1.8,
