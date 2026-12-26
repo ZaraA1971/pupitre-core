@@ -534,9 +534,16 @@ function makeCard(work, { source = "grid", eager = false } = {}) {
   const artist = document.createElement("span");
   artist.className = "art-artist";
   artist.textContent = work.artist || "Galerie Vittet";
+  const signedText = work.signed_dated || "";
   const factsText = factsLine(work);
-  /* Ordre DOM: titre → auteur → taille */
+  /* Ordre DOM: titre → auteur → signé et daté → taille */
   meta.append(title, artist);
+  if (signedText) {
+    const signed = document.createElement("p");
+    signed.className = "art-signed";
+    signed.textContent = signedText;
+    meta.append(signed);
+  }
   if (factsText) {
     const facts = document.createElement("p");
     facts.className = "art-facts";
