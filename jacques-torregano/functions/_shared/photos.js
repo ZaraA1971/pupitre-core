@@ -1,0 +1,236 @@
+import { ASSET_RE, ID_RE } from "./limits.js";
+
+const SELECT_COLS =
+  "id, title, caption, place, year, series, note, source_file, alt, image, web, preview, created_at, updated_at, exposed, carousel, sort_order, layout";
+
+export function stampNow() {
+  return new Date().toISOString().slice(0, 19).replace("T", " ");
+}
+
+export function photoCaption(photo) {
+  const caption = String(photo.caption || "").trim();
+  const title = String(photo.title || "").trim();
+  const place = String(photo.place || "").trim();
+  const year = String(photo.year || "").trim();
+  const base = caption || title;
+  const bits = [base];
+  const haystack = base.toLowerCase();
+  if (place && !haystack.includes(place.toLowerCase())) bits.push(place);
+  if (year && !base.includes(year)) bits.push(year);
+  return bits.filter(Boolean).join(", ");
+}
+
+export function rowToPhoto(row) {
+  return {
+    id: row.id,
+    title: row.title || "",
+    caption: row.caption || "",
+    place: row.place || "",
+    year: row.year || "",
+    series: row.series === "portrait" ? "portrait" : "reportage",
+    note: row.note || "",
+    source_file: row.source_file || "",
+    alt: row.alt || "",
+    image: row.image,
+    web: row.web || "",
+    preview: row.preview,
+    created_at: row.created_at || "",
+    updated_at: row.updated_at || row.created_at || "",
+    exposed: Number(row.exposed) === 1,
+    carousel: Number(row.carousel) === 1,
+    order: Number(row.sort_order) || 1000,
+    layout: row.layout || "auto",
+  };
+}
+
+export function displayImagePath(photo) {
+  if (photo && typeof photo.web === "string" && photo.web) return photo.web;
+  return (photo && photo.image) || "";
+}
+
+export function browserPath(path) {
+  const value = String(path || "").trim();
+  if (!value) return "";
+  if (value.startsWith("/") || value.startsWith("http://") || value.startsWith("https://")) {
+    return value;
+  }
+  return `/${value}`;
+}
+
+export function withBrowserPaths(photo) {
+  if (!photo) return photo;
+  return {
+    ...photo,
+    image: browserPath(photo.image),
+    web: browserPath(photo.web),
+    preview: browserPath(photo.preview),
+  };
+}
+
+export async function ensureSchema(db) {
+  await db
+    .prepare(
+      `CREATE TABLE IF NOT EXISTS photos (
+        id TEXT PRIMARY KEY,
+        title TEXT NOT NULL DEFAULT '',
+        caption TEXT NOT NULL DEFAULT '',
+        place TEXT NOT NULL DEFAULT '',
+        year TEXT NOT NULL DEFAULT '',
+        series TEXT NOT NULL DEFAULT 'reportage',
+        note TEXT NOT NULL DEFAULT '',
+        source_file TEXT NOT NULL DEFAULT '',
+        alt TEXT NOT NULL DEFAULT '',
+        image TEXT NOT NULL,
+        web TEXT NOT NULL DEFAULT '',
+        preview TEXT NOT NULL,
+        detail_ctype TEXT NOT NULL DEFAULT 'image/jpeg',
+        preview_ctype TEXT NOT NULL DEFAULT 'image/jpeg',
+        exposed INTEGER NOT NULL DEFAULT 0,
+        carousel INTEGER NOT NULL DEFAULT 0,
+        sort_order INTEGER NOT NULL DEFAULT 1000,
+        layout TEXT NOT NULL DEFAULT 'auto',
+        created_at TEXT NOT NULL DEFAULT '',
+        updated_at TEXT NOT NULL DEFAULT ''
+      )`
+    )
+    .run();
+  const info = await db.prepare("PRAGMA table_info(photos)").all();
+  const columns = new Set((info.results || []).map((row) => row.name));
+  if (!columns.has("layout")) {
+    await db.prepare("ALTER TABLE photos ADD COLUMN layout TEXT NOT NULL DEFAULT 'auto'").run();
+  }
+}
+
+export async function ensureLibrary(db) {
+  await ensureSchema(db);
+}
+
+export async function listPhotos(db) {
+  await ensureSchema(db);
+  const result = await db
+    .prepare(
+      `SELECT ${SELECT_COLS} FROM photos ORDER BY sort_order ASC, created_at ASC, id ASC`
+    )
+    .all();
+  return (result.results || []).map(rowToPhoto);
+}
+
+export async function getPhoto(db, id) {
+  if (!ID_RE.test(id)) return null;
+  await ensureSchema(db);
+  const row = await db.prepare(`SELECT ${SELECT_COLS} FROM photos WHERE id = ?`).bind(id).first();
+  return row ? rowToPhoto(row) : null;
+}
+
+export async function nextSortOrder(db) {
+  await ensureSchema(db);
+  const row = await db.prepare("SELECT MAX(sort_order) AS m FROM photos").first();
+  const max = Number(row && row.m);
+  return (Number.isFinite(max) ? max : 0) + 10;
+}
+
+export async function takenIds(db) {
+  await ensureSchema(db);
+  const result = await db.prepare("SELECT id FROM photos").all();
+  return new Set((result.results || []).map((row) => row.id));
+}
+
+export async function insertPhoto(db, photo) {
+  if (!ID_RE.test(photo.id)) throw new Error("id");
+  if (!ASSET_RE.test(photo.image) || !ASSET_RE.test(photo.preview)) throw new Error("path");
+  if (photo.web && !ASSET_RE.test(photo.web)) throw new Error("path");
+  await ensureSchema(db);
+  const stamp = photo.created_at || stampNow();
+  await db
+    .prepare(
+      `INSERT INTO photos (
+        id, title, caption, place, year, series, note, source_file, alt,
+        image, web, preview, detail_ctype, preview_ctype,
+        exposed, carousel, sort_order, layout, created_at, updated_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+    )
+    .bind(
+      photo.id,
+      photo.title || "",
+      photo.caption || "",
+      photo.place || "",
+      photo.year || "",
+      photo.series === "portrait" ? "portrait" : "reportage",
+      photo.note || "",
+      photo.source_file || "",
+      photo.alt || photo.title || "",
+      photo.image,
+      photo.web || "",
+      photo.preview,
+      photo.detail_ctype || "image/jpeg",
+      photo.preview_ctype || "image/jpeg",
+      photo.exposed ? 1 : 0,
+      photo.carousel ? 1 : 0,
+      Number.isFinite(photo.order) ? photo.order : await nextSortOrder(db),
+      photo.layout || "auto",
+      stamp,
+      photo.updated_at || stamp
+    )
+    .run();
+}
+
+export async function updatePhotoMeta(db, id, patch) {
+  if (!ID_RE.test(id)) throw new Error("id");
+  await ensureSchema(db);
+  const current = await getPhoto(db, id);
+  if (!current) return null;
+  const next = {
+    title: patch.title !== undefined ? patch.title : current.title,
+    caption: patch.caption !== undefined ? patch.caption : current.caption,
+    place: patch.place !== undefined ? patch.place : current.place,
+    year: patch.year !== undefined ? patch.year : current.year,
+    series: patch.series !== undefined ? patch.series : current.series,
+    note: patch.note !== undefined ? patch.note : current.note,
+    alt: patch.alt !== undefined ? patch.alt : current.alt,
+    exposed: patch.exposed !== undefined ? patch.exposed : current.exposed,
+    carousel: patch.carousel !== undefined ? patch.carousel : current.carousel,
+    layout: patch.layout !== undefined ? patch.layout : current.layout,
+  };
+  await db
+    .prepare(
+      `UPDATE photos SET
+        title = ?, caption = ?, place = ?, year = ?, series = ?, note = ?, alt = ?,
+        exposed = ?, carousel = ?, layout = ?, updated_at = ?
+      WHERE id = ?`
+    )
+    .bind(
+      next.title,
+      next.caption,
+      next.place,
+      next.year,
+      next.series === "portrait" ? "portrait" : "reportage",
+      next.note,
+      next.alt,
+      next.exposed ? 1 : 0,
+      next.carousel ? 1 : 0,
+      next.layout || "auto",
+      stampNow(),
+      id
+    )
+    .run();
+  return getPhoto(db, id);
+}
+
+export async function updatePhotoOrders(db, orders) {
+  if (!Array.isArray(orders) || !orders.length) throw new Error("orders");
+  await ensureSchema(db);
+  const stamp = stampNow();
+  const stmts = orders.map((item) =>
+    db
+      .prepare("UPDATE photos SET sort_order = ?, updated_at = ? WHERE id = ?")
+      .bind(Math.floor(Number(item.order)), stamp, String(item.id))
+  );
+  await db.batch(stmts);
+  return { count: stmts.length, updated_at: stamp };
+}
+
+export async function deletePhoto(db, id) {
+  if (!ID_RE.test(id)) throw new Error("id");
+  await ensureSchema(db);
+  await db.prepare("DELETE FROM photos WHERE id = ?").bind(id).run();
+}

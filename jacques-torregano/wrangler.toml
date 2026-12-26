@@ -1,0 +1,14 @@
+# Site Jacques Torregano — même plan que Galerie Vittet : D1 + KV, atelier Basic Auth.
+name = "jacques-torregano"
+compatibility_date = "2026-12-26"
+pages_build_output_dir = "."
+
+[[d1_databases]]
+binding = "DB"
+database_name = "jacques-torregano-photos"
+database_id = "7a19da0f-001a-4fb9-876e-101d7ea6d17c"
+
+[[kv_namespaces]]
+binding = "IMAGES"
+id = "d0a690cd7e6e44d18eec1bc38984641c"
+preview_id = "4f8292d7520543429a181cc97bccb8dd"

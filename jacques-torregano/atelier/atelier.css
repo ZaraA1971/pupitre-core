@@ -1,0 +1,93 @@
+.atelier-body { background: #f7f7f5; }
+.atelier-page { max-width: 1100px; }
+.atelier-form, .toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 18px;
+  align-items: end;
+  margin: 24px 0;
+}
+.atelier-form label, .toolbar label, .card-edit label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  color: #444;
+}
+.atelier-form input[type="file"],
+.toolbar select,
+.card-edit input,
+.card-edit select {
+  font: inherit;
+  padding: 8px 10px;
+  border: 1px solid #ccc;
+  background: #fff;
+}
+.check { flex-direction: row !important; align-items: center; gap: 8px !important; }
+.series-picks {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  align-items: center;
+}
+.series-picks legend {
+  width: 100%;
+  padding: 0;
+  margin: 0 0 6px;
+  font-size: 13px;
+  color: #444;
+}
+.card-edit .series-picks { grid-column: 1 / -1; }
+.atelier-form button, .card-edit button {
+  border: 0;
+  background: #111;
+  color: #fff;
+  padding: 10px 14px;
+  cursor: pointer;
+}
+.card-edit button.quiet { background: #666; }
+.atelier-form button.button-validate,
+.card-edit button.button-validate {
+  background: #c8c8c4;
+  color: #666;
+  cursor: default;
+}
+.atelier-form button.button-validate.is-ready,
+.card-edit button.button-validate.is-ready {
+  background: #111;
+  color: #fff;
+  cursor: pointer;
+}
+.atelier-form button.button-validate.is-valid,
+.card-edit button.button-validate.is-valid {
+  background: #1f7a3a;
+  color: #fff;
+}
+.button-validate:disabled {
+  opacity: 1;
+  cursor: default;
+}
+.button-validate.is-busy {
+  opacity: 0.7;
+}
+.status { width: 100%; margin: 0; color: #333; }
+.library { list-style: none; padding: 0; margin: 0; display: grid; gap: 18px; }
+.library-item {
+  display: grid;
+  grid-template-columns: 160px 1fr;
+  gap: 16px;
+  background: #fff;
+  padding: 14px;
+  border: 1px solid #e4e4e0;
+}
+.library-item img { width: 160px; height: 120px; object-fit: contain; background: #111; }
+.card-edit { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.card-edit .wide { grid-column: 1 / -1; }
+.row-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+@media (max-width: 700px) {
+  .library-item, .card-edit { grid-template-columns: 1fr; }
+  .library-item img { width: 100%; height: auto; }
+}
