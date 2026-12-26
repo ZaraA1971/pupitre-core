@@ -229,7 +229,8 @@ body.home .site-footer { display: none; }
   opacity: 1;
   transform: translate3d(0, 0, 0);
   transition: transform 1s ease-out;
-  z-index: 3;
+  z-index: 7;
+  pointer-events: auto;
 }
 .hero-slide.is-leaving {
   opacity: 0;
@@ -252,6 +253,7 @@ body.home .site-footer { display: none; }
   height: auto;
   object-fit: contain;
 }
+.hero-slide.is-active img { cursor: pointer; }
 .hero-caption {
   position: absolute;
   left: 0;

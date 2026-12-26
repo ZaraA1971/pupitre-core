@@ -92,8 +92,10 @@ function renderPhotoPage(photos) {
   const caption = document.getElementById("photo-caption");
   const missing = document.getElementById("photo-missing");
   const back = document.getElementById("photo-back");
+  const backWrap = document.getElementById("photo-back-wrap");
   if (!photo || !view || !image || !caption || !missing) {
     if (view) view.hidden = true;
+    if (backWrap) backWrap.hidden = true;
     if (missing) missing.hidden = false;
     document.title = "Photo introuvable — Jacques Torregano";
     return;
@@ -104,6 +106,7 @@ function renderPhotoPage(photos) {
     back.href = seriesHref;
     back.textContent = seriesLabel;
   }
+  if (backWrap) backWrap.hidden = false;
   image.src = assetUrl(photo.image);
   image.alt = photo.alt || photo.title || "";
   caption.textContent = captionOf(photo);
@@ -132,6 +135,9 @@ function startCarousel(photos) {
     img.alt = photo.alt || photo.title || "";
     img.decoding = "async";
     figure.append(img);
+    img.addEventListener("click", () => {
+      window.location.href = photoHref(photo);
+    });
     stage.append(figure);
     return { photo, figure, img };
   });
@@ -249,8 +255,10 @@ loadLibrary()
     }
     const missing = document.getElementById("photo-missing");
     const view = document.getElementById("photo-view");
+    const backWrap = document.getElementById("photo-back-wrap");
     if (missing && view) {
       view.hidden = true;
+      if (backWrap) backWrap.hidden = true;
       missing.hidden = false;
       missing.textContent = "Les photos sont momentanément indisponibles.";
     }
