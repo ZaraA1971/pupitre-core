@@ -36,6 +36,8 @@ const dialogZoomGaugeValue = dialog.querySelector(".lightbox-zoom-gauge-value");
 const dialogZoomStatus = dialog.querySelector(".lightbox-zoom-status");
 const dialogArtist = document.getElementById("lightbox-artist");
 const dialogTitle = document.getElementById("lightbox-title");
+const dialogSigned = document.getElementById("lightbox-signed");
+const dialogSignedBlock = document.getElementById("lightbox-signed-block");
 const dialogSupport = document.getElementById("lightbox-support");
 const dialogSupportBlock = document.getElementById("lightbox-support-block");
 const dialogDimensions = document.getElementById("lightbox-dimensions");
@@ -503,6 +505,7 @@ function makeCard(work, { source = "grid", eager = false } = {}) {
   button.dataset.preview = assets.preview;
   button.dataset.title = work.title || "";
   button.dataset.artist = work.artist || "";
+  button.dataset.signedDated = work.signed_dated || "";
   button.dataset.support = work.support || "";
   button.dataset.dimensions = work.dimensions || "";
   button.dataset.note = work.note || "";
@@ -1680,6 +1683,7 @@ function openHeroLightbox() {
     original: assets.original,
     title: work.title || "",
     artist: work.artist || "",
+    signedDated: work.signed_dated || "",
     support: work.support || "",
     dimensions: work.dimensions || "",
     note: work.note || "",
@@ -2060,6 +2064,10 @@ function fillDialogFromDataset(data, { imageAlt = "", positionLabel = "", navEna
   syncLoupeAvailability();
   dialogArtist.textContent = data.artist || "";
   dialogTitle.textContent = data.title || "";
+
+  const signed = data.signedDated || "";
+  dialogSigned.textContent = signed;
+  dialogSignedBlock.hidden = !signed;
 
   const supportRaw = data.support || "";
   const support = displaySupport(supportRaw);

@@ -302,6 +302,7 @@ section { scroll-margin-top: 48px; }
 .header-hours,
 .footer-credit,
 .lightbox-label,
+.lightbox-signed,
 .lightbox-support,
 .lightbox-dimensions,
 .lightbox-note,
@@ -1770,6 +1771,7 @@ footer {
   color: var(--ink);
 }
 
+.lightbox-signed,
 .lightbox-support,
 .lightbox-dimensions,
 .lightbox-note {
