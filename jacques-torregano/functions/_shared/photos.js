@@ -8,8 +8,16 @@ export function stampNow() {
 }
 
 export function photoCaption(photo) {
-  const bits = [photo.caption || photo.title, photo.place, photo.year].filter(Boolean);
-  return bits.join(", ");
+  const caption = String(photo.caption || "").trim();
+  const title = String(photo.title || "").trim();
+  const place = String(photo.place || "").trim();
+  const year = String(photo.year || "").trim();
+  const base = caption || title;
+  const bits = [base];
+  const haystack = base.toLowerCase();
+  if (place && !haystack.includes(place.toLowerCase())) bits.push(place);
+  if (year && !base.includes(year)) bits.push(year);
+  return bits.filter(Boolean).join(", ");
 }
 
 export function rowToPhoto(row) {

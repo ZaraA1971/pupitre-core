@@ -16,6 +16,12 @@ Même socle que la Galerie Vittet : pages statiques, `/atelier` protégé, Funct
 
 Ne pas committer le mot de passe. Secrets Pages : `ATELIER_USER` / `ATELIER_PASS`.
 
+Les 10 photos de départ sont dans `../jacques-torregano-seed/` (hors dossier déployé). Semis :
+
+```bash
+python3 scripts/seed-photos.py
+```
+
 ## Deploy
 
 ```bash

@@ -10,8 +10,11 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SEED = ROOT / "data" / "seed.json"
+SEED_DIR = ROOT.parent / "jacques-torregano-seed"
+SEED = SEED_DIR / "seed.json"
 ACCOUNT_ENV = os.environ.copy()
+ACCOUNT_ENV.setdefault("WRANGLER_CACHE_DIR", "/tmp/wrangler-cache")
+ACCOUNT_ENV.setdefault("XDG_CACHE_HOME", "/tmp")
 
 
 def run(args: list[str]) -> None:
@@ -49,9 +52,9 @@ def main() -> int:
     ]
     for photo in photos:
         pid = photo["id"]
-        detail = ROOT / photo["detail"]
-        web = ROOT / photo["web"]
-        preview = ROOT / photo["preview"]
+        detail = SEED_DIR / photo["detail"]
+        web = SEED_DIR / photo["web"]
+        preview = SEED_DIR / photo["preview"]
         for path in (detail, web, preview):
             if not path.is_file():
                 raise SystemExit(f"missing {path}")
@@ -68,6 +71,8 @@ def main() -> int:
                 "--binding",
                 "IMAGES",
                 "--remote",
+                "--preview",
+                "false",
                 "--metadata",
                 json.dumps({"contentType": "image/jpeg", "kind": "original", "id": pid}),
             ]
@@ -85,6 +90,8 @@ def main() -> int:
                 "--binding",
                 "IMAGES",
                 "--remote",
+                "--preview",
+                "false",
                 "--metadata",
                 json.dumps({"contentType": "image/jpeg", "kind": "web", "id": pid}),
             ]
@@ -102,6 +109,8 @@ def main() -> int:
                 "--binding",
                 "IMAGES",
                 "--remote",
+                "--preview",
+                "false",
                 "--metadata",
                 json.dumps({"contentType": "image/jpeg", "kind": "preview", "id": pid}),
             ]
@@ -137,6 +146,7 @@ def main() -> int:
             + ");"
         )
     sql_path = ROOT / "data" / "seed.sql"
+    sql_path.parent.mkdir(parents=True, exist_ok=True)
     sql_path.write_text("\n".join(statements) + "\n")
     run(
         [
