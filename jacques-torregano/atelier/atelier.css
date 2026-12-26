@@ -1,7 +1,9 @@
 html:has(.atelier-body),
 .atelier-body { background: #f7f7f5; color: #1a1a1a; }
 .atelier-body .site-header { background: #fff; }
-.atelier-body .wordmark { color: #1a1a1a; }
+.atelier-body .wordmark { color: #1a1a1a; font-size: 22px; }
+.atelier-body .site-header,
+.atelier-body .site-header__bar { min-height: 60px; }
 .atelier-body .site-nav a { color: #666; }
 .atelier-body .site-nav a:hover { color: #1a1a1a; }
 .atelier-body .page { background: #f7f7f5; color: #1a1a1a; }

@@ -6,7 +6,7 @@
   --ink: #ffffff;
   --muted: #868686;
   --line: #434343;
-  --header-h: 60px;
+  --header-h: 78px;
   --pad: 45px;
   --font: "Helvetica Neue", Helvetica, Arial, sans-serif;
 }
@@ -34,8 +34,9 @@ button { font: inherit; }
 .wordmark {
   font-family: var(--font);
   font-weight: 700;
-  font-size: 22px;
-  letter-spacing: -0.02em;
+  font-size: 36px;
+  letter-spacing: -0.03em;
+  line-height: 1;
   color: var(--red);
 }
 .nav-toggle {
@@ -307,11 +308,12 @@ body.home .site-footer { display: none; }
   .card.layout-land,
   .card.layout-land2 { width: 100%; }
   .site-header__bar { flex-wrap: wrap; }
+  :root { --header-h: 64px; }
   .wordmark {
     flex: 1 1 auto;
     min-width: 0;
     white-space: nowrap;
-    font-size: 18px;
+    font-size: 26px;
   }
   .nav-toggle {
     display: block;
