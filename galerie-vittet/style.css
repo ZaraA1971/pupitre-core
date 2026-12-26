@@ -296,12 +296,14 @@ section { scroll-margin-top: 48px; }
 
 .section-heading > p,
 .about-copy-body > p,
+.art-meta .art-signed,
 .art-meta .art-facts,
 .collection-status,
 .search-status,
 .header-hours,
 .footer-credit,
 .lightbox-label,
+.lightbox-signed,
 .lightbox-support,
 .lightbox-dimensions,
 .lightbox-note,
@@ -1207,12 +1209,13 @@ html.collection-page-deep .art-grid {
   text-align: left;
 }
 
-/* Ordre DOM: titre → auteur → taille — type via shared patterns */
+/* Ordre DOM: titre → auteur → signé et daté → taille — type via shared patterns */
 .art-meta .art-artist {
   display: block;
   white-space: pre-line;
 }
 
+.art-meta .art-signed,
 .art-meta .art-facts {
   margin: 5px 0 0;
   font: 400 var(--type-sm) / 1.45 var(--sans);
@@ -1770,6 +1773,7 @@ footer {
   color: var(--ink);
 }
 
+.lightbox-signed,
 .lightbox-support,
 .lightbox-dimensions,
 .lightbox-note {
@@ -2176,6 +2180,7 @@ footer {
     font-size: var(--type-artist);
     margin-top: 3px;
   }
+  .art-meta .art-signed,
   .art-meta .art-facts {
     margin-top: 3px;
   }
