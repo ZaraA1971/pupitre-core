@@ -133,6 +133,19 @@ function categoriesOf(work) {
   return [];
 }
 
+function appendMetaLine(meta, className, text) {
+  if (!text) return;
+  const line = document.createElement("p");
+  line.className = className;
+  line.textContent = text;
+  meta.append(line);
+}
+
+function setDialogField(valueEl, blockEl, text) {
+  valueEl.textContent = text;
+  blockEl.hidden = !text;
+}
+
 function factsLine(work) {
   if (
     window.GalerieI18n &&
@@ -490,10 +503,8 @@ function positionLabelForButton(button, source = lightboxSource) {
 }
 
 function makeCard(work, { source = "grid", eager = false } = {}) {
-  const section = sectionOf(work);
   const article = document.createElement("article");
   article.className = "art-card";
-  article.dataset.category = section;
   article.dataset.id = work.id || "";
 
   const button = document.createElement("button");
@@ -509,8 +520,6 @@ function makeCard(work, { source = "grid", eager = false } = {}) {
   button.dataset.support = work.support || "";
   button.dataset.dimensions = work.dimensions || "";
   button.dataset.note = work.note || "";
-  button.dataset.section = section;
-  button.dataset.categories = categoriesOf(work).join(" ");
   const sizeProps = applySizeScale(button, work.dimensions || "");
   button.setAttribute(
     "aria-label",
@@ -534,22 +543,10 @@ function makeCard(work, { source = "grid", eager = false } = {}) {
   const artist = document.createElement("span");
   artist.className = "art-artist";
   artist.textContent = work.artist || "Galerie Vittet";
-  const signedText = work.signed_dated || "";
-  const factsText = factsLine(work);
   /* Ordre DOM: titre → auteur → signé et daté → taille */
   meta.append(title, artist);
-  if (signedText) {
-    const signed = document.createElement("p");
-    signed.className = "art-signed";
-    signed.textContent = signedText;
-    meta.append(signed);
-  }
-  if (factsText) {
-    const facts = document.createElement("p");
-    facts.className = "art-facts";
-    facts.textContent = factsText;
-    meta.append(facts);
-  }
+  appendMetaLine(meta, "art-signed", work.signed_dated || "");
+  appendMetaLine(meta, "art-facts", factsLine(work));
 
   article.append(button, meta);
   bindCard(button, source);
@@ -1694,8 +1691,6 @@ function openHeroLightbox() {
     support: work.support || "",
     dimensions: work.dimensions || "",
     note: work.note || "",
-    section: sectionOf(work),
-    categories: categoriesOf(work).join(" "),
   }, {
     imageAlt: work.alt || work.title || "",
     positionLabel: slides.length > 1 ? `${heroIndex + 1} / ${slides.length}` : "",
@@ -2072,23 +2067,14 @@ function fillDialogFromDataset(data, { imageAlt = "", positionLabel = "", navEna
   dialogArtist.textContent = data.artist || "";
   dialogTitle.textContent = data.title || "";
 
-  const signed = data.signedDated || "";
-  dialogSigned.textContent = signed;
-  dialogSignedBlock.hidden = !signed;
-
-  const supportRaw = data.support || "";
-  const support = displaySupport(supportRaw);
-  dialogSupport.textContent = support;
-  dialogSupportBlock.hidden = !support;
-
-  const dimensionsRaw = data.dimensions || "";
-  const dimensions = displayDimensions(dimensionsRaw);
-  dialogDimensions.textContent = dimensions;
-  dialogDimensionsBlock.hidden = !dimensions;
-
-  const note = data.note || "";
-  dialogNote.textContent = note;
-  dialogNoteBlock.hidden = !note;
+  setDialogField(dialogSigned, dialogSignedBlock, data.signedDated || "");
+  setDialogField(dialogSupport, dialogSupportBlock, displaySupport(data.support || ""));
+  setDialogField(
+    dialogDimensions,
+    dialogDimensionsBlock,
+    displayDimensions(data.dimensions || "")
+  );
+  setDialogField(dialogNote, dialogNoteBlock, data.note || "");
 
   const subject = data.title
     ? t("mailSubject", { title: data.title })
