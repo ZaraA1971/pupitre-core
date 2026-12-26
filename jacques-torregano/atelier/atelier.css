@@ -26,6 +26,23 @@
   background: #fff;
 }
 .check { flex-direction: row !important; align-items: center; gap: 8px !important; }
+.series-picks {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  align-items: center;
+}
+.series-picks legend {
+  width: 100%;
+  padding: 0;
+  margin: 0 0 6px;
+  font-size: 13px;
+  color: #444;
+}
+.card-edit .series-picks { grid-column: 1 / -1; }
 .atelier-form button, .card-edit button {
   border: 0;
   background: #111;

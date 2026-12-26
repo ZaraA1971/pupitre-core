@@ -8,7 +8,6 @@ const statusEl = document.getElementById("form-status");
 const libraryEl = document.getElementById("library");
 const countEl = document.getElementById("count");
 const filterSeries = document.getElementById("filter-series");
-const defaultSeries = document.getElementById("default-series");
 const defaultExposed = document.getElementById("default-exposed");
 const defaultCarousel = document.getElementById("default-carousel");
 
@@ -24,6 +23,26 @@ function assetUrl(path) {
 
 function setStatus(text) {
   statusEl.textContent = text || "";
+}
+
+function bindExclusiveChecks(root, name) {
+  const boxes = [...root.querySelectorAll(`input[name="${name}"]`)];
+  boxes.forEach((box) => {
+    box.addEventListener("change", () => {
+      if (box.checked) {
+        boxes.forEach((other) => {
+          if (other !== box) other.checked = false;
+        });
+      } else if (!boxes.some((other) => other.checked)) {
+        box.checked = true;
+      }
+    });
+  });
+}
+
+function checkedSeries(root, name) {
+  const box = root.querySelector(`input[name="${name}"]:checked`);
+  return box && box.value === "portrait" ? "portrait" : "reportage";
 }
 
 function setValidateButton(button, state) {
@@ -106,12 +125,11 @@ function render() {
       <label>Légende<input name="caption" value=""></label>
       <label>Lieu<input name="place" value=""></label>
       <label>Année<input name="year" value=""></label>
-      <label>Série
-        <select name="series">
-          <option value="reportage">Reportages</option>
-          <option value="portrait">Portraits</option>
-        </select>
-      </label>
+      <fieldset class="series-picks">
+        <legend>Série</legend>
+        <label class="check"><input type="checkbox" name="series" value="reportage"> Reportages</label>
+        <label class="check"><input type="checkbox" name="series" value="portrait"> Portraits</label>
+      </fieldset>
       <label>Taille
         <select name="layout">
           <option value="auto">Automatique</option>
@@ -135,7 +153,10 @@ function render() {
     edit.caption.value = photo.caption || "";
     edit.place.value = photo.place || "";
     edit.year.value = photo.year || "";
-    edit.series.value = photo.series || "reportage";
+    edit.querySelectorAll('input[name="series"]').forEach((box) => {
+      box.checked = box.value === (photo.series || "reportage");
+    });
+    bindExclusiveChecks(edit, "series");
     edit.layout.value = photo.layout || "auto";
     edit.exposed.checked = !!photo.exposed;
     edit.carousel.checked = !!photo.carousel;
@@ -155,7 +176,7 @@ function render() {
             caption: edit.caption.value,
             place: edit.place.value,
             year: edit.year.value,
-            series: edit.series.value,
+            series: checkedSeries(edit, "series"),
             layout: edit.layout.value,
             exposed: edit.exposed.checked,
             carousel: edit.carousel.checked,
@@ -237,7 +258,7 @@ form.addEventListener("submit", async (event) => {
       const body = new FormData();
       body.set("title", titleFromName(file.name));
       body.set("caption", titleFromName(file.name));
-      body.set("series", defaultSeries.value);
+      body.set("series", checkedSeries(form, "default-series"));
       body.set("exposed", defaultExposed.checked ? "1" : "0");
       body.set("carousel", defaultCarousel.checked ? "1" : "0");
       body.set("layout", "auto");
@@ -257,5 +278,6 @@ form.addEventListener("submit", async (event) => {
   }
 });
 
+bindExclusiveChecks(form, "default-series");
 filterSeries.addEventListener("change", render);
 refresh().catch((error) => setStatus(error.message));
