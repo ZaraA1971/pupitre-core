@@ -1,4 +1,14 @@
-.atelier-body { background: #f7f7f5; }
+html:has(.atelier-body),
+.atelier-body { background: #f7f7f5; color: #1a1a1a; }
+.atelier-body .site-header { background: #fff; }
+.atelier-body .wordmark { color: #1a1a1a; }
+.atelier-body .site-nav a { color: #666; }
+.atelier-body .site-nav a:hover { color: #1a1a1a; }
+.atelier-body .page { background: #f7f7f5; color: #1a1a1a; }
+.atelier-body .page h1 { color: #6b6b6b; }
+.atelier-body .prose { color: #333; }
+.atelier-body .site-footer { background: #f7f7f5; color: #999; }
+.atelier-body .site-footer a { color: inherit; }
 .atelier-page { max-width: 1100px; }
 .atelier-form, .toolbar {
   display: flex;
