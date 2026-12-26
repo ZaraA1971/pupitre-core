@@ -57,12 +57,14 @@
   color: #666;
   cursor: default;
 }
-.button-validate.is-ready {
+.atelier-form button.button-validate.is-ready,
+.card-edit button.button-validate.is-ready {
   background: #111;
   color: #fff;
   cursor: pointer;
 }
-.button-validate.is-valid {
+.atelier-form button.button-validate.is-valid,
+.card-edit button.button-validate.is-valid {
   background: #1f7a3a;
   color: #fff;
 }
