@@ -75,6 +75,8 @@ function startCarousel(photos) {
 
   let index = 0;
   let timer = 0;
+  let motion = 0;
+  let ready = false;
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   function hydrate(i) {
@@ -82,16 +84,46 @@ function startCarousel(photos) {
     if (!slide.img.getAttribute("src")) slide.img.src = assetUrl(slide.photo.image);
   }
 
-  function show(next) {
-    index = (next + slides.length) % slides.length;
-    slides.forEach((slide, i) => {
-      slide.figure.classList.toggle("is-active", i === index);
-    });
-    caption.textContent = captionOf(slides[index].photo);
+  function park(slide) {
+    slide.figure.classList.remove("is-active", "is-leaving", "is-entering");
+  }
+
+  function show(next, animate) {
+    const target = (next + slides.length) % slides.length;
+    const outgoing = slides[index];
+    const incoming = slides[target];
+    const shouldAnimate = animate !== false && ready && !reduce && target !== index;
+    index = target;
+    caption.textContent = captionOf(incoming.photo);
     hydrate(index);
     hydrate(index + 1);
     hydrate(index - 1);
     hero.classList.remove("is-pending");
+
+    if (!shouldAnimate) {
+      slides.forEach(park);
+      incoming.figure.classList.add("is-active");
+      ready = true;
+      return;
+    }
+
+    slides.forEach((slide) => {
+      if (slide !== outgoing && slide !== incoming) park(slide);
+    });
+    incoming.figure.classList.remove("is-active", "is-leaving");
+    incoming.figure.classList.add("is-entering");
+    void incoming.figure.offsetWidth;
+    outgoing.figure.classList.remove("is-active", "is-entering");
+    outgoing.figure.classList.add("is-leaving");
+    incoming.figure.classList.remove("is-entering");
+    incoming.figure.classList.add("is-active");
+
+    const token = ++motion;
+    window.setTimeout(() => {
+      if (token !== motion) return;
+      if (outgoing !== incoming) outgoing.figure.classList.remove("is-leaving");
+    }, 1000);
+    ready = true;
   }
 
   function stop() {
@@ -123,7 +155,7 @@ function startCarousel(photos) {
     }
   });
 
-  show(0);
+  show(0, false);
   play();
 }
 
