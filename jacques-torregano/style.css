@@ -330,6 +330,11 @@ body.home .site-footer { display: none; }
   body.home .site-header.is-open { background: rgba(25, 25, 25, 0.94); }
   body.home .site-nav { border-top-color: #000; }
   .site-header.is-open { background: var(--panel); }
+  .site-header.is-open .site-header__bar {
+    align-content: flex-start;
+    padding-top: 19px;
+    padding-bottom: 8px;
+  }
   .site-header.is-open .site-nav { display: block; }
   .site-nav ul {
     display: grid;
