@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Atelier — Jacques Torregano</title>
+  <link rel="stylesheet" href="/style.css?v=20261226-1">
+  <link rel="stylesheet" href="/atelier/atelier.css?v=20261226-1">
+</head>
+<body class="atelier-body">
+  <header class="site-header">
+    <div class="site-header__bar">
+      <a class="wordmark" href="/">Jacques Torregano</a>
+      <nav class="site-nav" aria-label="Atelier">
+        <ul>
+          <li><a href="/">Voir le site</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+  <main class="page atelier-page">
+    <h1>Atelier</h1>
+    <p class="prose">Déposez des photos, corrigez les légendes, cochez Publiée et Diaporama, puis rangez l’ordre d’affichage. Le site public ne montre que les photos publiées.</p>
+
+    <form class="atelier-form" id="photo-form">
+      <label>Photos
+        <input id="files" type="file" accept="image/jpeg,image/png,image/webp" multiple>
+      </label>
+      <label>Série
+        <select id="default-series">
+          <option value="reportage">Reportages</option>
+          <option value="portrait">Portraits</option>
+        </select>
+      </label>
+      <label class="check"><input type="checkbox" id="default-exposed" checked> Publier</label>
+      <label class="check"><input type="checkbox" id="default-carousel" checked> Diaporama</label>
+      <button type="submit">Enregistrer</button>
+      <p class="status" id="form-status" role="status"></p>
+    </form>
+
+    <div class="toolbar">
+      <label>Filtrer
+        <select id="filter-series">
+          <option value="">Toutes</option>
+          <option value="portrait">Portraits</option>
+          <option value="reportage">Reportages</option>
+        </select>
+      </label>
+      <p id="count"></p>
+    </div>
+    <ul class="library" id="library"></ul>
+  </main>
+  <script src="/atelier/atelier.js?v=20261226-1" defer></script>
+</body>
+</html>

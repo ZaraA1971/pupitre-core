@@ -1,0 +1,212 @@
+const WEB_MAX_EDGE = 1800;
+const PREVIEW_MAX_EDGE = 720;
+const MAX_BYTES = 12_000_000;
+
+const form = document.getElementById("photo-form");
+const filesInput = document.getElementById("files");
+const statusEl = document.getElementById("form-status");
+const libraryEl = document.getElementById("library");
+const countEl = document.getElementById("count");
+const filterSeries = document.getElementById("filter-series");
+const defaultSeries = document.getElementById("default-series");
+const defaultExposed = document.getElementById("default-exposed");
+const defaultCarousel = document.getElementById("default-carousel");
+
+let photos = [];
+
+function setStatus(text) {
+  statusEl.textContent = text || "";
+}
+
+async function api(path, options = {}) {
+  const headers = new Headers(options.headers || {});
+  headers.set("X-Atelier", "1");
+  const response = await fetch(path, { ...options, headers });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data.error || "Erreur");
+  return data;
+}
+
+function loadImage(file) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      resolve(img);
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      reject(new Error("Image illisible"));
+    };
+    img.src = url;
+  });
+}
+
+function canvasBlob(img, maxEdge, quality) {
+  const scale = Math.min(1, maxEdge / Math.max(img.naturalWidth, img.naturalHeight));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+  canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+  const ctx = canvas.getContext("2d");
+  ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+  return new Promise((resolve, reject) => {
+    canvas.toBlob(
+      (blob) => (blob ? resolve(blob) : reject(new Error("Encodage impossible"))),
+      "image/jpeg",
+      quality
+    );
+  });
+}
+
+function titleFromName(name) {
+  return String(name || "")
+    .replace(/\.[^.]+$/, "")
+    .replace(/[_-]+/g, " ")
+    .trim();
+}
+
+async function refresh() {
+  photos = await api("/atelier/api/photos");
+  render();
+}
+
+function render() {
+  const series = filterSeries.value;
+  const visible = photos.filter((photo) => !series || photo.series === series);
+  countEl.textContent = `${visible.length} photo${visible.length > 1 ? "s" : ""}`;
+  libraryEl.replaceChildren();
+  visible.forEach((photo, index) => {
+    const item = document.createElement("li");
+    item.className = "library-item";
+    const img = document.createElement("img");
+    img.src = photo.preview || photo.web || photo.image;
+    img.alt = photo.alt || photo.title;
+    const edit = document.createElement("form");
+    edit.className = "card-edit";
+    edit.innerHTML = `
+      <label>Titre<input name="title" value=""></label>
+      <label>Légende<input name="caption" value=""></label>
+      <label>Lieu<input name="place" value=""></label>
+      <label>Année<input name="year" value=""></label>
+      <label>Série
+        <select name="series">
+          <option value="reportage">Reportages</option>
+          <option value="portrait">Portraits</option>
+        </select>
+      </label>
+      <label class="check"><input type="checkbox" name="exposed"> Publiée</label>
+      <label class="check"><input type="checkbox" name="carousel"> Diaporama</label>
+      <div class="row-actions wide">
+        <button type="submit">Enregistrer</button>
+        <button type="button" class="quiet" data-up>Monter</button>
+        <button type="button" class="quiet" data-down>Descendre</button>
+        <button type="button" class="quiet" data-del>Supprimer</button>
+      </div>
+    `;
+    edit.title.value = photo.title || "";
+    edit.caption.value = photo.caption || "";
+    edit.place.value = photo.place || "";
+    edit.year.value = photo.year || "";
+    edit.series.value = photo.series || "reportage";
+    edit.exposed.checked = !!photo.exposed;
+    edit.carousel.checked = !!photo.carousel;
+    edit.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      try {
+        await api(`/atelier/api/photos/${photo.id}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            title: edit.title.value,
+            caption: edit.caption.value,
+            place: edit.place.value,
+            year: edit.year.value,
+            series: edit.series.value,
+            exposed: edit.exposed.checked,
+            carousel: edit.carousel.checked,
+          }),
+        });
+        await refresh();
+      } catch (error) {
+        setStatus(error.message);
+      }
+    });
+    edit.querySelector("[data-del]").addEventListener("click", async () => {
+      if (!confirm("Supprimer cette photo ?")) return;
+      try {
+        await api(`/atelier/api/photos/${photo.id}`, { method: "DELETE" });
+        await refresh();
+      } catch (error) {
+        setStatus(error.message);
+      }
+    });
+    edit.querySelector("[data-up]").addEventListener("click", () => move(photo.id, -1));
+    edit.querySelector("[data-down]").addEventListener("click", () => move(photo.id, 1));
+    item.append(img, edit);
+    libraryEl.append(item);
+    void index;
+  });
+}
+
+async function move(id, delta) {
+  const index = photos.findIndex((photo) => photo.id === id);
+  const next = index + delta;
+  if (index < 0 || next < 0 || next >= photos.length) return;
+  const copy = photos.slice();
+  const [item] = copy.splice(index, 1);
+  copy.splice(next, 0, item);
+  const orders = copy.map((photo, i) => ({ id: photo.id, order: (i + 1) * 10 }));
+  try {
+    await api("/atelier/api/photos", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ orders }),
+    });
+    await refresh();
+  } catch (error) {
+    setStatus(error.message);
+  }
+}
+
+form.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const files = [...(filesInput.files || [])];
+  if (!files.length) {
+    setStatus("Choisissez au moins une photo.");
+    return;
+  }
+  setStatus("Enregistrement…");
+  try {
+    for (const file of files) {
+      if (file.size > 40 * 1024 * 1024) throw new Error(`${file.name} est trop lourde.`);
+      const img = await loadImage(file);
+      const web = await canvasBlob(img, WEB_MAX_EDGE, 0.82);
+      const preview = await canvasBlob(img, PREVIEW_MAX_EDGE, 0.78);
+      let detail = file;
+      if (file.size > MAX_BYTES || file.type === "image/png") {
+        detail = await canvasBlob(img, 3200, 0.88);
+      }
+      if (detail.size > MAX_BYTES) throw new Error(`${file.name} reste trop lourde après réduction.`);
+      const body = new FormData();
+      body.set("title", titleFromName(file.name));
+      body.set("caption", titleFromName(file.name));
+      body.set("series", defaultSeries.value);
+      body.set("exposed", defaultExposed.checked ? "1" : "0");
+      body.set("carousel", defaultCarousel.checked ? "1" : "0");
+      body.set("source_file", file.name);
+      body.set("detail", detail, file.name.replace(/\.[^.]+$/, ".jpg"));
+      body.set("web", web, "web.jpg");
+      body.set("preview", preview, "preview.jpg");
+      await api("/atelier/api/photos", { method: "POST", body });
+    }
+    filesInput.value = "";
+    setStatus("Photos enregistrées.");
+    await refresh();
+  } catch (error) {
+    setStatus(error.message);
+  }
+});
+
+filterSeries.addEventListener("change", render);
+refresh().catch((error) => setStatus(error.message));
