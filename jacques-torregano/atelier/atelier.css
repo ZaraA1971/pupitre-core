@@ -51,12 +51,27 @@
   cursor: pointer;
 }
 .card-edit button.quiet { background: #666; }
+.atelier-form button.button-validate,
+.card-edit button.button-validate {
+  background: #c8c8c4;
+  color: #666;
+  cursor: default;
+}
+.button-validate.is-ready {
+  background: #111;
+  color: #fff;
+  cursor: pointer;
+}
 .button-validate.is-valid {
   background: #1f7a3a;
+  color: #fff;
 }
 .button-validate:disabled {
-  opacity: 0.55;
+  opacity: 1;
   cursor: default;
+}
+.button-validate.is-busy {
+  opacity: 0.7;
 }
 .status { width: 100%; margin: 0; color: #333; }
 .library { list-style: none; padding: 0; margin: 0; display: grid; gap: 18px; }

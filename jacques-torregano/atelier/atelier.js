@@ -47,11 +47,44 @@ function checkedSeries(root, name) {
 
 function setValidateButton(button, state) {
   if (!button) return;
+  button.classList.toggle("is-ready", state === "ready");
   button.classList.toggle("is-valid", state === "valid");
-  button.disabled = state === "busy";
+  button.classList.toggle("is-busy", state === "busy");
+  button.disabled = state === "idle" || state === "busy" || state === "valid";
   if (state === "busy") button.textContent = "Validation…";
   else if (state === "valid") button.textContent = "✓ Validé";
   else button.textContent = "Valider";
+}
+
+function textValues(edit) {
+  return {
+    title: edit.title.value,
+    caption: edit.caption.value,
+    place: edit.place.value,
+    year: edit.year.value,
+  };
+}
+
+function textsChanged(edit, saved) {
+  const current = textValues(edit);
+  return current.title !== saved.title
+    || current.caption !== saved.caption
+    || current.place !== saved.place
+    || current.year !== saved.year;
+}
+
+function rememberPhoto(updated) {
+  const index = photos.findIndex((item) => item.id === updated.id);
+  if (index >= 0) photos[index] = { ...photos[index], ...updated };
+  return index >= 0 ? photos[index] : updated;
+}
+
+async function patchPhoto(id, patch) {
+  return api(`/atelier/api/photos/${id}`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(patch),
+  });
 }
 
 async function api(path, options = {}) {
@@ -143,7 +176,7 @@ function render() {
       <label class="check"><input type="checkbox" name="exposed"> Publiée</label>
       <label class="check"><input type="checkbox" name="carousel"> Diaporama</label>
       <div class="row-actions wide">
-        <button type="submit" class="button-validate" data-save>Valider</button>
+        <button type="submit" class="button-validate" data-save disabled>Valider</button>
         <button type="button" class="quiet" data-up>Monter</button>
         <button type="button" class="quiet" data-down>Descendre</button>
         <button type="button" class="quiet" data-del>Supprimer</button>
@@ -161,33 +194,99 @@ function render() {
     edit.exposed.checked = !!photo.exposed;
     edit.carousel.checked = !!photo.carousel;
     const saveBtn = edit.querySelector("[data-save]");
-    const markDirty = () => setValidateButton(saveBtn, "ready");
-    edit.addEventListener("input", markDirty);
-    edit.addEventListener("change", markDirty);
-    edit.addEventListener("submit", async (event) => {
-      event.preventDefault();
-      setValidateButton(saveBtn, "busy");
+    let savedTexts = {
+      title: photo.title || "",
+      caption: photo.caption || "",
+      place: photo.place || "",
+      year: photo.year || "",
+    };
+    let current = photo;
+    let saveChain = Promise.resolve();
+    const syncTextButton = () => {
+      setValidateButton(saveBtn, textsChanged(edit, savedTexts) ? "ready" : "idle");
+    };
+    const queueSave = (task) => {
+      saveChain = saveChain.then(task, task);
+      return saveChain;
+    };
+    const saveChoices = (patch, revert) => queueSave(async () => {
       try {
-        const updated = await api(`/atelier/api/photos/${photo.id}`, {
-          method: "PATCH",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            title: edit.title.value,
-            caption: edit.caption.value,
-            place: edit.place.value,
-            year: edit.year.value,
-            series: checkedSeries(edit, "series"),
-            layout: edit.layout.value,
-            exposed: edit.exposed.checked,
-            carousel: edit.carousel.checked,
-          }),
-        });
-        const index = photos.findIndex((item) => item.id === photo.id);
-        if (index >= 0) photos[index] = { ...photos[index], ...updated };
+        const updated = rememberPhoto(await patchPhoto(current.id, patch));
+        current = updated;
         if (filterSeries.value && updated.series !== filterSeries.value) {
           render();
           return;
         }
+        setStatus("");
+      } catch (error) {
+        revert();
+        setStatus(error.message);
+      }
+    });
+    setValidateButton(saveBtn, "idle");
+    edit.addEventListener("input", (event) => {
+      if (event.target && event.target.matches("input[name='title'], input[name='caption'], input[name='place'], input[name='year']")) {
+        syncTextButton();
+      }
+    });
+    edit.querySelectorAll('input[name="series"]').forEach((box) => {
+      box.addEventListener("change", () => {
+        const previous = current.series || "reportage";
+        const series = checkedSeries(edit, "series");
+        if (series === previous) return;
+        saveChoices({ series }, () => {
+          edit.querySelectorAll('input[name="series"]').forEach((item) => {
+            item.checked = item.value === previous;
+          });
+        });
+      });
+    });
+    edit.layout.addEventListener("change", () => {
+      const previous = current.layout || "auto";
+      const layout = edit.layout.value;
+      if (layout === previous) return;
+      saveChoices({ layout }, () => {
+        edit.layout.value = previous;
+      });
+    });
+    edit.exposed.addEventListener("change", () => {
+      const previous = !!current.exposed;
+      const exposed = edit.exposed.checked;
+      if (exposed === previous) return;
+      saveChoices({ exposed }, () => {
+        edit.exposed.checked = previous;
+      });
+    });
+    edit.carousel.addEventListener("change", () => {
+      const previous = !!current.carousel;
+      const carousel = edit.carousel.checked;
+      if (carousel === previous) return;
+      saveChoices({ carousel }, () => {
+        edit.carousel.checked = previous;
+      });
+    });
+    edit.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (!textsChanged(edit, savedTexts)) {
+        setValidateButton(saveBtn, "idle");
+        return;
+      }
+      setValidateButton(saveBtn, "busy");
+      try {
+        await queueSave(async () => {
+          const updated = rememberPhoto(await patchPhoto(current.id, textValues(edit)));
+          current = updated;
+          savedTexts = {
+            title: updated.title || "",
+            caption: updated.caption || "",
+            place: updated.place || "",
+            year: updated.year || "",
+          };
+          edit.title.value = savedTexts.title;
+          edit.caption.value = savedTexts.caption;
+          edit.place.value = savedTexts.place;
+          edit.year.value = savedTexts.year;
+        });
         setValidateButton(saveBtn, "valid");
         setStatus("");
       } catch (error) {
@@ -198,14 +297,14 @@ function render() {
     edit.querySelector("[data-del]").addEventListener("click", async () => {
       if (!confirm("Supprimer cette photo ?")) return;
       try {
-        await api(`/atelier/api/photos/${photo.id}`, { method: "DELETE" });
+        await api(`/atelier/api/photos/${current.id}`, { method: "DELETE" });
         await refresh();
       } catch (error) {
         setStatus(error.message);
       }
     });
-    edit.querySelector("[data-up]").addEventListener("click", () => move(photo.id, -1));
-    edit.querySelector("[data-down]").addEventListener("click", () => move(photo.id, 1));
+    edit.querySelector("[data-up]").addEventListener("click", () => move(current.id, -1));
+    edit.querySelector("[data-down]").addEventListener("click", () => move(current.id, 1));
     item.append(img, edit);
     libraryEl.append(item);
     void index;
@@ -233,7 +332,10 @@ async function move(id, delta) {
 }
 
 const uploadBtn = form.querySelector(".button-validate");
-filesInput.addEventListener("change", () => setValidateButton(uploadBtn, "ready"));
+setValidateButton(uploadBtn, "idle");
+filesInput.addEventListener("change", () => {
+  setValidateButton(uploadBtn, filesInput.files && filesInput.files.length ? "ready" : "idle");
+});
 
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
@@ -272,8 +374,9 @@ form.addEventListener("submit", async (event) => {
     setValidateButton(uploadBtn, "valid");
     setStatus("Photos validées.");
     await refresh();
+    setValidateButton(uploadBtn, "idle");
   } catch (error) {
-    setValidateButton(uploadBtn, "ready");
+    setValidateButton(uploadBtn, filesInput.files && filesInput.files.length ? "ready" : "idle");
     setStatus(error.message);
   }
 });
