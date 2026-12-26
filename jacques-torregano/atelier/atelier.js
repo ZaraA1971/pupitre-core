@@ -14,6 +14,14 @@ const defaultCarousel = document.getElementById("default-carousel");
 
 let photos = [];
 
+function assetUrl(path) {
+  const value = String(path || "");
+  if (!value || value.startsWith("/") || value.startsWith("http://") || value.startsWith("https://")) {
+    return value;
+  }
+  return `/${value}`;
+}
+
 function setStatus(text) {
   statusEl.textContent = text || "";
 }
@@ -80,7 +88,7 @@ function render() {
     const item = document.createElement("li");
     item.className = "library-item";
     const img = document.createElement("img");
-    img.src = photo.preview || photo.web || photo.image;
+    img.src = assetUrl(photo.preview || photo.web || photo.image);
     img.alt = photo.alt || photo.title;
     const edit = document.createElement("form");
     edit.className = "card-edit";

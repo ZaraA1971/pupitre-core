@@ -17,6 +17,14 @@ function captionOf(photo) {
   return photo.caption || photo.title || "";
 }
 
+function assetUrl(path) {
+  const value = String(path || "");
+  if (!value || value.startsWith("/") || value.startsWith("http://") || value.startsWith("https://")) {
+    return value;
+  }
+  return `/${value}`;
+}
+
 function renderGrid(target, photos) {
   if (!target) return;
   target.replaceChildren();
@@ -31,7 +39,7 @@ function renderGrid(target, photos) {
     const figure = document.createElement("figure");
     figure.className = "card";
     const img = document.createElement("img");
-    img.src = photo.image;
+    img.src = assetUrl(photo.image);
     img.alt = photo.alt || photo.title || "";
     img.loading = "lazy";
     const caption = document.createElement("figcaption");
@@ -71,7 +79,7 @@ function startCarousel(photos) {
 
   function hydrate(i) {
     const slide = slides[(i + slides.length) % slides.length];
-    if (!slide.img.getAttribute("src")) slide.img.src = slide.photo.image;
+    if (!slide.img.getAttribute("src")) slide.img.src = assetUrl(slide.photo.image);
   }
 
   function show(next) {

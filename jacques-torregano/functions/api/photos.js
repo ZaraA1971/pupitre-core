@@ -1,4 +1,5 @@
 import {
+  browserPath,
   displayImagePath,
   ensureLibrary,
   listPhotos,
@@ -25,8 +26,8 @@ function publicPhoto(photo) {
     year: photo.year,
     series: photo.series,
     alt: photo.alt || photo.title,
-    image: displayImagePath(photo),
-    preview: photo.preview,
+    image: browserPath(displayImagePath(photo)),
+    preview: browserPath(photo.preview),
     order: photo.order,
     carousel: !!photo.carousel,
   };

@@ -18,12 +18,13 @@ import {
   nextSortOrder,
   takenIds,
   updatePhotoOrders,
+  withBrowserPaths,
 } from "../../_shared/photos.js";
 
 async function onGet(context) {
   await ensureLibrary(context.env.DB);
   const photos = await listPhotos(context.env.DB);
-  return json(200, photos);
+  return json(200, photos.map(withBrowserPaths));
 }
 
 async function onPatch(context) {
@@ -194,7 +195,7 @@ async function onPost(context) {
   }
 
   const { detail_ctype, preview_ctype, ...publicPhoto } = photo;
-  return json(201, publicPhoto);
+  return json(201, withBrowserPaths(publicPhoto));
 }
 
 export async function onRequest(context) {

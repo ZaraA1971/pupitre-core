@@ -207,12 +207,26 @@ body.home .site-footer { display: none; }
 @media (max-width: 800px) {
   :root { --pad: 20px; }
   .grid { grid-template-columns: 1fr 1fr; gap: 18px 12px; }
-  .nav-toggle { display: block; }
+  .site-header__bar { flex-wrap: wrap; }
+  .wordmark {
+    flex: 1 1 auto;
+    min-width: 0;
+    white-space: nowrap;
+    font-size: 18px;
+  }
+  .nav-toggle {
+    display: block;
+    flex: 0 0 auto;
+    margin-left: 12px;
+  }
   .site-nav {
     display: none;
+    flex: 1 0 100%;
+    width: 100%;
     border-top: 1px solid var(--line);
-    padding: 16px var(--pad) 20px;
+    padding: 16px 0 8px;
   }
+  body.home .site-header.is-open { background: rgba(0, 0, 0, 0.88); }
   body.home .site-nav { border-top-color: rgba(255,255,255,.15); }
   .site-header.is-open .site-nav { display: block; }
   .site-nav ul {

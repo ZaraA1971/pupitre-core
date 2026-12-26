@@ -8,7 +8,7 @@ import {
   json,
   kvKeys,
 } from "../../../_shared/limits.js";
-import { deletePhoto, getPhoto, updatePhotoMeta } from "../../../_shared/photos.js";
+import { deletePhoto, getPhoto, updatePhotoMeta, withBrowserPaths } from "../../../_shared/photos.js";
 
 export async function onRequestDelete(context) {
   const denied = requireBasicAuth(context.request, context.env);
@@ -74,7 +74,7 @@ export async function onRequestPatch(context) {
   try {
     const updated = await updatePhotoMeta(context.env.DB, photoId, patch);
     if (!updated) return json(404, { error: "Photo inconnue." });
-    return json(200, updated);
+    return json(200, withBrowserPaths(updated));
   } catch {
     return json(500, { error: "Enregistrement impossible." });
   }

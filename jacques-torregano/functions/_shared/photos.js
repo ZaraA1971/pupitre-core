@@ -47,6 +47,25 @@ export function displayImagePath(photo) {
   return (photo && photo.image) || "";
 }
 
+export function browserPath(path) {
+  const value = String(path || "").trim();
+  if (!value) return "";
+  if (value.startsWith("/") || value.startsWith("http://") || value.startsWith("https://")) {
+    return value;
+  }
+  return `/${value}`;
+}
+
+export function withBrowserPaths(photo) {
+  if (!photo) return photo;
+  return {
+    ...photo,
+    image: browserPath(photo.image),
+    web: browserPath(photo.web),
+    preview: browserPath(photo.preview),
+  };
+}
+
 export async function ensureSchema(db) {
   await db
     .prepare(
