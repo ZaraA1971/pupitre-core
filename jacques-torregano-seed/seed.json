@@ -11,7 +11,8 @@
     "web": "web/01.jpg",
     "preview": "preview/01.jpg",
     "order": 10,
-    "carousel": true
+    "carousel": true,
+    "layout": "land2"
   },
   {
     "id": "ajout-gondar-messe",
@@ -25,7 +26,8 @@
     "web": "web/02.jpg",
     "preview": "preview/02.jpg",
     "order": 20,
-    "carousel": true
+    "carousel": true,
+    "layout": "land"
   },
   {
     "id": "ajout-moscou-1991",
@@ -39,7 +41,8 @@
     "web": "web/03.jpg",
     "preview": "preview/03.jpg",
     "order": 30,
-    "carousel": true
+    "carousel": true,
+    "layout": "land"
   },
   {
     "id": "ajout-chiapas-1998",
@@ -53,7 +56,8 @@
     "web": "web/04.jpg",
     "preview": "preview/04.jpg",
     "order": 40,
-    "carousel": true
+    "carousel": true,
+    "layout": "land2"
   },
   {
     "id": "ajout-guatemala-1998",
@@ -67,7 +71,8 @@
     "web": "web/05.jpg",
     "preview": "preview/05.jpg",
     "order": 50,
-    "carousel": true
+    "carousel": true,
+    "layout": "land"
   },
   {
     "id": "ajout-hebron-1996",
@@ -81,7 +86,8 @@
     "web": "web/06.jpg",
     "preview": "preview/06.jpg",
     "order": 60,
-    "carousel": true
+    "carousel": true,
+    "layout": "land"
   },
   {
     "id": "ajout-bucarest-1989",
@@ -95,7 +101,8 @@
     "web": "web/07.jpg",
     "preview": "preview/07.jpg",
     "order": 70,
-    "carousel": true
+    "carousel": true,
+    "layout": "land2"
   },
   {
     "id": "ajout-ndjamena-2004",
@@ -109,7 +116,8 @@
     "web": "web/08.jpg",
     "preview": "preview/08.jpg",
     "order": 80,
-    "carousel": true
+    "carousel": true,
+    "layout": "land"
   },
   {
     "id": "ajout-mazar-exercice-2001",
@@ -123,7 +131,8 @@
     "web": "web/09.jpg",
     "preview": "preview/09.jpg",
     "order": 90,
-    "carousel": true
+    "carousel": true,
+    "layout": "land"
   },
   {
     "id": "ajout-mazar-troupe-2001",
@@ -137,6 +146,7 @@
     "web": "web/10.jpg",
     "preview": "preview/10.jpg",
     "order": 100,
-    "carousel": true
+    "carousel": true,
+    "layout": "land2"
   }
 ]

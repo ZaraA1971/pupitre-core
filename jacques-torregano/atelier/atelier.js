@@ -103,6 +103,16 @@ function render() {
           <option value="portrait">Portraits</option>
         </select>
       </label>
+      <label>Taille
+        <select name="layout">
+          <option value="auto">Automatique</option>
+          <option value="port">Portrait étroit</option>
+          <option value="port3">Portrait</option>
+          <option value="squa">Carré</option>
+          <option value="land">Paysage</option>
+          <option value="land2">Grand paysage</option>
+        </select>
+      </label>
       <label class="check"><input type="checkbox" name="exposed"> Publiée</label>
       <label class="check"><input type="checkbox" name="carousel"> Diaporama</label>
       <div class="row-actions wide">
@@ -117,6 +127,7 @@ function render() {
     edit.place.value = photo.place || "";
     edit.year.value = photo.year || "";
     edit.series.value = photo.series || "reportage";
+    edit.layout.value = photo.layout || "auto";
     edit.exposed.checked = !!photo.exposed;
     edit.carousel.checked = !!photo.carousel;
     edit.addEventListener("submit", async (event) => {
@@ -131,6 +142,7 @@ function render() {
             place: edit.place.value,
             year: edit.year.value,
             series: edit.series.value,
+            layout: edit.layout.value,
             exposed: edit.exposed.checked,
             carousel: edit.carousel.checked,
           }),
@@ -202,6 +214,7 @@ form.addEventListener("submit", async (event) => {
       body.set("series", defaultSeries.value);
       body.set("exposed", defaultExposed.checked ? "1" : "0");
       body.set("carousel", defaultCarousel.checked ? "1" : "0");
+      body.set("layout", "auto");
       body.set("source_file", file.name);
       body.set("detail", detail, file.name.replace(/\.[^.]+$/, ".jpg"));
       body.set("web", web, "web.jpg");

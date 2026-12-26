@@ -11,7 +11,7 @@ function json(status, payload) {
     status,
     headers: {
       "Content-Type": "application/json; charset=utf-8",
-      "Cache-Control": "public, max-age=60",
+      "Cache-Control": "public, max-age=10",
       "X-Content-Type-Options": "nosniff",
     },
   });
@@ -30,6 +30,7 @@ function publicPhoto(photo) {
     preview: browserPath(photo.preview),
     order: photo.order,
     carousel: !!photo.carousel,
+    layout: photo.layout || "auto",
   };
 }
 

@@ -25,6 +25,20 @@ function assetUrl(path) {
   return `/${value}`;
 }
 
+const LAYOUTS = new Set(["port", "port3", "squa", "land", "land2"]);
+
+function layoutFromRatio(ratio) {
+  if (ratio < 0.75) return "port";
+  if (ratio < 0.95) return "port3";
+  if (ratio < 1.15) return "squa";
+  return "land";
+}
+
+function applyLayout(figure, layout) {
+  figure.classList.remove("layout-port", "layout-port3", "layout-squa", "layout-land", "layout-land2");
+  figure.classList.add(`layout-${layout}`);
+}
+
 function renderGrid(target, photos) {
   if (!target) return;
   target.replaceChildren();
@@ -38,13 +52,25 @@ function renderGrid(target, photos) {
   for (const photo of photos) {
     const figure = document.createElement("figure");
     figure.className = "card";
+    const chosen = LAYOUTS.has(photo.layout) ? photo.layout : "";
+    applyLayout(figure, chosen || "land");
+    const frame = document.createElement("div");
+    frame.className = "frame";
     const img = document.createElement("img");
     img.src = assetUrl(photo.image);
     img.alt = photo.alt || photo.title || "";
     img.loading = "lazy";
+    const setAuto = () => {
+      if (!chosen && img.naturalWidth && img.naturalHeight) {
+        applyLayout(figure, layoutFromRatio(img.naturalWidth / img.naturalHeight));
+      }
+    };
+    img.addEventListener("load", setAuto);
+    if (img.complete) setAuto();
+    frame.append(img);
     const caption = document.createElement("figcaption");
     caption.textContent = captionOf(photo);
-    figure.append(img, caption);
+    figure.append(frame, caption);
     target.append(figure);
   }
 }

@@ -46,6 +46,7 @@ def main() -> int:
         exposed INTEGER NOT NULL DEFAULT 0,
         carousel INTEGER NOT NULL DEFAULT 0,
         sort_order INTEGER NOT NULL DEFAULT 1000,
+        layout TEXT NOT NULL DEFAULT 'auto',
         created_at TEXT NOT NULL DEFAULT '',
         updated_at TEXT NOT NULL DEFAULT ''
       );"""
@@ -119,7 +120,7 @@ def main() -> int:
             "INSERT OR REPLACE INTO photos ("
             "id, title, caption, place, year, series, note, source_file, alt, "
             "image, web, preview, detail_ctype, preview_ctype, exposed, carousel, "
-            "sort_order, created_at, updated_at) VALUES ("
+            "sort_order, layout, created_at, updated_at) VALUES ("
             + ", ".join(
                 [
                     sql_quote(pid),
@@ -139,6 +140,7 @@ def main() -> int:
                     "1",
                     "1" if photo.get("carousel", True) else "0",
                     str(int(photo["order"])),
+                    sql_quote(photo.get("layout") or "auto"),
                     sql_quote("2026-12-26 12:00:00"),
                     sql_quote("2026-12-26 12:00:00"),
                 ]

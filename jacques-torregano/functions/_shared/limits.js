@@ -6,6 +6,12 @@ export const KV_VALUE_MAX_BYTES = 25 * 1024 * 1024;
 export const APP_MAX_IMAGE_BYTES = 12_000_000;
 export const APP_MAX_BODY_BYTES = 28_000_000;
 export const ALLOWED_SERIES = new Set(["portrait", "reportage"]);
+export const ALLOWED_LAYOUTS = new Set(["auto", "port", "port3", "squa", "land", "land2"]);
+
+export function cleanLayout(value) {
+  const layout = String(value || "auto").trim();
+  return ALLOWED_LAYOUTS.has(layout) ? layout : "auto";
+}
 export const ID_RE = /^ajout-[a-z0-9-]{1,80}$/;
 export const ASSET_RE =
   /^images\/ajouts\/(?:preview\/|web\/)?[a-z0-9][a-z0-9._-]{0,80}\.(webp|jpg|png)$/;

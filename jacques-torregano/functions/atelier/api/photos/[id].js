@@ -1,5 +1,6 @@
 import { requireBasicAuth } from "../../../_shared/auth.js";
 import {
+  ALLOWED_LAYOUTS,
   ALLOWED_SERIES,
   ID_RE,
   META_MAX,
@@ -71,6 +72,13 @@ export async function onRequestPatch(context) {
   }
   if (body.exposed !== undefined) patch.exposed = !!body.exposed;
   if (body.carousel !== undefined) patch.carousel = !!body.carousel;
+  if (body.layout !== undefined) {
+    const layout = clean(body.layout, 20);
+    if (!ALLOWED_LAYOUTS.has(layout)) {
+      return json(400, { error: "Taille invalide." });
+    }
+    patch.layout = layout;
+  }
   try {
     const updated = await updatePhotoMeta(context.env.DB, photoId, patch);
     if (!updated) return json(404, { error: "Photo inconnue." });

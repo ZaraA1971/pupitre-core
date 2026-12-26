@@ -1,6 +1,7 @@
 import { requireBasicAuth } from "../../_shared/auth.js";
 import {
   ALLOWED_SERIES,
+  cleanLayout,
   APP_MAX_BODY_BYTES,
   ID_RE,
   META_MAX,
@@ -107,6 +108,7 @@ async function onPost(context) {
   const series = ALLOWED_SERIES.has(seriesRaw) ? seriesRaw : "";
   const exposed = clean(form.get("exposed"), 8) === "1";
   const carousel = clean(form.get("carousel"), 8) === "1";
+  const layout = cleanLayout(form.get("layout"));
 
   if (!title) title = source_file || "Sans titre";
   if (!series) {
@@ -162,6 +164,7 @@ async function onPost(context) {
     preview_ctype: preview.ctype,
     exposed,
     carousel,
+    layout,
     order: await nextSortOrder(env.DB),
     created_at: stamp,
     updated_at: stamp,

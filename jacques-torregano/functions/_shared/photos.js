@@ -1,7 +1,7 @@
 import { ASSET_RE, ID_RE } from "./limits.js";
 
 const SELECT_COLS =
-  "id, title, caption, place, year, series, note, source_file, alt, image, web, preview, created_at, updated_at, exposed, carousel, sort_order";
+  "id, title, caption, place, year, series, note, source_file, alt, image, web, preview, created_at, updated_at, exposed, carousel, sort_order, layout";
 
 export function stampNow() {
   return new Date().toISOString().slice(0, 19).replace("T", " ");
@@ -39,6 +39,7 @@ export function rowToPhoto(row) {
     exposed: Number(row.exposed) === 1,
     carousel: Number(row.carousel) === 1,
     order: Number(row.sort_order) || 1000,
+    layout: row.layout || "auto",
   };
 }
 
@@ -87,11 +88,17 @@ export async function ensureSchema(db) {
         exposed INTEGER NOT NULL DEFAULT 0,
         carousel INTEGER NOT NULL DEFAULT 0,
         sort_order INTEGER NOT NULL DEFAULT 1000,
+        layout TEXT NOT NULL DEFAULT 'auto',
         created_at TEXT NOT NULL DEFAULT '',
         updated_at TEXT NOT NULL DEFAULT ''
       )`
     )
     .run();
+  const info = await db.prepare("PRAGMA table_info(photos)").all();
+  const columns = new Set((info.results || []).map((row) => row.name));
+  if (!columns.has("layout")) {
+    await db.prepare("ALTER TABLE photos ADD COLUMN layout TEXT NOT NULL DEFAULT 'auto'").run();
+  }
 }
 
 export async function ensureLibrary(db) {
@@ -139,8 +146,8 @@ export async function insertPhoto(db, photo) {
       `INSERT INTO photos (
         id, title, caption, place, year, series, note, source_file, alt,
         image, web, preview, detail_ctype, preview_ctype,
-        exposed, carousel, sort_order, created_at, updated_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+        exposed, carousel, sort_order, layout, created_at, updated_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
     )
     .bind(
       photo.id,
@@ -160,6 +167,7 @@ export async function insertPhoto(db, photo) {
       photo.exposed ? 1 : 0,
       photo.carousel ? 1 : 0,
       Number.isFinite(photo.order) ? photo.order : await nextSortOrder(db),
+      photo.layout || "auto",
       stamp,
       photo.updated_at || stamp
     )
@@ -181,12 +189,13 @@ export async function updatePhotoMeta(db, id, patch) {
     alt: patch.alt !== undefined ? patch.alt : current.alt,
     exposed: patch.exposed !== undefined ? patch.exposed : current.exposed,
     carousel: patch.carousel !== undefined ? patch.carousel : current.carousel,
+    layout: patch.layout !== undefined ? patch.layout : current.layout,
   };
   await db
     .prepare(
       `UPDATE photos SET
         title = ?, caption = ?, place = ?, year = ?, series = ?, note = ?, alt = ?,
-        exposed = ?, carousel = ?, updated_at = ?
+        exposed = ?, carousel = ?, layout = ?, updated_at = ?
       WHERE id = ?`
     )
     .bind(
@@ -199,6 +208,7 @@ export async function updatePhotoMeta(db, id, patch) {
       next.alt,
       next.exposed ? 1 : 0,
       next.carousel ? 1 : 0,
+      next.layout || "auto",
       stampNow(),
       id
     )
