@@ -15,11 +15,9 @@
   color: #444;
 }
 .atelier-form input[type="file"],
-.atelier-form select,
 .toolbar select,
 .card-edit input,
-.card-edit select,
-.card-edit textarea {
+.card-edit select {
   font: inherit;
   padding: 8px 10px;
   border: 1px solid #ccc;

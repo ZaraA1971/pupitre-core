@@ -145,7 +145,7 @@ function render() {
   const visible = photos.filter((photo) => !series || photo.series === series);
   countEl.textContent = `${visible.length} photo${visible.length > 1 ? "s" : ""}`;
   libraryEl.replaceChildren();
-  visible.forEach((photo, index) => {
+  visible.forEach((photo) => {
     const item = document.createElement("li");
     item.className = "library-item";
     const img = document.createElement("img");
@@ -307,7 +307,6 @@ function render() {
     edit.querySelector("[data-down]").addEventListener("click", () => move(current.id, 1));
     item.append(img, edit);
     libraryEl.append(item);
-    void index;
   });
 }
 
