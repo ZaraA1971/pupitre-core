@@ -39,6 +39,10 @@ function applyLayout(figure, layout) {
   figure.classList.add(`layout-${layout}`);
 }
 
+function photoHref(photo) {
+  return `/photo/?id=${encodeURIComponent(photo.id)}`;
+}
+
 function renderGrid(target, photos) {
   if (!target) return;
   target.replaceChildren();
@@ -54,6 +58,9 @@ function renderGrid(target, photos) {
     figure.className = "card";
     const chosen = LAYOUTS.has(photo.layout) ? photo.layout : "";
     applyLayout(figure, chosen || "land");
+    const link = document.createElement("a");
+    link.className = "card-link";
+    link.href = photoHref(photo);
     const frame = document.createElement("div");
     frame.className = "frame";
     const img = document.createElement("img");
@@ -70,9 +77,39 @@ function renderGrid(target, photos) {
     frame.append(img);
     const caption = document.createElement("figcaption");
     caption.textContent = captionOf(photo);
-    figure.append(frame, caption);
+    link.append(frame, caption);
+    figure.append(link);
     target.append(figure);
   }
+}
+
+function renderPhotoPage(photos) {
+  const params = new URLSearchParams(window.location.search);
+  const id = params.get("id") || "";
+  const photo = photos.find((item) => item.id === id);
+  const view = document.getElementById("photo-view");
+  const image = document.getElementById("photo-image");
+  const caption = document.getElementById("photo-caption");
+  const missing = document.getElementById("photo-missing");
+  const back = document.getElementById("photo-back");
+  if (!photo || !view || !image || !caption || !missing) {
+    if (view) view.hidden = true;
+    if (missing) missing.hidden = false;
+    document.title = "Photo introuvable — Jacques Torregano";
+    return;
+  }
+  const seriesHref = photo.series === "portrait" ? "/portraits/" : "/reportages/";
+  const seriesLabel = photo.series === "portrait" ? "Portraits" : "Reportages";
+  if (back) {
+    back.href = seriesHref;
+    back.textContent = seriesLabel;
+  }
+  image.src = assetUrl(photo.image);
+  image.alt = photo.alt || photo.title || "";
+  caption.textContent = captionOf(photo);
+  document.title = `${photo.title || captionOf(photo) || "Photo"} — Jacques Torregano`;
+  const current = document.querySelector(`.site-nav a[href="${seriesHref}"]`);
+  if (current) current.setAttribute("aria-current", "page");
 }
 
 function startCarousel(photos) {
@@ -114,6 +151,8 @@ function startCarousel(photos) {
     slide.figure.classList.remove("is-active", "is-leaving", "is-entering");
   }
 
+  const openLink = document.querySelector(".hero-hit--open");
+
   function show(next, animate) {
     const target = (next + slides.length) % slides.length;
     const outgoing = slides[index];
@@ -121,6 +160,10 @@ function startCarousel(photos) {
     const shouldAnimate = animate !== false && ready && !reduce && target !== index;
     index = target;
     caption.textContent = captionOf(incoming.photo);
+    if (openLink) {
+      openLink.href = photoHref(incoming.photo);
+      openLink.setAttribute("aria-label", `Voir la photo ${captionOf(incoming.photo)}`.trim());
+    }
     hydrate(index);
     hydrate(index + 1);
     hydrate(index - 1);
@@ -191,6 +234,7 @@ loadLibrary()
     if (page === "home") startCarousel(data.carousel && data.carousel.length ? data.carousel : data.photos);
     if (page === "portraits") renderGrid(document.getElementById("grid"), data.portraits || []);
     if (page === "reportages") renderGrid(document.getElementById("grid"), data.reportages || []);
+    if (page === "photo") renderPhotoPage(data.photos || []);
   })
   .catch(() => {
     const caption = document.querySelector(".hero-caption");
@@ -202,5 +246,12 @@ loadLibrary()
       p.className = "prose";
       p.textContent = "Les photos sont momentanément indisponibles.";
       grid.append(p);
+    }
+    const missing = document.getElementById("photo-missing");
+    const view = document.getElementById("photo-view");
+    if (missing && view) {
+      view.hidden = true;
+      missing.hidden = false;
+      missing.textContent = "Les photos sont momentanément indisponibles.";
     }
   });

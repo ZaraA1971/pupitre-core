@@ -124,12 +124,42 @@ button { font: inherit; }
   object-fit: cover;
   background: #f3f3f3;
 }
+.card-link { display: block; color: inherit; }
 .card figcaption {
   margin-top: 10px;
   font-size: 12px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--muted);
+}
+.photo-back {
+  margin: 0 0 22px;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.photo-back a:hover { color: var(--ink); }
+.photo-view {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.photo-view img {
+  max-width: 100%;
+  max-height: calc(100vh - 220px);
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+.photo-view figcaption {
+  margin-top: 16px;
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  text-align: center;
 }
 .prose {
   max-width: 640px;
@@ -247,6 +277,12 @@ body.home .site-footer { display: none; }
 }
 .hero-hit--prev { left: 0; }
 .hero-hit--next { right: 0; }
+.hero-hit--open {
+  left: 18%;
+  right: 18%;
+  width: auto;
+  cursor: pointer;
+}
 .hero.is-pending .hero-caption { visibility: hidden; }
 
 @media (max-width: 800px) {
