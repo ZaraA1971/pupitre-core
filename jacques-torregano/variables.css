@@ -71,7 +71,7 @@
   --home-list-size: 13px;
   --home-list-line: 1.35;
   --home-list-item-gap: 10px;
-  --home-list-color: #868686;
+  --home-list-color: var(--muted);
 
   /* Couleurs et mesures de l’atelier */
   --atelier-bg: #f7f7f5;

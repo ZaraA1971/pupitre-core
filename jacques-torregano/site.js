@@ -361,7 +361,14 @@ function startCarousel(photos) {
       const height = Math.round(img.getBoundingClientRect().height);
       if (height > 0) {
         document.documentElement.style.setProperty("--hero-photo-shown-height", `${height}px`);
+        return;
       }
+      window.requestAnimationFrame(() => {
+        const later = Math.round(img.getBoundingClientRect().height);
+        if (later > 0) {
+          document.documentElement.style.setProperty("--hero-photo-shown-height", `${later}px`);
+        }
+      });
     };
     if (img.complete && img.naturalHeight) apply();
     else img.addEventListener("load", apply, { once: true });
