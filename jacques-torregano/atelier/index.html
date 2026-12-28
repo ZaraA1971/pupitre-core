@@ -6,9 +6,9 @@
   <meta name="robots" content="noindex">
   <title>Atelier — Jacques Torregano</title>
   <link rel="stylesheet" href="/fonts.css?v=20261228-20">
-  <link rel="stylesheet" href="/variables.css?v=20261228-20">
+  <link rel="stylesheet" href="/variables.css?v=20261228-21">
   <link rel="stylesheet" href="/style.css?v=20261228-20">
-  <link rel="stylesheet" href="/atelier/atelier.css?v=20261228-16">
+  <link rel="stylesheet" href="/atelier/atelier.css?v=20261228-21">
 </head>
 <body class="atelier-body">
   <header class="site-header">
@@ -23,7 +23,7 @@
   </header>
   <main class="page atelier-page">
     <h1>Atelier</h1>
-    <p class="prose">Déposez des photos, corrigez les légendes, choisissez la taille sur la page de catégorie, cochez Publiée et Diaporama, puis rangez l’ordre d’affichage. Un mot-clé commun crée une page reportage : l’image hero s’affiche en grand, les autres photos du même mot-clé forment la grille. La bibliothèque s’affiche par pages. Le site public ne montre que les photos publiées.</p>
+    <p class="prose">Déposez des photos, corrigez les légendes, choisissez la taille sur la page de catégorie, cochez Publiée et Diaporama, puis rangez l’ordre d’affichage. Un mot-clé commun crée une page reportage : l’image hero s’affiche en grand, les autres photos du même mot-clé forment la grille. La recherche retrouve une photo par titre, légende, lieu, pays, année ou mot-clé. La bibliothèque s’affiche par pages. Le site public ne montre que les photos publiées.</p>
 
     <form class="atelier-form" id="photo-form">
       <label>Photos
@@ -54,6 +54,16 @@
           <option value="reportage">Reportages</option>
         </select>
       </label>
+      <label class="library-search">Recherche
+        <input
+          id="filter-search"
+          type="search"
+          enterkeyhint="search"
+          autocomplete="off"
+          spellcheck="false"
+          placeholder="Titre, légende, lieu, pays, mot-clé…"
+        >
+      </label>
       <p id="count"></p>
     </div>
     <nav class="library-pagination library-pagination--top" data-library-pager aria-label="Pagination de la bibliothèque (haut)" hidden>
@@ -68,6 +78,6 @@
       <button class="page-next" type="button" data-page-next>Suivant</button>
     </nav>
   </main>
-  <script src="/atelier/atelier.js?v=20261228-16" defer></script>
+  <script src="/atelier/atelier.js?v=20261228-21" defer></script>
 </body>
 </html>
