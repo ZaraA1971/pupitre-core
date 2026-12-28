@@ -7,7 +7,12 @@ import {
   assertProdRefreshAllowed,
   assertFeedHttpAllowed,
 } from '../src/config.mjs';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { sqlNowInZone } from '../src/rss-lock.mjs';
+
+const here = path.dirname(fileURLToPath(import.meta.url));
 
 describe('prod refresh config gates', () => {
   const base = {
@@ -46,6 +51,15 @@ describe('prod refresh config gates', () => {
     );
     const cfg = loadConfig({ ...base, DASH_DB_NAME: 'dash_disposable' });
     assert.throws(() => assertProdRefreshAllowed(cfg), /admin_dash/);
+  });
+
+  it('does not push RSS news to Vigie', () => {
+    const src = readFileSync(
+      path.resolve(here, '../scripts/refresh-prod.mjs'),
+      'utf8'
+    );
+    assert.match(src, /disableExternal:\s*true/);
+    assert.doesNotMatch(src, /createLocalVigiePush/);
   });
 
   it('formats Paris SQL timestamps', () => {
