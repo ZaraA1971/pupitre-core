@@ -168,6 +168,7 @@ button { font: inherit; }
 .reportage-viewer {
   position: relative;
   margin: 0 0 42px;
+  scroll-margin-top: calc(var(--header-h) + 12px);
 }
 .reportage-viewer img { cursor: default; }
 .viewer-hit {

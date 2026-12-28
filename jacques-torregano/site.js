@@ -231,7 +231,7 @@ function renderReportagePage(data) {
   viewer.classList.toggle("is-single", photos.length < 2);
 
   let index = Math.max(0, photos.findIndex((photo) => photo.id === (group.hero && group.hero.id)));
-  const show = (next) => {
+  const show = (next, reveal) => {
     index = (next + photos.length) % photos.length;
     const photo = photos[index];
     image.src = assetUrl(photo.image);
@@ -267,20 +267,21 @@ function renderReportagePage(data) {
       button.append(frame, figcaption);
       button.addEventListener("click", () => {
         const picked = photos.findIndex((photoItem) => photoItem.id === item.id);
-        if (picked >= 0) show(picked);
+        if (picked >= 0) show(picked, true);
       });
       figure.append(button);
       grid.append(figure);
     });
+    if (reveal) viewer.scrollIntoView({ block: "start", behavior: "smooth" });
   };
 
-  viewer.querySelector(".viewer-hit--prev")?.addEventListener("click", () => show(index - 1));
-  viewer.querySelector(".viewer-hit--next")?.addEventListener("click", () => show(index + 1));
+  viewer.querySelector(".viewer-hit--prev")?.addEventListener("click", () => show(index - 1, true));
+  viewer.querySelector(".viewer-hit--next")?.addEventListener("click", () => show(index + 1, true));
   window.addEventListener("keydown", (event) => {
-    if (event.key === "ArrowRight") show(index + 1);
-    if (event.key === "ArrowLeft") show(index - 1);
+    if (event.key === "ArrowRight") show(index + 1, true);
+    if (event.key === "ArrowLeft") show(index - 1, true);
   });
-  show(index);
+  show(index, false);
 }
 
 function startCarousel(photos) {
