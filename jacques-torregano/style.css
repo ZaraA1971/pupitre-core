@@ -246,6 +246,8 @@ body.home .site-footer { display: none; }
   display: flex;
   align-items: center;
   justify-content: center;
+  padding-right: calc(var(--home-list-width) + var(--home-list-gap) + var(--pad));
+  padding-left: var(--pad);
   opacity: 0;
   transform: translate3d(-100%, 0, 0);
   pointer-events: none;
@@ -279,7 +281,7 @@ body.home .site-footer { display: none; }
   }
 }
 .hero-slide img {
-  max-width: var(--hero-photo-max-width);
+  max-width: min(var(--hero-photo-max-width), 100%);
   max-height: var(--hero-photo-max-height);
   width: auto;
   height: auto;
@@ -292,7 +294,7 @@ body.home .site-footer { display: none; }
 .hero-caption {
   position: absolute;
   left: 0;
-  right: 0;
+  right: calc(var(--home-list-width) + var(--home-list-gap) + var(--pad));
   bottom: var(--hero-caption-bottom);
   margin: 0;
   text-align: center;
@@ -302,6 +304,33 @@ body.home .site-footer { display: none; }
   padding: 0 24px;
   z-index: 6;
 }
+.home-reportages {
+  position: absolute;
+  top: 50%;
+  right: var(--pad);
+  z-index: 8;
+  width: var(--home-list-width);
+  max-height: var(--hero-photo-max-height);
+  overflow: auto;
+  transform: translateY(-50%);
+}
+.home-reportages ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.home-reportages li + li { margin-top: var(--home-list-item-gap); }
+.home-reportages a {
+  display: block;
+  font-family: var(--font);
+  font-size: var(--home-list-size);
+  line-height: var(--home-list-line);
+  letter-spacing: var(--nav-tracking);
+  text-transform: uppercase;
+  color: var(--red);
+}
+.home-reportages a:hover,
+.home-reportages a:focus-visible { color: var(--white); }
 .hero-hit {
   position: absolute;
   top: 0;
@@ -365,5 +394,25 @@ body.home .site-footer { display: none; }
   .site-header.is-open .nav-toggle span::after {
     top: 0;
     transform: rotate(-45deg);
+  }
+  body.home .hero-slide {
+    align-items: flex-start;
+    padding-top: calc(var(--header-h) + 18px);
+    padding-right: var(--pad);
+    padding-left: var(--pad);
+  }
+  body.home .hero-caption {
+    right: 0;
+    bottom: auto;
+    top: calc(var(--header-h) + 18px + var(--hero-photo-max-height) + 12px);
+  }
+  .home-reportages {
+    top: auto;
+    right: var(--pad);
+    left: var(--pad);
+    bottom: 24px;
+    width: auto;
+    max-height: 28vh;
+    transform: none;
   }
 }

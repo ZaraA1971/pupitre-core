@@ -284,6 +284,34 @@ function renderReportagePage(data) {
   show(index, false);
 }
 
+function renderHomeReportages(data) {
+  const nav = document.getElementById("home-reportages");
+  const list = nav && nav.querySelector("ul");
+  if (!nav || !list) return;
+  const groups = data.reportageGroups || [];
+  const grouped = new Set();
+  groups.forEach((group) => (group.photos || []).forEach((photo) => grouped.add(photo.id)));
+  const loose = (data.reportages || []).filter((photo) => !grouped.has(photo.id));
+  const items = [];
+  groups.forEach((group) => {
+    if (!group.keyword || !group.slug) return;
+    items.push({ href: reportageHref(group.slug), label: group.keyword });
+  });
+  loose.forEach((photo) => {
+    items.push({ href: photoHref(photo), label: photo.title || captionOf(photo) || "Reportage" });
+  });
+  list.replaceChildren();
+  items.forEach((item) => {
+    const li = document.createElement("li");
+    const link = document.createElement("a");
+    link.href = item.href;
+    link.textContent = item.label;
+    li.append(link);
+    list.append(li);
+  });
+  nav.hidden = items.length === 0;
+}
+
 function startCarousel(photos) {
   const hero = document.querySelector(".hero");
   const stage = document.querySelector(".hero-stage");
@@ -406,7 +434,10 @@ function startCarousel(photos) {
 const page = document.body.dataset.page;
 loadLibrary()
   .then((data) => {
-    if (page === "home") startCarousel(data.carousel && data.carousel.length ? data.carousel : data.photos);
+    if (page === "home") {
+      startCarousel(data.carousel && data.carousel.length ? data.carousel : data.photos);
+      renderHomeReportages(data);
+    }
     if (page === "portraits") renderGrid(document.getElementById("grid"), data.portraits || []);
     if (page === "reportages") renderReportageIndex(document.getElementById("grid"), data);
     if (page === "reportage") renderReportagePage(data);
@@ -415,6 +446,8 @@ loadLibrary()
   .catch(() => {
     const caption = document.querySelector(".hero-caption");
     if (caption) caption.textContent = "Les photos sont momentanément indisponibles.";
+    const homeReportages = document.getElementById("home-reportages");
+    if (homeReportages) homeReportages.hidden = true;
     const grid = document.getElementById("grid");
     if (grid) {
       grid.replaceChildren();
