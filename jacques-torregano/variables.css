@@ -1,0 +1,113 @@
+/* Réglages du site Jacques Torregano.
+   Modifier une valeur ici change le site entier.
+   Les autres fichiers de style lisent ces variables. */
+
+:root {
+  /* Couleurs du site public */
+  --black: #000000;
+  --panel: #191919;
+  --red: #7d1714;
+  --white: #ffffff;
+  --ink: #ffffff;
+  --muted: #868686;
+  --line: #434343;
+  --panel-overlay: rgba(25, 25, 25, 0.94);
+
+  /* Typographie */
+  --font: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --wordmark-size: 36px;
+  --wordmark-weight: 700;
+  --nav-size: 13px;
+  --nav-tracking: 0.08em;
+  --title-size: 15px;
+  --caption-size: 12px;
+  --prose-size: 17px;
+  --prose-width: 640px;
+  --contact-size: 18px;
+  --footer-size: 13px;
+  --hero-caption-size: 15px;
+
+  /* Espacements et en-tête */
+  --header-h: 78px;
+  --pad: 45px;
+  --page-pad-top: 28px;
+  --page-pad-bottom: 80px;
+  --nav-gap: 22px;
+  --footer-pad-top: 24px;
+  --footer-pad-bottom: 40px;
+
+  /* Grille des pages de catégorie */
+  --grid-gap-row: 42px;
+  --grid-gap-col: 2.2%;
+  --grid-default: 30%;
+  --grid-port: 14%;
+  --grid-port3: 16%;
+  --grid-squa: 20%;
+  --grid-land: 30%;
+  --grid-land2: 46%;
+  --card-caption-gap: 10px;
+
+  /* Grille des pages reportage.
+     2 / 3 = deux tiers de la grille des catégories.
+     Pour agrandir ou réduire toute la grille reportage, changer seulement cette valeur. */
+  --reportage-scale: calc(2 / 3);
+
+  /* Visionneuse photo et reportage */
+  --photo-max-height: calc(100vh - 220px);
+  --viewer-gap: 42px;
+  --viewer-hit-width: 18%;
+
+  /* Carrousel d’accueil */
+  --hero-photo-max-width: min(75vw, 1200px);
+  --hero-photo-max-height: 84vh;
+  --hero-slide-in: 1s;
+  --hero-fade-out: 0.7s;
+  --hero-caption-bottom: 28px;
+
+  /* Couleurs et mesures de l’atelier */
+  --atelier-bg: #f7f7f5;
+  --atelier-ink: #1a1a1a;
+  --atelier-muted: #666666;
+  --atelier-title: #6b6b6b;
+  --atelier-prose: #333333;
+  --atelier-footer: #999999;
+  --atelier-label: #444444;
+  --atelier-line: #cccccc;
+  --atelier-card: #ffffff;
+  --atelier-card-line: #e4e4e0;
+  --atelier-button: #111111;
+  --atelier-button-text: #ffffff;
+  --atelier-quiet: #666666;
+  --atelier-idle: #c8c8c4;
+  --atelier-idle-text: #666666;
+  --atelier-valid: #1f7a3a;
+  --atelier-thumb-bg: #111111;
+  --atelier-wordmark-size: 22px;
+  --atelier-header-h: 60px;
+  --atelier-width: 1100px;
+  --atelier-thumb-w: 160px;
+  --atelier-thumb-h: 120px;
+}
+
+@media (max-width: 800px) {
+  :root {
+    --pad: 20px;
+    --header-h: 64px;
+    --wordmark-size: 26px;
+    --grid-gap-row: 28px;
+    --grid-gap-col: 3%;
+    --grid-port: 47%;
+    --grid-port3: 47%;
+    --grid-squa: 47%;
+    --grid-land: 100%;
+    --grid-land2: 100%;
+    --hero-photo-max-width: 88vw;
+    --hero-photo-max-height: 72vh;
+  }
+}
+
+@media (max-width: 520px) {
+  :root {
+    --grid-squa: 100%;
+  }
+}
