@@ -356,19 +356,23 @@ function startCarousel(photos) {
 
   const openLink = document.querySelector(".hero-hit--open");
 
-  function syncPhotoHeight(img) {
+  function syncPhotoHeight(img, attempt) {
+    const tries = attempt || 0;
     const apply = () => {
-      const height = Math.round(img.getBoundingClientRect().height);
-      if (height > 0) {
-        document.documentElement.style.setProperty("--hero-photo-shown-height", `${height}px`);
+      const heroBox = hero.getBoundingClientRect();
+      const photoBox = img.getBoundingClientRect();
+      const photoBottom = Math.round(photoBox.bottom - heroBox.top);
+      if (photoBottom > 0 && photoBox.height > 0) {
+        document.documentElement.style.setProperty("--hero-photo-bottom", `${photoBottom}px`);
+        window.requestAnimationFrame(() => {
+          const captionBottom = Math.round(caption.getBoundingClientRect().bottom - hero.getBoundingClientRect().top);
+          if (captionBottom > 0) {
+            document.documentElement.style.setProperty("--hero-caption-end", `${captionBottom}px`);
+          }
+        });
         return;
       }
-      window.requestAnimationFrame(() => {
-        const later = Math.round(img.getBoundingClientRect().height);
-        if (later > 0) {
-          document.documentElement.style.setProperty("--hero-photo-shown-height", `${later}px`);
-        }
-      });
+      if (tries < 8) window.requestAnimationFrame(() => syncPhotoHeight(img, tries + 1));
     };
     if (img.complete && img.naturalHeight) apply();
     else img.addEventListener("load", apply, { once: true });

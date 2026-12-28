@@ -413,10 +413,10 @@ body.home .hero-hit--open {
     left: 0;
     right: 0;
     bottom: auto;
-    top: calc(var(--header-h) + 12px + var(--hero-photo-shown-height) + 14px);
+    top: calc(var(--hero-photo-bottom) + 16px);
   }
   .home-reportages {
-    top: calc(var(--header-h) + 12px + var(--hero-photo-shown-height) + 56px);
+    top: calc(var(--hero-caption-end) + 18px);
     right: var(--pad);
     left: var(--pad);
     bottom: 16px;
