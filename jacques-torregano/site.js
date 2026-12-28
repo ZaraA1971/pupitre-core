@@ -163,7 +163,7 @@ function renderReportageIndex(target, data) {
   groups.forEach((group) => (group.photos || []).forEach((photo) => grouped.add(photo.id)));
   const loose = (data.reportages || [])
     .filter((photo) => !grouped.has(photo.id))
-    .sort((a, b) => byFrenchName(a.title || a.caption, b.title || b.caption));
+    .sort((a, b) => byFrenchName(captionOf(a) || a.title, captionOf(b) || b.title));
   target.replaceChildren();
   if (!groups.length && !loose.length) {
     const empty = document.createElement("p");
