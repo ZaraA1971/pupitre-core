@@ -35,6 +35,7 @@ export const META_MAX = {
   title: 500,
   caption: 800,
   place: 200,
+  country: 100,
   year: 40,
   note: 4000,
   alt: 500,

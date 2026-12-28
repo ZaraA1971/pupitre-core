@@ -1,9 +1,9 @@
 [
   {
     "id": "ajout-lviv-ukraine-1989",
-    "title": "Lviv, Ukraine, 1989",
-    "caption": "Lviv, Ukraine, 1989",
-    "place": "Lviv, Ukraine",
+    "title": "Passants sous un portrait de Lénine",
+    "caption": "Passants sous un portrait de Lénine",
+    "place": "Lviv",
     "year": "1989",
     "series": "reportage",
     "source_file": "01 Lviv Ukraine 1989.jpg",
@@ -12,14 +12,17 @@
     "preview": "preview/01.jpg",
     "order": 10,
     "carousel": true,
-    "layout": "land2"
+    "layout": "land2",
+    "country": "Ukraine",
+    "keyword": "Ukraine",
+    "hero": true
   },
   {
     "id": "ajout-gondar-messe",
-    "title": "Messe, Gondar",
-    "caption": "Messe, Gondar",
+    "title": "Messe de l’Épiphanie",
+    "caption": "Fidèles à la messe de l’Épiphanie",
     "place": "Gondar",
-    "year": "",
+    "year": "1991",
     "series": "reportage",
     "source_file": "001Gondar messe 48.jpg",
     "detail": "originals/001Gondar messe 48.jpg",
@@ -27,12 +30,15 @@
     "preview": "preview/02.jpg",
     "order": 20,
     "carousel": true,
-    "layout": "land"
+    "layout": "land",
+    "country": "Éthiopie",
+    "keyword": "Éthiopie",
+    "hero": true
   },
   {
     "id": "ajout-moscou-1991",
-    "title": "Moscou, 1991",
-    "caption": "Moscou, 1991",
+    "title": "Statue abattue de Dzerjinski",
+    "caption": "Enfant près de la statue abattue de Dzerjinski",
     "place": "Moscou",
     "year": "1991",
     "series": "reportage",
@@ -42,13 +48,16 @@
     "preview": "preview/03.jpg",
     "order": 30,
     "carousel": true,
-    "layout": "land"
+    "layout": "land",
+    "country": "Russie",
+    "keyword": "Moscou",
+    "hero": true
   },
   {
     "id": "ajout-chiapas-1998",
-    "title": "Guérilla zapatiste, Chiapas, Mexique, 1998",
-    "caption": "Guérilla zapatiste, Chiapas, Mexique, 1998",
-    "place": "Chiapas, Mexique",
+    "title": "Guérilla zapatiste",
+    "caption": "Combattant zapatiste et jeunes filles en costume traditionnel",
+    "place": "Chiapas",
     "year": "1998",
     "series": "reportage",
     "source_file": "05 Guerilla Zapatiste Chiapas  Mexique 1998.jpg",
@@ -57,13 +66,16 @@
     "preview": "preview/04.jpg",
     "order": 40,
     "carousel": true,
-    "layout": "land2"
+    "layout": "land2",
+    "country": "Mexique",
+    "keyword": "Guérilla",
+    "hero": false
   },
   {
     "id": "ajout-guatemala-1998",
-    "title": "Guérilla marxiste, Guatemala, 1998",
-    "caption": "Guérilla marxiste, Guatemala, 1998",
-    "place": "Guatemala",
+    "title": "Guérillera marxiste",
+    "caption": "Guérillera marxiste avec un enfant",
+    "place": "",
     "year": "1998",
     "series": "reportage",
     "source_file": "06 Guerilla marxiste Guatemala 1998.jpg",
@@ -72,12 +84,15 @@
     "preview": "preview/05.jpg",
     "order": 50,
     "carousel": true,
-    "layout": "land"
+    "layout": "land",
+    "country": "Guatemala",
+    "keyword": "Guérilla",
+    "hero": true
   },
   {
     "id": "ajout-hebron-1996",
-    "title": "Hébron, 1996",
-    "caption": "Hébron, 1996",
+    "title": "Enfants dans la rue",
+    "caption": "Jeunes Palestiniens dans une rue commerçante",
     "place": "Hébron",
     "year": "1996",
     "series": "reportage",
@@ -87,12 +102,15 @@
     "preview": "preview/06.jpg",
     "order": 60,
     "carousel": true,
-    "layout": "land"
+    "layout": "land",
+    "country": "Palestine",
+    "keyword": "Hébron",
+    "hero": true
   },
   {
     "id": "ajout-bucarest-1989",
-    "title": "Chute de Ceausescu, Bucarest, 1989",
-    "caption": "Chute de Ceausescu, Bucarest, 1989",
+    "title": "Veillée pendant la révolution",
+    "caption": "Famille en veillée auprès d’un mort de la révolution",
     "place": "Bucarest",
     "year": "1989",
     "series": "reportage",
@@ -102,13 +120,16 @@
     "preview": "preview/07.jpg",
     "order": 70,
     "carousel": true,
-    "layout": "land2"
+    "layout": "land2",
+    "country": "Roumanie",
+    "keyword": "Roumanie",
+    "hero": true
   },
   {
     "id": "ajout-ndjamena-2004",
-    "title": "Fête de l’Aïd, près de N’Djamena, Tchad, 2004",
-    "caption": "Fête de l’Aïd, près de N’Djamena, Tchad, 2004",
-    "place": "N’Djamena, Tchad",
+    "title": "Fête de l’Aïd",
+    "caption": "Sacrifice de l’Aïd près d’un mur de terre",
+    "place": "N’Djamena",
     "year": "2004",
     "series": "reportage",
     "source_file": "09 Fête de l'Aid  Pres de Djamena Tchad 2004.jpg",
@@ -117,12 +138,15 @@
     "preview": "preview/08.jpg",
     "order": 80,
     "carousel": true,
-    "layout": "land"
+    "layout": "land",
+    "country": "Tchad",
+    "keyword": "Tchad",
+    "hero": true
   },
   {
     "id": "ajout-mazar-exercice-2001",
-    "title": "Exercice de l’armée de Dostom, Mazar-e-Charif, 2001",
-    "caption": "Exercice de l’armée de Dostom, Mazar-e-Charif, 2001",
+    "title": "Exercice de l’armée de Dostom",
+    "caption": "Troupes à l’exercice devant des chars",
     "place": "Mazar-e-Charif",
     "year": "2001",
     "series": "reportage",
@@ -132,13 +156,16 @@
     "preview": "preview/09.jpg",
     "order": 90,
     "carousel": true,
-    "layout": "land"
+    "layout": "land",
+    "country": "Afghanistan",
+    "keyword": "Mazar-e-Charif",
+    "hero": true
   },
   {
     "id": "ajout-mazar-troupe-2001",
-    "title": "Troupe, Mazar-e-Charif, Afghanistan, 2001",
-    "caption": "Troupe, Mazar-e-Charif, Afghanistan, 2001",
-    "place": "Mazar-e-Charif, Afghanistan",
+    "title": "Troupe du général Dostom",
+    "caption": "Combattants de l’armée du général Dostom",
+    "place": "Mazar-e-Charif",
     "year": "2001",
     "series": "reportage",
     "source_file": "12 Troupe Mazar e Sharif Afghanistan 2001.jpg",
@@ -147,6 +174,9 @@
     "preview": "preview/10.jpg",
     "order": 100,
     "carousel": true,
-    "layout": "land2"
+    "layout": "land2",
+    "country": "Afghanistan",
+    "keyword": "Mazar-e-Charif",
+    "hero": false
   }
 ]

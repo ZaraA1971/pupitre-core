@@ -11,6 +11,7 @@ const filterSeries = document.getElementById("filter-series");
 const defaultExposed = document.getElementById("default-exposed");
 const defaultCarousel = document.getElementById("default-carousel");
 const defaultKeyword = document.getElementById("default-keyword");
+const defaultCountry = document.getElementById("default-country");
 
 let photos = [];
 
@@ -66,6 +67,7 @@ function textValues(edit) {
     title: edit.title.value,
     caption: edit.caption.value,
     place: edit.place.value,
+    country: edit.country.value,
     year: edit.year.value,
     keyword: edit.keyword.value,
   };
@@ -76,6 +78,7 @@ function textsChanged(edit, saved) {
   return current.title !== saved.title
     || current.caption !== saved.caption
     || current.place !== saved.place
+    || current.country !== saved.country
     || current.year !== saved.year
     || current.keyword !== saved.keyword;
 }
@@ -164,6 +167,7 @@ function render() {
       <label>Titre<input name="title" value=""></label>
       <label>Légende<input name="caption" value=""></label>
       <label>Lieu<input name="place" value=""></label>
+      <label>Pays<input name="country" value=""></label>
       <label>Année<input name="year" value=""></label>
       <label>Mot-clé<input name="keyword" value=""></label>
       <fieldset class="series-picks">
@@ -194,6 +198,7 @@ function render() {
     edit.title.value = photo.title || "";
     edit.caption.value = photo.caption || "";
     edit.place.value = photo.place || "";
+    edit.country.value = photo.country || "";
     edit.year.value = photo.year || "";
     edit.keyword.value = photo.keyword || "";
     edit.querySelectorAll('input[name="series"]').forEach((box) => {
@@ -209,6 +214,7 @@ function render() {
       title: photo.title || "",
       caption: photo.caption || "",
       place: photo.place || "",
+      country: photo.country || "",
       year: photo.year || "",
       keyword: photo.keyword || "",
     };
@@ -237,7 +243,7 @@ function render() {
     });
     setValidateButton(saveBtn, "idle");
     edit.addEventListener("input", (event) => {
-      if (event.target && event.target.matches("input[name='title'], input[name='caption'], input[name='place'], input[name='year'], input[name='keyword']")) {
+      if (event.target && event.target.matches("input[name='title'], input[name='caption'], input[name='place'], input[name='country'], input[name='year'], input[name='keyword']")) {
         syncTextButton();
       }
     });
@@ -300,6 +306,7 @@ function render() {
             title: updated.title || "",
             caption: updated.caption || "",
             place: updated.place || "",
+            country: updated.country || "",
             year: updated.year || "",
             keyword: updated.keyword || "",
           };
@@ -313,6 +320,7 @@ function render() {
           edit.title.value = savedTexts.title;
           edit.caption.value = savedTexts.caption;
           edit.place.value = savedTexts.place;
+          edit.country.value = savedTexts.country;
           edit.year.value = savedTexts.year;
           edit.keyword.value = savedTexts.keyword;
           render();
@@ -394,6 +402,7 @@ form.addEventListener("submit", async (event) => {
       body.set("carousel", defaultCarousel.checked ? "1" : "0");
       body.set("layout", "auto");
       body.set("keyword", defaultKeyword ? defaultKeyword.value : "");
+      body.set("country", defaultCountry ? defaultCountry.value : "");
       body.set("source_file", file.name);
       body.set("detail", detail, file.name.replace(/\.[^.]+$/, ".jpg"));
       body.set("web", web, "web.jpg");

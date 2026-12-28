@@ -1,7 +1,7 @@
 import { ASSET_RE, ID_RE } from "./limits.js";
 
 const SELECT_COLS =
-  "id, title, caption, place, year, series, note, source_file, alt, image, web, preview, created_at, updated_at, exposed, carousel, sort_order, layout, keyword, hero";
+  "id, title, caption, place, country, year, series, note, source_file, alt, image, web, preview, created_at, updated_at, exposed, carousel, sort_order, layout, keyword, hero";
 
 export function stampNow() {
   return new Date().toISOString().slice(0, 19).replace("T", " ");
@@ -11,12 +11,14 @@ export function photoCaption(photo) {
   const caption = String(photo.caption || "").trim();
   const title = String(photo.title || "").trim();
   const place = String(photo.place || "").trim();
+  const country = String(photo.country || "").trim();
   const year = String(photo.year || "").trim();
   const base = caption || title;
   const bits = [base];
-  const haystack = base.toLowerCase();
-  if (place && !haystack.includes(place.toLowerCase())) bits.push(place);
-  if (year && !base.includes(year)) bits.push(year);
+  const already = () => bits.join(", ").toLowerCase();
+  if (place && !already().includes(place.toLowerCase())) bits.push(place);
+  if (country && !already().includes(country.toLowerCase())) bits.push(country);
+  if (year && !already().includes(year.toLowerCase())) bits.push(year);
   return bits.filter(Boolean).join(", ");
 }
 
@@ -26,6 +28,7 @@ export function rowToPhoto(row) {
     title: row.title || "",
     caption: row.caption || "",
     place: row.place || "",
+    country: row.country || "",
     year: row.year || "",
     series: row.series === "portrait" ? "portrait" : "reportage",
     note: row.note || "",
@@ -83,6 +86,7 @@ export async function ensureSchema(db) {
         title TEXT NOT NULL DEFAULT '',
         caption TEXT NOT NULL DEFAULT '',
         place TEXT NOT NULL DEFAULT '',
+        country TEXT NOT NULL DEFAULT '',
         year TEXT NOT NULL DEFAULT '',
         series TEXT NOT NULL DEFAULT 'reportage',
         note TEXT NOT NULL DEFAULT '',
@@ -114,6 +118,9 @@ export async function ensureSchema(db) {
   }
   if (!columns.has("hero")) {
     await db.prepare("ALTER TABLE photos ADD COLUMN hero INTEGER NOT NULL DEFAULT 0").run();
+  }
+  if (!columns.has("country")) {
+    await db.prepare("ALTER TABLE photos ADD COLUMN country TEXT NOT NULL DEFAULT ''").run();
   }
 }
 
@@ -160,16 +167,17 @@ export async function insertPhoto(db, photo) {
   await db
     .prepare(
       `INSERT INTO photos (
-        id, title, caption, place, year, series, note, source_file, alt,
+        id, title, caption, place, country, year, series, note, source_file, alt,
         image, web, preview, detail_ctype, preview_ctype,
         exposed, carousel, sort_order, layout, keyword, hero, created_at, updated_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
     )
     .bind(
       photo.id,
       photo.title || "",
       photo.caption || "",
       photo.place || "",
+      photo.country || "",
       photo.year || "",
       photo.series === "portrait" ? "portrait" : "reportage",
       photo.note || "",
@@ -204,6 +212,7 @@ export async function updatePhotoMeta(db, id, patch) {
     title: patch.title !== undefined ? patch.title : current.title,
     caption: patch.caption !== undefined ? patch.caption : current.caption,
     place: patch.place !== undefined ? patch.place : current.place,
+    country: patch.country !== undefined ? patch.country : current.country,
     year: patch.year !== undefined ? patch.year : current.year,
     series: patch.series !== undefined ? patch.series : current.series,
     note: patch.note !== undefined ? patch.note : current.note,
@@ -217,7 +226,7 @@ export async function updatePhotoMeta(db, id, patch) {
   await db
     .prepare(
       `UPDATE photos SET
-        title = ?, caption = ?, place = ?, year = ?, series = ?, note = ?, alt = ?,
+        title = ?, caption = ?, place = ?, country = ?, year = ?, series = ?, note = ?, alt = ?,
         exposed = ?, carousel = ?, layout = ?, keyword = ?, hero = ?, updated_at = ?
       WHERE id = ?`
     )
@@ -225,6 +234,7 @@ export async function updatePhotoMeta(db, id, patch) {
       next.title,
       next.caption,
       next.place,
+      next.country,
       next.year,
       next.series === "portrait" ? "portrait" : "reportage",
       next.note,

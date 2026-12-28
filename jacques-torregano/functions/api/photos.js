@@ -25,6 +25,7 @@ function publicPhoto(photo) {
     title: photo.title,
     caption: photoCaption(photo),
     place: photo.place,
+    country: photo.country || "",
     year: photo.year,
     series: photo.series,
     alt: photo.alt || photo.title,
