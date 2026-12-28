@@ -63,6 +63,8 @@ export async function onRequestPatch(context) {
   if (body.year !== undefined) patch.year = clean(body.year, META_MAX.year);
   if (body.note !== undefined) patch.note = cleanMultiline(body.note, META_MAX.note);
   if (body.alt !== undefined) patch.alt = clean(body.alt, META_MAX.alt);
+  if (body.keyword !== undefined) patch.keyword = clean(body.keyword, META_MAX.keyword);
+  if (body.hero !== undefined) patch.hero = !!body.hero;
   if (body.series !== undefined) {
     const series = clean(body.series, 40);
     if (!ALLOWED_SERIES.has(series)) {

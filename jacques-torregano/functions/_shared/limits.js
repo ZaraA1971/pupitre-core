@@ -39,6 +39,7 @@ export const META_MAX = {
   note: 4000,
   alt: 500,
   source_file: 300,
+  keyword: 80,
 };
 
 export function clean(value, limit) {

@@ -43,6 +43,14 @@ function photoHref(photo) {
   return `/photo/?id=${encodeURIComponent(photo.id)}`;
 }
 
+function reportageHref(slug) {
+  return `/reportage/?mot=${encodeURIComponent(slug)}`;
+}
+
+function keywordKey(value) {
+  return String(value || "").trim().toLowerCase();
+}
+
 function renderGrid(target, photos) {
   if (!target) return;
   target.replaceChildren();
@@ -53,6 +61,75 @@ function renderGrid(target, photos) {
     target.append(empty);
     return;
   }
+  for (const photo of photos) {
+    const figure = document.createElement("figure");
+    figure.className = "card";
+    const chosen = LAYOUTS.has(photo.layout) ? photo.layout : "";
+    applyLayout(figure, chosen || "land");
+    const link = document.createElement("a");
+    link.className = "card-link";
+    link.href = photoHref(photo);
+    const frame = document.createElement("div");
+    frame.className = "frame";
+    const img = document.createElement("img");
+    img.src = assetUrl(photo.image);
+    img.alt = photo.alt || photo.title || "";
+    img.loading = "lazy";
+    const setAuto = () => {
+      if (!chosen && img.naturalWidth && img.naturalHeight) {
+        applyLayout(figure, layoutFromRatio(img.naturalWidth / img.naturalHeight));
+      }
+    };
+    img.addEventListener("load", setAuto);
+    if (img.complete) setAuto();
+    frame.append(img);
+    const caption = document.createElement("figcaption");
+    caption.textContent = captionOf(photo);
+    link.append(frame, caption);
+    figure.append(link);
+    target.append(figure);
+  }
+}
+
+function renderReportageIndex(target, data) {
+  if (!target) return;
+  const groups = data.reportageGroups || [];
+  const grouped = new Set();
+  groups.forEach((group) => (group.photos || []).forEach((photo) => grouped.add(photo.id)));
+  const loose = (data.reportages || []).filter((photo) => !grouped.has(photo.id));
+  target.replaceChildren();
+  if (!groups.length && !loose.length) {
+    const empty = document.createElement("p");
+    empty.className = "prose";
+    empty.textContent = "Aucune photo publiée pour le moment.";
+    target.append(empty);
+    return;
+  }
+  groups.forEach((group) => {
+    const photo = group.hero || (group.photos || [])[0];
+    if (!photo) return;
+    const figure = document.createElement("figure");
+    figure.className = "card layout-land";
+    const link = document.createElement("a");
+    link.className = "card-link";
+    link.href = reportageHref(group.slug);
+    const frame = document.createElement("div");
+    frame.className = "frame";
+    const img = document.createElement("img");
+    img.src = assetUrl(photo.image);
+    img.alt = photo.alt || group.keyword || "";
+    img.loading = "lazy";
+    frame.append(img);
+    const caption = document.createElement("figcaption");
+    caption.textContent = group.keyword;
+    link.append(frame, caption);
+    figure.append(link);
+    target.append(figure);
+  });
+  if (loose.length) renderGridCards(target, loose);
+}
+
+function renderGridCards(target, photos) {
   for (const photo of photos) {
     const figure = document.createElement("figure");
     figure.className = "card";
@@ -100,8 +177,14 @@ function renderPhotoPage(photos) {
     document.title = "Photo introuvable — Jacques Torregano";
     return;
   }
-  const seriesHref = photo.series === "portrait" ? "/portraits/" : "/reportages/";
-  const seriesLabel = photo.series === "portrait" ? "Portraits" : "Reportages";
+  const seriesHref = photo.series === "portrait"
+    ? "/portraits/"
+    : photo.reportage
+      ? reportageHref(photo.reportage)
+      : "/reportages/";
+  const seriesLabel = photo.series === "portrait"
+    ? "Portraits"
+    : photo.keyword || "Reportages";
   if (back) {
     back.href = seriesHref;
     back.textContent = seriesLabel;
@@ -111,8 +194,94 @@ function renderPhotoPage(photos) {
   image.alt = photo.alt || photo.title || "";
   caption.textContent = captionOf(photo);
   document.title = `${photo.title || captionOf(photo) || "Photo"} — Jacques Torregano`;
-  const current = document.querySelector(`.site-nav a[href="${seriesHref}"]`);
+  const navHref = photo.series === "portrait" ? "/portraits/" : "/reportages/";
+  const current = document.querySelector(`.site-nav a[href="${navHref}"]`);
   if (current) current.setAttribute("aria-current", "page");
+}
+
+function findReportage(groups, mot) {
+  const wanted = String(mot || "").trim();
+  if (!wanted) return null;
+  const key = keywordKey(wanted);
+  return (groups || []).find((group) => group.slug === wanted || keywordKey(group.keyword) === key) || null;
+}
+
+function renderReportagePage(data) {
+  const params = new URLSearchParams(window.location.search);
+  const group = findReportage(data.reportageGroups || [], params.get("mot") || "");
+  const title = document.getElementById("reportage-title");
+  const viewer = document.getElementById("reportage-viewer");
+  const image = document.getElementById("reportage-image");
+  const caption = document.getElementById("reportage-caption");
+  const grid = document.getElementById("grid");
+  const missing = document.getElementById("reportage-missing");
+  const photos = group ? group.photos || [] : [];
+  if (!group || !photos.length || !viewer || !image || !caption || !grid) {
+    if (title) title.textContent = "Reportage";
+    if (viewer) viewer.hidden = true;
+    if (grid) grid.replaceChildren();
+    if (missing) missing.hidden = false;
+    document.title = "Reportage introuvable — Jacques Torregano";
+    return;
+  }
+  if (missing) missing.hidden = true;
+  title.textContent = group.keyword;
+  document.title = `${group.keyword} — Jacques Torregano`;
+  viewer.hidden = false;
+  viewer.classList.toggle("is-single", photos.length < 2);
+
+  let index = Math.max(0, photos.findIndex((photo) => photo.id === (group.hero && group.hero.id)));
+  const show = (next, reveal) => {
+    index = (next + photos.length) % photos.length;
+    const photo = photos[index];
+    image.src = assetUrl(photo.image);
+    image.alt = photo.alt || photo.title || "";
+    caption.textContent = captionOf(photo);
+    grid.replaceChildren();
+    const others = photos.filter((item) => item.id !== photo.id);
+    others.forEach((item) => {
+      const figure = document.createElement("figure");
+      figure.className = "card";
+      const chosen = LAYOUTS.has(item.layout) ? item.layout : "";
+      applyLayout(figure, chosen || "land");
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "card-link card-pick";
+      button.setAttribute("aria-label", `Voir ${captionOf(item)}`.trim());
+      const frame = document.createElement("div");
+      frame.className = "frame";
+      const img = document.createElement("img");
+      img.src = assetUrl(item.preview || item.image);
+      img.alt = item.alt || item.title || "";
+      img.loading = "lazy";
+      const setAuto = () => {
+        if (!chosen && img.naturalWidth && img.naturalHeight) {
+          applyLayout(figure, layoutFromRatio(img.naturalWidth / img.naturalHeight));
+        }
+      };
+      img.addEventListener("load", setAuto);
+      if (img.complete) setAuto();
+      frame.append(img);
+      const figcaption = document.createElement("figcaption");
+      figcaption.textContent = captionOf(item);
+      button.append(frame, figcaption);
+      button.addEventListener("click", () => {
+        const picked = photos.findIndex((photoItem) => photoItem.id === item.id);
+        if (picked >= 0) show(picked, true);
+      });
+      figure.append(button);
+      grid.append(figure);
+    });
+    if (reveal) viewer.scrollIntoView({ block: "start", behavior: "smooth" });
+  };
+
+  viewer.querySelector(".viewer-hit--prev")?.addEventListener("click", () => show(index - 1, true));
+  viewer.querySelector(".viewer-hit--next")?.addEventListener("click", () => show(index + 1, true));
+  window.addEventListener("keydown", (event) => {
+    if (event.key === "ArrowRight") show(index + 1, true);
+    if (event.key === "ArrowLeft") show(index - 1, true);
+  });
+  show(index, false);
 }
 
 function startCarousel(photos) {
@@ -239,7 +408,8 @@ loadLibrary()
   .then((data) => {
     if (page === "home") startCarousel(data.carousel && data.carousel.length ? data.carousel : data.photos);
     if (page === "portraits") renderGrid(document.getElementById("grid"), data.portraits || []);
-    if (page === "reportages") renderGrid(document.getElementById("grid"), data.reportages || []);
+    if (page === "reportages") renderReportageIndex(document.getElementById("grid"), data);
+    if (page === "reportage") renderReportagePage(data);
     if (page === "photo") renderPhotoPage(data.photos || []);
   })
   .catch(() => {
@@ -261,5 +431,12 @@ loadLibrary()
       if (backWrap) backWrap.hidden = true;
       missing.hidden = false;
       missing.textContent = "Les photos sont momentanément indisponibles.";
+    }
+    const reportageMissing = document.getElementById("reportage-missing");
+    const reportageViewer = document.getElementById("reportage-viewer");
+    if (reportageMissing && reportageViewer) {
+      reportageViewer.hidden = true;
+      reportageMissing.hidden = false;
+      reportageMissing.textContent = "Les photos sont momentanément indisponibles.";
     }
   });

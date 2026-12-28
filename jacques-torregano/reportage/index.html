@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#000000">
+  <title>Reportage — Jacques Torregano</title>
+  <link rel="stylesheet" href="/style.css?v=20261228-3">
+</head>
+<body data-page="reportage">
+  <header class="site-header">
+    <div class="site-header__bar">
+      <a class="wordmark" href="/">Jacques Torregano</a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Menu">
+        <span></span>
+      </button>
+      <nav class="site-nav" id="site-nav" aria-label="Pages">
+        <ul>
+          <li><a href="/portraits/">Portraits</a></li>
+          <li><a href="/reportages/" aria-current="page">Reportages</a></li>
+          <li><a href="/biographie/">Biographie</a></li>
+          <li><a href="/contact/">Contact</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+  <main class="page reportage-page">
+    <p class="photo-back"><a href="/reportages/">Reportages</a></p>
+    <h1 id="reportage-title">Reportage</h1>
+    <figure class="photo-view reportage-viewer" id="reportage-viewer" hidden>
+      <button class="viewer-hit viewer-hit--prev" type="button" aria-label="Photo précédente"></button>
+      <img id="reportage-image" alt="">
+      <button class="viewer-hit viewer-hit--next" type="button" aria-label="Photo suivante"></button>
+      <figcaption id="reportage-caption"></figcaption>
+    </figure>
+    <div class="grid" id="grid"></div>
+    <p class="prose" id="reportage-missing" hidden>Reportage introuvable.</p>
+  </main>
+  <footer class="site-footer">
+    <p>© 2026 Jacques Torregano</p>
+    <p class="credit">Site réalisé par <a href="mailto:emmanueltorregano@mac.com">Emmanuel Torregano</a></p>
+  </footer>
+  <script src="/site.js?v=20261228-2" defer></script>
+</body>
+</html>

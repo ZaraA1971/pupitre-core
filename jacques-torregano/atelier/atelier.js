@@ -10,6 +10,7 @@ const countEl = document.getElementById("count");
 const filterSeries = document.getElementById("filter-series");
 const defaultExposed = document.getElementById("default-exposed");
 const defaultCarousel = document.getElementById("default-carousel");
+const defaultKeyword = document.getElementById("default-keyword");
 
 let photos = [];
 
@@ -40,6 +41,10 @@ function bindExclusiveChecks(root, name) {
   });
 }
 
+function keywordKey(value) {
+  return String(value || "").trim().toLowerCase();
+}
+
 function checkedSeries(root, name) {
   const box = root.querySelector(`input[name="${name}"]:checked`);
   return box && box.value === "portrait" ? "portrait" : "reportage";
@@ -62,6 +67,7 @@ function textValues(edit) {
     caption: edit.caption.value,
     place: edit.place.value,
     year: edit.year.value,
+    keyword: edit.keyword.value,
   };
 }
 
@@ -70,7 +76,8 @@ function textsChanged(edit, saved) {
   return current.title !== saved.title
     || current.caption !== saved.caption
     || current.place !== saved.place
-    || current.year !== saved.year;
+    || current.year !== saved.year
+    || current.keyword !== saved.keyword;
 }
 
 function rememberPhoto(updated) {
@@ -158,6 +165,7 @@ function render() {
       <label>Légende<input name="caption" value=""></label>
       <label>Lieu<input name="place" value=""></label>
       <label>Année<input name="year" value=""></label>
+      <label>Mot-clé<input name="keyword" value=""></label>
       <fieldset class="series-picks">
         <legend>Série</legend>
         <label class="check"><input type="checkbox" name="series" value="reportage"> Reportages</label>
@@ -175,6 +183,7 @@ function render() {
       </label>
       <label class="check"><input type="checkbox" name="exposed"> Publiée</label>
       <label class="check"><input type="checkbox" name="carousel"> Diaporama</label>
+      <label class="check"><input type="checkbox" name="hero"> Image hero</label>
       <div class="row-actions wide">
         <button type="submit" class="button-validate" data-save disabled>Valider</button>
         <button type="button" class="quiet" data-up>Monter</button>
@@ -186,6 +195,7 @@ function render() {
     edit.caption.value = photo.caption || "";
     edit.place.value = photo.place || "";
     edit.year.value = photo.year || "";
+    edit.keyword.value = photo.keyword || "";
     edit.querySelectorAll('input[name="series"]').forEach((box) => {
       box.checked = box.value === (photo.series || "reportage");
     });
@@ -193,12 +203,14 @@ function render() {
     edit.layout.value = photo.layout || "auto";
     edit.exposed.checked = !!photo.exposed;
     edit.carousel.checked = !!photo.carousel;
+    edit.hero.checked = !!photo.hero;
     const saveBtn = edit.querySelector("[data-save]");
     let savedTexts = {
       title: photo.title || "",
       caption: photo.caption || "",
       place: photo.place || "",
       year: photo.year || "",
+      keyword: photo.keyword || "",
     };
     let current = photo;
     let saveChain = Promise.resolve();
@@ -225,7 +237,7 @@ function render() {
     });
     setValidateButton(saveBtn, "idle");
     edit.addEventListener("input", (event) => {
-      if (event.target && event.target.matches("input[name='title'], input[name='caption'], input[name='place'], input[name='year']")) {
+      if (event.target && event.target.matches("input[name='title'], input[name='caption'], input[name='place'], input[name='year'], input[name='keyword']")) {
         syncTextButton();
       }
     });
@@ -265,6 +277,14 @@ function render() {
         edit.carousel.checked = previous;
       });
     });
+    edit.hero.addEventListener("change", () => {
+      const previous = !!current.hero;
+      const hero = edit.hero.checked;
+      if (hero === previous) return;
+      saveChoices({ hero }, () => {
+        edit.hero.checked = previous;
+      }).then(() => render());
+    });
     edit.addEventListener("submit", async (event) => {
       event.preventDefault();
       if (!textsChanged(edit, savedTexts)) {
@@ -281,11 +301,21 @@ function render() {
             caption: updated.caption || "",
             place: updated.place || "",
             year: updated.year || "",
+            keyword: updated.keyword || "",
           };
+          if (updated.hero) {
+            photos.forEach((item) => {
+              if (item.id !== updated.id && keywordKey(item.keyword) === keywordKey(updated.keyword)) {
+                item.hero = false;
+              }
+            });
+          }
           edit.title.value = savedTexts.title;
           edit.caption.value = savedTexts.caption;
           edit.place.value = savedTexts.place;
           edit.year.value = savedTexts.year;
+          edit.keyword.value = savedTexts.keyword;
+          render();
         });
         setValidateButton(saveBtn, "valid");
         setStatus("");
@@ -363,6 +393,7 @@ form.addEventListener("submit", async (event) => {
       body.set("exposed", defaultExposed.checked ? "1" : "0");
       body.set("carousel", defaultCarousel.checked ? "1" : "0");
       body.set("layout", "auto");
+      body.set("keyword", defaultKeyword ? defaultKeyword.value : "");
       body.set("source_file", file.name);
       body.set("detail", detail, file.name.replace(/\.[^.]+$/, ".jpg"));
       body.set("web", web, "web.jpg");

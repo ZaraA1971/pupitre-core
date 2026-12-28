@@ -1,7 +1,9 @@
+import { slugify } from "../_shared/limits.js";
 import {
   browserPath,
   displayImagePath,
   ensureLibrary,
+  keywordKey,
   listPhotos,
   photoCaption,
 } from "../_shared/photos.js";
@@ -31,7 +33,35 @@ function publicPhoto(photo) {
     order: photo.order,
     carousel: !!photo.carousel,
     layout: photo.layout || "auto",
+    keyword: photo.keyword || "",
+    hero: !!photo.hero,
+    reportage: photo.keyword ? slugify(photo.keyword) : "",
   };
+}
+
+function reportageGroups(photos) {
+  const groups = new Map();
+  for (const photo of photos) {
+    if (photo.series !== "reportage" || !photo.keyword) continue;
+    const key = keywordKey(photo.keyword);
+    if (!groups.has(key)) {
+      groups.set(key, {
+        keyword: photo.keyword,
+        slug: slugify(photo.keyword),
+        photos: [],
+      });
+    }
+    groups.get(key).photos.push(photo);
+  }
+  return [...groups.values()].map((group) => {
+    const hero = group.photos.find((photo) => photo.hero) || group.photos[0];
+    return {
+      keyword: hero.keyword || group.keyword,
+      slug: group.slug,
+      hero,
+      photos: group.photos,
+    };
+  });
 }
 
 export async function onRequestGet(context) {
@@ -45,6 +75,7 @@ export async function onRequestGet(context) {
       carousel: published.filter((photo) => photo.carousel),
       portraits: published.filter((photo) => photo.series === "portrait"),
       reportages: published.filter((photo) => photo.series === "reportage"),
+      reportageGroups: reportageGroups(published),
     });
   } catch {
     return json(500, { error: "Bibliothèque indisponible." });
