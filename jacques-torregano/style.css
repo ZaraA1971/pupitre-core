@@ -397,22 +397,22 @@ body.home .site-footer { display: none; }
   }
   body.home .hero-slide {
     align-items: flex-start;
-    padding-top: calc(var(--header-h) + 18px);
+    padding-top: calc(var(--header-h) + 12px);
     padding-right: var(--pad);
     padding-left: var(--pad);
   }
   body.home .hero-caption {
     right: 0;
     bottom: auto;
-    top: calc(var(--header-h) + 18px + var(--hero-photo-max-height) + 12px);
+    top: calc(var(--header-h) + 12px + var(--hero-photo-max-height) + 10px);
   }
   .home-reportages {
-    top: auto;
+    top: calc(var(--header-h) + 12px + var(--hero-photo-max-height) + 52px);
     right: var(--pad);
     left: var(--pad);
-    bottom: 24px;
+    bottom: 16px;
     width: auto;
-    max-height: 28vh;
+    max-height: none;
     transform: none;
   }
 }

@@ -298,7 +298,7 @@ function renderHomeReportages(data) {
     items.push({ href: reportageHref(group.slug), label: group.keyword });
   });
   loose.forEach((photo) => {
-    items.push({ href: photoHref(photo), label: photo.title || captionOf(photo) || "Reportage" });
+    items.push({ href: photoHref(photo), label: captionOf(photo) || photo.title || "Reportage" });
   });
   list.replaceChildren();
   items.forEach((item) => {
