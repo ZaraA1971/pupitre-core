@@ -195,6 +195,12 @@ button { font: inherit; }
 }
 .card-pick:hover figcaption,
 .card-pick:focus-visible figcaption { color: var(--white); }
+.reportage-page .card { width: 20%; }
+.reportage-page .card.layout-port { width: 9.333%; }
+.reportage-page .card.layout-port3 { width: 10.667%; }
+.reportage-page .card.layout-squa { width: 13.333%; }
+.reportage-page .card.layout-land { width: 20%; }
+.reportage-page .card.layout-land2 { width: 30.667%; }
 .prose {
   max-width: 640px;
   font-size: 17px;
@@ -337,6 +343,11 @@ body.home .site-footer { display: none; }
   .card.layout-squa { width: 47%; }
   .card.layout-land,
   .card.layout-land2 { width: 100%; }
+  .reportage-page .card.layout-port,
+  .reportage-page .card.layout-port3,
+  .reportage-page .card.layout-squa { width: 31.333%; }
+  .reportage-page .card.layout-land,
+  .reportage-page .card.layout-land2 { width: 66.667%; }
   .site-header__bar { flex-wrap: wrap; }
   :root { --header-h: 64px; }
   .wordmark {
@@ -394,4 +405,9 @@ body.home .site-footer { display: none; }
   .card.layout-squa,
   .card.layout-land,
   .card.layout-land2 { width: 100%; }
+  .reportage-page .card.layout-port,
+  .reportage-page .card.layout-port3 { width: 31.333%; }
+  .reportage-page .card.layout-squa,
+  .reportage-page .card.layout-land,
+  .reportage-page .card.layout-land2 { width: 66.667%; }
 }
