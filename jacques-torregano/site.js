@@ -356,6 +356,17 @@ function startCarousel(photos) {
 
   const openLink = document.querySelector(".hero-hit--open");
 
+  function syncPhotoHeight(img) {
+    const apply = () => {
+      const height = Math.round(img.getBoundingClientRect().height);
+      if (height > 0) {
+        document.documentElement.style.setProperty("--hero-photo-shown-height", `${height}px`);
+      }
+    };
+    if (img.complete && img.naturalHeight) apply();
+    else img.addEventListener("load", apply, { once: true });
+  }
+
   function show(next, animate) {
     const target = (next + slides.length) % slides.length;
     const outgoing = slides[index];
@@ -370,6 +381,7 @@ function startCarousel(photos) {
     hydrate(index);
     hydrate(index + 1);
     hydrate(index - 1);
+    syncPhotoHeight(incoming.img);
     hero.classList.remove("is-pending");
 
     if (!shouldAnimate) {
@@ -425,6 +437,11 @@ function startCarousel(photos) {
       stop();
       show(index - 1);
     }
+  });
+
+  window.addEventListener("resize", () => {
+    const active = slides[index];
+    if (active) syncPhotoHeight(active.img);
   });
 
   show(0, false);
