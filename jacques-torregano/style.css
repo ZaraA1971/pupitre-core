@@ -22,7 +22,7 @@ button { font: inherit; }
   font-family: var(--font);
   font-weight: var(--wordmark-weight);
   font-size: var(--wordmark-size);
-  letter-spacing: -0.02em;
+  letter-spacing: var(--wordmark-tracking);
   line-height: 1;
   color: var(--red);
 }
@@ -62,7 +62,7 @@ button { font: inherit; }
 .site-nav a {
   font-family: var(--font);
   font-size: var(--nav-size);
-  font-weight: 500;
+  font-weight: var(--nav-weight);
   letter-spacing: var(--nav-tracking);
   text-transform: uppercase;
   color: var(--red);
@@ -78,8 +78,8 @@ button { font: inherit; }
 }
 .page h1 {
   font-size: var(--title-size);
-  font-weight: 500;
-  letter-spacing: 0.12em;
+  font-weight: var(--title-weight);
+  letter-spacing: var(--title-tracking);
   text-transform: uppercase;
   color: var(--red);
   margin: 0 0 28px;
@@ -116,14 +116,18 @@ button { font: inherit; }
   background: var(--panel);
 }
 .card-link { display: block; color: inherit; }
+.card figcaption,
+.photo-view figcaption,
+.hero-caption {
+  font-family: var(--caption-font);
+  font-weight: var(--caption-weight);
+  font-style: var(--caption-style);
+  letter-spacing: var(--caption-tracking);
+}
 .card figcaption {
   margin-top: var(--card-caption-gap);
-  font-family: var(--font);
   font-size: var(--caption-size);
-  font-weight: var(--caption-weight);
-  font-style: normal;
-  line-height: 1.4;
-  letter-spacing: 0.01em;
+  line-height: var(--caption-line);
   color: var(--caption-color);
 }
 .photo-back,
@@ -133,8 +137,8 @@ button { font: inherit; }
   align-items: baseline;
   gap: 8px;
   margin: 0 0 22px;
-  font-size: 13px;
-  letter-spacing: 0.08em;
+  font-size: var(--crumb-size);
+  letter-spacing: var(--crumb-tracking);
   text-transform: uppercase;
   color: var(--muted);
 }
@@ -165,13 +169,9 @@ button { font: inherit; }
   object-fit: contain;
 }
 .photo-view figcaption {
-  margin-top: 16px;
-  font-family: var(--font);
-  font-size: 16px;
-  font-weight: var(--caption-weight);
-  font-style: normal;
-  line-height: 1.45;
-  letter-spacing: 0.01em;
+  margin-top: var(--photo-caption-gap);
+  font-size: var(--photo-caption-size);
+  line-height: var(--photo-caption-line);
   color: var(--caption-color);
   text-align: center;
 }
@@ -215,15 +215,15 @@ button { font: inherit; }
   max-width: var(--prose-width);
   font-family: var(--font-display);
   font-size: var(--prose-size);
-  font-weight: 500;
-  line-height: 1.5;
+  font-weight: var(--prose-weight);
+  line-height: var(--prose-line);
   color: var(--prose-color);
 }
 body[data-page="biographie"] .page h1 {
   font-family: var(--font-display);
-  font-size: 28px;
-  font-weight: 500;
-  letter-spacing: 0.04em;
+  font-size: var(--bio-title-size);
+  font-weight: var(--bio-title-weight);
+  letter-spacing: var(--bio-title-tracking);
   text-transform: none;
 }
 .prose p { margin: 0 0 1em; }
@@ -330,13 +330,9 @@ body.home .site-footer { display: none; }
   bottom: var(--hero-caption-bottom);
   margin: 0;
   text-align: center;
-  color: var(--white);
-  font-family: var(--font);
+  color: var(--hero-caption-color);
   font-size: var(--hero-caption-size);
-  font-weight: var(--caption-weight);
-  font-style: normal;
-  line-height: 1.45;
-  letter-spacing: 0.01em;
+  line-height: var(--hero-caption-line);
   padding: 0 24px;
   z-index: 6;
 }

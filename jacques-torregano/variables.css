@@ -18,18 +18,42 @@
   --font-display: "Cormorant Garamond", "Times New Roman", Times, serif;
   --wordmark-size: 36px;
   --wordmark-weight: 600;
+  --wordmark-tracking: -0.02em;
   --nav-size: 16px;
+  --nav-weight: 500;
   --nav-tracking: 0.12em;
   --title-size: 15px;
+  --title-weight: 500;
+  --title-tracking: 0.12em;
+  --crumb-size: 13px;
+  --crumb-tracking: 0.08em;
+
+  /* Légendes des photos.
+     Graisse 300 = fine. 400 = normale. */
+  --caption-font: var(--font);
   --caption-size: 15px;
   --caption-weight: 300;
+  --caption-style: normal;
+  --caption-line: 1.4;
+  --caption-tracking: 0.01em;
   --caption-color: #bdbdbd;
+  --hero-caption-size: 16px;
+  --hero-caption-line: 1.45;
+  --hero-caption-color: var(--white);
+  --photo-caption-size: 16px;
+  --photo-caption-line: 1.45;
+  --photo-caption-gap: 16px;
+
   --prose-size: 21px;
+  --prose-weight: 500;
+  --prose-line: 1.5;
   --prose-width: 640px;
   --prose-color: #cfcfcf;
+  --bio-title-size: 28px;
+  --bio-title-weight: 500;
+  --bio-title-tracking: 0.04em;
   --contact-size: 18px;
   --footer-size: 13px;
-  --hero-caption-size: 16px;
 
   /* Espacements et en-tête */
   --header-h: 78px;
