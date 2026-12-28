@@ -7,7 +7,7 @@
  *   DASH_PROD_REFRESH_CONFIRM=I_UNDERSTAND_PROD_DASH_REFRESH
  *   DASH_DB_MODE=mysql DASH_DB_HOST=127.0.0.1 DASH_DB_NAME=admin_dash
  *   DASH_ALLOW_FEED_HTTP=1
- *   DASH_DISABLE_EXTERNAL=0  (Vigie localhost push enabled)
+ *   DASH_DISABLE_EXTERNAL=0  (prod gate; Vigie news push stays off)
  *
  * Usage: node scripts/refresh-prod.mjs [--cron]
  */
@@ -22,10 +22,7 @@ import { createMysqlAdminDb } from '../src/mysql-db.mjs';
 import { createHttpFeedLoader } from '../src/http-feed.mjs';
 import { simplePieHashItem } from '../src/simplepie-hash.mjs';
 import { runRefreshOnce } from '../src/run-refresh.mjs';
-import {
-  createVigieIngress,
-  createLocalVigiePush,
-} from '../src/vigie-ingress.mjs';
+import { createVigieIngress } from '../src/vigie-ingress.mjs';
 
 function fail(err) {
   const msg = err instanceof ConfigError ? err.message : String(err?.stack || err);
@@ -42,7 +39,7 @@ try {
       process.env.DASH_PROD_REFRESH_CONFIRM || PROD_REFRESH_CONFIRM,
     DASH_DB_MODE: 'mysql',
     DASH_ALLOW_FEED_HTTP: '1',
-    // Prod enables Vigie localhost; Desk/Firebase/LLM still unused by this script.
+    // Prod refresh stays on; Vigie news push is off. Desk/Firebase/LLM unused.
     DASH_DISABLE_EXTERNAL: process.env.DASH_DISABLE_EXTERNAL ?? '0',
     DASH_DB_ALLOW_SCHEMA_INIT: '0',
   });
@@ -59,14 +56,9 @@ const loadFeed = createHttpFeedLoader({
   timeoutMs: Number(process.env.DASH_FEED_TIMEOUT_MS || 20000),
 });
 
-const vigiePush = createLocalVigiePush({
-  url: config.vigieIngressUrl,
-  token: config.vigieToken,
-  tokenFile: config.vigieTokenFile,
-});
+// News lots are off: Vigie watches tool processes, not RSS infos.
 const vigie = createVigieIngress({
-  disableExternal: false,
-  push: vigiePush,
+  disableExternal: true,
 });
 
 const db = await createMysqlAdminDb(config);
