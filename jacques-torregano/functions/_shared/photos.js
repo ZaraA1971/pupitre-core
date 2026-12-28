@@ -7,18 +7,38 @@ export function stampNow() {
   return new Date().toISOString().slice(0, 19).replace("T", " ");
 }
 
-export function photoCaption(photo) {
-  const caption = String(photo.caption || "").trim();
+function captionKey(value) {
+  return String(value || "")
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+}
+
+function captionHas(text, token) {
+  const hay = ` ${captionKey(text)} `;
+  const needle = captionKey(token);
+  return Boolean(needle) && hay.includes(` ${needle} `);
+}
+
+export function photoCaption(photo, omit) {
+  const caption = String(photo.caption || photo.legend || "").trim();
   const title = String(photo.title || "").trim();
   const place = String(photo.place || "").trim();
   const country = String(photo.country || "").trim();
   const year = String(photo.year || "").trim();
+  const skip = new Set((omit || []).map(captionKey).filter(Boolean));
   const base = caption || title;
   const bits = [base];
-  const already = () => bits.join(", ").toLowerCase();
-  if (place && !already().includes(place.toLowerCase())) bits.push(place);
-  if (country && !already().includes(country.toLowerCase())) bits.push(country);
-  if (year && !already().includes(year.toLowerCase())) bits.push(year);
+  const already = () => bits.join(", ");
+  const add = (value) => {
+    if (!value || skip.has(captionKey(value)) || captionHas(already(), value)) return;
+    bits.push(value);
+  };
+  add(place);
+  add(country);
+  add(year);
   return bits.filter(Boolean).join(", ");
 }
 

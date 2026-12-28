@@ -122,15 +122,31 @@ button { font: inherit; }
   text-transform: uppercase;
   color: var(--muted);
 }
-.photo-back {
+.photo-back,
+.crumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
   margin: 0 0 22px;
   font-size: 13px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--muted);
 }
-.photo-back a { color: var(--red); }
-.photo-back a:hover { color: var(--white); }
+.photo-back a,
+.crumb a { color: var(--red); }
+.photo-back a:hover,
+.crumb a:hover { color: var(--white); }
+.crumb h1,
+.crumb [aria-current="page"] {
+  margin: 0;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  color: var(--white);
+}
+.crumb-sep { color: var(--muted); }
 .photo-view {
   margin: 0;
   display: flex;
