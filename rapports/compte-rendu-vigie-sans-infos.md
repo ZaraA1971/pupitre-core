@@ -15,6 +15,13 @@ Supprimer les infos Vigie. Recentrer Vigie sur un rôle : surveiller tous les pr
 - Les alertes process, le suivi d’outils et le calendrier restent.
 - Rôle affiché : surveiller les process. Plus de présentation d’actu.
 
+## Nettoyage
+
+- 55 942 fiches news archivées supprimées.
+- Lot news du bureau vidé.
+- Cache des liens news vidé.
+- Façons « bulletin infos » et « image de bulletin » retirées, et non recréées au démarrage.
+
 ## Vérification
 
 - Tests infos désactivées et ingress : OK sur la copie de qualif et sur le hub.
