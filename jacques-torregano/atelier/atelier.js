@@ -12,8 +12,10 @@ const defaultExposed = document.getElementById("default-exposed");
 const defaultCarousel = document.getElementById("default-carousel");
 const defaultKeyword = document.getElementById("default-keyword");
 const defaultCountry = document.getElementById("default-country");
+const libraryPagers = [...document.querySelectorAll("[data-library-pager]")];
 
 let photos = [];
+let libraryPage = 1;
 
 function assetUrl(path) {
   const value = String(path || "");
@@ -145,17 +147,83 @@ function titleFromName(name) {
     .trim();
 }
 
+function libraryPageSize() {
+  const raw = getComputedStyle(document.documentElement).getPropertyValue("--atelier-page-size").trim();
+  const size = Number.parseInt(raw, 10);
+  return Number.isFinite(size) && size > 0 ? size : 25;
+}
+
+function filteredPhotos() {
+  const series = filterSeries.value;
+  return photos.filter((photo) => !series || photo.series === series);
+}
+
+function libraryPageCount(total) {
+  return Math.max(1, Math.ceil(total / libraryPageSize()) || 1);
+}
+
+function clampLibraryPage(total) {
+  const pages = libraryPageCount(total);
+  if (libraryPage > pages) libraryPage = pages;
+  if (libraryPage < 1) libraryPage = 1;
+  return pages;
+}
+
+function pageForIndex(index) {
+  return Math.floor(Math.max(0, index) / libraryPageSize()) + 1;
+}
+
+function hasUnsavedTexts() {
+  return [...libraryEl.querySelectorAll(".card-edit")].some((edit) => edit.dataset.dirty === "1");
+}
+
+function confirmLeavePage() {
+  if (!hasUnsavedTexts()) return true;
+  return confirm("Des textes ne sont pas validés. Changer de page quand même ?");
+}
+
+function scrollLibraryToTop() {
+  const topPager = document.querySelector(".library-pagination--top");
+  const target = topPager && !topPager.hidden ? topPager : libraryEl;
+  if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function updateLibraryChrome(visible, pagePhotos, pages, start) {
+  const size = libraryPageSize();
+  const from = visible.length ? start + 1 : 0;
+  const to = start + pagePhotos.length;
+  const noun = visible.length > 1 ? "photos" : "photo";
+  countEl.textContent = visible.length > size
+    ? `${visible.length} ${noun} · ${from}–${to}`
+    : `${visible.length} ${noun}`;
+  const showPager = visible.length > size;
+  libraryPagers.forEach((pager) => {
+    pager.hidden = !showPager;
+    const current = pager.querySelector("[data-page-current]");
+    const total = pager.querySelector("[data-page-total]");
+    const prev = pager.querySelector("[data-page-prev]");
+    const next = pager.querySelector("[data-page-next]");
+    if (current) current.textContent = String(libraryPage);
+    if (total) total.textContent = String(pages);
+    if (prev) prev.disabled = libraryPage <= 1;
+    if (next) next.disabled = libraryPage >= pages;
+  });
+}
+
 async function refresh() {
   photos = await api("/atelier/api/photos");
   render();
 }
 
-function render() {
-  const series = filterSeries.value;
-  const visible = photos.filter((photo) => !series || photo.series === series);
-  countEl.textContent = `${visible.length} photo${visible.length > 1 ? "s" : ""}`;
+function render({ resetPage = false } = {}) {
+  if (resetPage) libraryPage = 1;
+  const visible = filteredPhotos();
+  const pages = clampLibraryPage(visible.length);
+  const start = (libraryPage - 1) * libraryPageSize();
+  const pagePhotos = visible.slice(start, start + libraryPageSize());
+  updateLibraryChrome(visible, pagePhotos, pages, start);
   libraryEl.replaceChildren();
-  visible.forEach((photo) => {
+  pagePhotos.forEach((photo) => {
     const item = document.createElement("li");
     item.className = "library-item";
     const img = document.createElement("img");
@@ -221,7 +289,9 @@ function render() {
     let current = photo;
     let saveChain = Promise.resolve();
     const syncTextButton = () => {
-      setValidateButton(saveBtn, textsChanged(edit, savedTexts) ? "ready" : "idle");
+      const dirty = textsChanged(edit, savedTexts);
+      edit.dataset.dirty = dirty ? "1" : "0";
+      setValidateButton(saveBtn, dirty ? "ready" : "idle");
     };
     const queueSave = (task) => {
       saveChain = saveChain.then(task, task);
@@ -241,6 +311,7 @@ function render() {
         setStatus(error.message);
       }
     });
+    edit.dataset.dirty = "0";
     setValidateButton(saveBtn, "idle");
     edit.addEventListener("input", (event) => {
       if (event.target && event.target.matches("input[name='title'], input[name='caption'], input[name='place'], input[name='country'], input[name='year'], input[name='keyword']")) {
@@ -323,6 +394,7 @@ function render() {
           edit.country.value = savedTexts.country;
           edit.year.value = savedTexts.year;
           edit.keyword.value = savedTexts.keyword;
+          edit.dataset.dirty = "0";
           render();
         });
         setValidateButton(saveBtn, "valid");
@@ -336,6 +408,7 @@ function render() {
       if (!confirm("Supprimer cette photo ?")) return;
       try {
         await api(`/atelier/api/photos/${current.id}`, { method: "DELETE" });
+        photos = photos.filter((photo) => photo.id !== current.id);
         await refresh();
       } catch (error) {
         setStatus(error.message);
@@ -349,12 +422,17 @@ function render() {
 }
 
 async function move(id, delta) {
-  const index = photos.findIndex((photo) => photo.id === id);
-  const next = index + delta;
-  if (index < 0 || next < 0 || next >= photos.length) return;
+  const visible = filteredPhotos();
+  const index = visible.findIndex((photo) => photo.id === id);
+  const target = index + delta;
+  if (index < 0 || target < 0 || target >= visible.length) return;
+  const from = photos.findIndex((photo) => photo.id === visible[index].id);
+  const to = photos.findIndex((photo) => photo.id === visible[target].id);
+  if (from < 0 || to < 0) return;
   const copy = photos.slice();
-  const [item] = copy.splice(index, 1);
-  copy.splice(next, 0, item);
+  const swap = copy[from];
+  copy[from] = copy[to];
+  copy[to] = swap;
   const orders = copy.map((photo, i) => ({ id: photo.id, order: (i + 1) * 10 }));
   try {
     await api("/atelier/api/photos", {
@@ -362,7 +440,11 @@ async function move(id, delta) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ orders }),
     });
-    await refresh();
+    photos = await api("/atelier/api/photos");
+    const nextVisible = filteredPhotos();
+    const nextIndex = nextVisible.findIndex((photo) => photo.id === id);
+    if (nextIndex >= 0) libraryPage = pageForIndex(nextIndex);
+    render();
   } catch (error) {
     setStatus(error.message);
   }
@@ -412,7 +494,9 @@ form.addEventListener("submit", async (event) => {
     filesInput.value = "";
     setValidateButton(uploadBtn, "valid");
     setStatus("Photos validées.");
-    await refresh();
+    photos = await api("/atelier/api/photos");
+    libraryPage = libraryPageCount(filteredPhotos().length);
+    render();
     setValidateButton(uploadBtn, "idle");
   } catch (error) {
     setValidateButton(uploadBtn, filesInput.files && filesInput.files.length ? "ready" : "idle");
@@ -421,5 +505,26 @@ form.addEventListener("submit", async (event) => {
 });
 
 bindExclusiveChecks(form, "default-series");
-filterSeries.addEventListener("change", render);
+filterSeries.addEventListener("change", () => render({ resetPage: true }));
+libraryPagers.forEach((pager) => {
+  const prev = pager.querySelector("[data-page-prev]");
+  const next = pager.querySelector("[data-page-next]");
+  if (prev) {
+    prev.addEventListener("click", () => {
+      if (libraryPage <= 1 || !confirmLeavePage()) return;
+      libraryPage -= 1;
+      render();
+      scrollLibraryToTop();
+    });
+  }
+  if (next) {
+    next.addEventListener("click", () => {
+      const pages = libraryPageCount(filteredPhotos().length);
+      if (libraryPage >= pages || !confirmLeavePage()) return;
+      libraryPage += 1;
+      render();
+      scrollLibraryToTop();
+    });
+  }
+});
 refresh().catch((error) => setStatus(error.message));

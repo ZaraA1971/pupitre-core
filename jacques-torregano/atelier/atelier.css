@@ -86,6 +86,37 @@ html:has(.atelier-body),
   opacity: 0.7;
 }
 .status { width: 100%; margin: 0; color: var(--atelier-prose); }
+.library-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin: 8px 0 18px;
+}
+.library-pagination--top { margin-top: 0; }
+.library-pagination[hidden] { display: none; }
+.library-pagination .page-prev,
+.library-pagination .page-next {
+  border: 0;
+  background: var(--atelier-button);
+  color: var(--atelier-button-text);
+  min-height: 44px;
+  padding: 0 16px;
+  font: inherit;
+  cursor: pointer;
+}
+.library-pagination .page-prev:disabled,
+.library-pagination .page-next:disabled {
+  background: var(--atelier-idle);
+  color: var(--atelier-idle-text);
+  cursor: default;
+}
+.library-pagination .page-indicator {
+  margin: 0;
+  color: var(--atelier-muted);
+  font-size: 14px;
+}
 .library { list-style: none; padding: 0; margin: 0; display: grid; gap: 18px; }
 .library-item {
   display: grid;
