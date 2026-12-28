@@ -152,12 +152,18 @@ function renderGrid(target, photos) {
   }
 }
 
+function byFrenchName(a, b) {
+  return String(a || "").localeCompare(String(b || ""), "fr", { sensitivity: "base" });
+}
+
 function renderReportageIndex(target, data) {
   if (!target) return;
-  const groups = data.reportageGroups || [];
+  const groups = [...(data.reportageGroups || [])].sort((a, b) => byFrenchName(a.keyword, b.keyword));
   const grouped = new Set();
   groups.forEach((group) => (group.photos || []).forEach((photo) => grouped.add(photo.id)));
-  const loose = (data.reportages || []).filter((photo) => !grouped.has(photo.id));
+  const loose = (data.reportages || [])
+    .filter((photo) => !grouped.has(photo.id))
+    .sort((a, b) => byFrenchName(a.title || a.caption, b.title || b.caption));
   target.replaceChildren();
   if (!groups.length && !loose.length) {
     const empty = document.createElement("p");
@@ -351,17 +357,19 @@ function renderHomeReportages(data) {
   const nav = document.getElementById("home-reportages");
   const list = nav && nav.querySelector("ul");
   if (!nav || !list) return;
-  const groups = data.reportageGroups || [];
+  const groups = [...(data.reportageGroups || [])].sort((a, b) => byFrenchName(a.keyword, b.keyword));
   const grouped = new Set();
   groups.forEach((group) => (group.photos || []).forEach((photo) => grouped.add(photo.id)));
-  const loose = (data.reportages || []).filter((photo) => !grouped.has(photo.id));
+  const loose = (data.reportages || [])
+    .filter((photo) => !grouped.has(photo.id))
+    .sort((a, b) => byFrenchName(a.title || a.caption, b.title || b.caption));
   const items = [];
   groups.forEach((group) => {
     if (!group.keyword || !group.slug) return;
     items.push({ href: reportageHref(group.slug), label: group.keyword });
   });
   loose.forEach((photo) => {
-    items.push({ href: photoHref(photo), label: captionOf(photo) || photo.title || "Reportage" });
+    items.push({ href: photoHref(photo), label: photo.title || captionOf(photo) || "Reportage" });
   });
   list.replaceChildren();
   items.forEach((item) => {
