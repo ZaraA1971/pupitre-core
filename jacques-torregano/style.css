@@ -165,6 +165,35 @@ button { font: inherit; }
   color: var(--muted);
   text-align: center;
 }
+.reportage-viewer {
+  position: relative;
+  margin: 0 0 42px;
+}
+.reportage-viewer img { cursor: default; }
+.viewer-hit {
+  position: absolute;
+  top: 0;
+  bottom: 48px;
+  width: 18%;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.viewer-hit--prev { left: 0; }
+.viewer-hit--next { right: 0; }
+.reportage-viewer.is-single .viewer-hit { display: none; }
+.card-pick {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.card-pick:hover figcaption,
+.card-pick:focus-visible figcaption { color: var(--white); }
 .prose {
   max-width: 640px;
   font-size: 17px;

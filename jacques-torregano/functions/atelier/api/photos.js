@@ -109,6 +109,8 @@ async function onPost(context) {
   const exposed = clean(form.get("exposed"), 8) === "1";
   const carousel = clean(form.get("carousel"), 8) === "1";
   const layout = cleanLayout(form.get("layout"));
+  const keyword = clean(form.get("keyword"), META_MAX.keyword);
+  const hero = clean(form.get("hero"), 8) === "1";
 
   if (!title) title = source_file || "Sans titre";
   if (!series) {
@@ -165,6 +167,8 @@ async function onPost(context) {
     exposed,
     carousel,
     layout,
+    keyword,
+    hero,
     order: await nextSortOrder(env.DB),
     created_at: stamp,
     updated_at: stamp,

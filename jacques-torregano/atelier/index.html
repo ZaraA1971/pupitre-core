@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
   <title>Atelier — Jacques Torregano</title>
-  <link rel="stylesheet" href="/style.css?v=20261226-18">
+  <link rel="stylesheet" href="/style.css?v=20261228-1">
   <link rel="stylesheet" href="/atelier/atelier.css?v=20261226-16">
 </head>
 <body class="atelier-body">
@@ -21,7 +21,7 @@
   </header>
   <main class="page atelier-page">
     <h1>Atelier</h1>
-    <p class="prose">Déposez des photos, corrigez les légendes, choisissez la taille sur la page de catégorie, cochez Publiée et Diaporama, puis rangez l’ordre d’affichage. Le site public ne montre que les photos publiées.</p>
+    <p class="prose">Déposez des photos, corrigez les légendes, choisissez la taille sur la page de catégorie, cochez Publiée et Diaporama, puis rangez l’ordre d’affichage. Un mot-clé commun crée une page reportage : l’image hero s’affiche en grand, les autres photos du même mot-clé forment la grille. Le site public ne montre que les photos publiées.</p>
 
     <form class="atelier-form" id="photo-form">
       <label>Photos
@@ -32,6 +32,9 @@
         <label class="check"><input type="checkbox" name="default-series" value="reportage" checked> Reportages</label>
         <label class="check"><input type="checkbox" name="default-series" value="portrait"> Portraits</label>
       </fieldset>
+      <label>Mot-clé
+        <input id="default-keyword" type="text" maxlength="80" placeholder="Reportage">
+      </label>
       <label class="check"><input type="checkbox" id="default-exposed" checked> Publier</label>
       <label class="check"><input type="checkbox" id="default-carousel" checked> Diaporama</label>
       <button type="submit" class="button-validate" disabled>Valider</button>
@@ -50,6 +53,6 @@
     </div>
     <ul class="library" id="library"></ul>
   </main>
-  <script src="/atelier/atelier.js?v=20261226-10" defer></script>
+  <script src="/atelier/atelier.js?v=20261228-1" defer></script>
 </body>
 </html>
