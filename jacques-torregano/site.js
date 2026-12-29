@@ -49,14 +49,25 @@ function photoAskHref(photo) {
   return `mailto:${CONTACT_MAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 }
 
+function photoAskOverlaps(panel, image) {
+  if (!panel || !image) return false;
+  const a = panel.getBoundingClientRect();
+  const b = image.getBoundingClientRect();
+  return !(a.right < b.left || a.left > b.right || a.bottom < b.top || a.top > b.bottom);
+}
+
 function setPhotoAskOpen(open) {
   const root = document.getElementById("photo-ask");
   const button = root && root.querySelector(".photo-ask__icon");
   const panel = document.getElementById("photo-ask-panel");
+  const view = document.querySelector(".photo-view");
+  const image = view && view.querySelector("img");
   if (!root || !button || !panel) return;
+  view?.classList.remove("is-ask-open");
   root.classList.toggle("is-open", open);
   button.setAttribute("aria-expanded", open ? "true" : "false");
   panel.hidden = !open;
+  if (open && photoAskOverlaps(panel, image)) view.classList.add("is-ask-open");
 }
 
 function bindPhotoAsk() {

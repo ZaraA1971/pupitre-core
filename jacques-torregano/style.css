@@ -188,7 +188,7 @@ button { font: inherit; }
 .page:has(.photo-ask:not([hidden])) .crumb {
   padding-right: calc(var(--ask-size) + 16px);
 }
-.page:has(.photo-ask.is-open) .photo-view {
+.photo-view.is-ask-open {
   margin-top: 136px;
 }
 .photo-ask {
@@ -496,7 +496,7 @@ body.home .hero-hit--open {
 .hero.is-pending .hero-caption { visibility: hidden; }
 
 @media (max-width: 800px) {
-  .page:has(.photo-ask.is-open) .photo-view {
+  .photo-view.is-ask-open {
     margin-top: 132px;
   }
   .site-header__bar { flex-wrap: wrap; }
