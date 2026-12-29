@@ -1,17 +1,17 @@
 html:has(.atelier-body),
-.atelier-body { background: #f7f7f5; color: #1a1a1a; }
-.atelier-body .site-header { background: #fff; }
-.atelier-body .wordmark { color: #1a1a1a; font-size: 22px; }
+.atelier-body { background: var(--atelier-bg); color: var(--atelier-ink); }
+.atelier-body .site-header { background: var(--atelier-card); }
+.atelier-body .wordmark { color: var(--atelier-ink); font-size: var(--atelier-wordmark-size); }
 .atelier-body .site-header,
-.atelier-body .site-header__bar { min-height: 60px; }
-.atelier-body .site-nav a { color: #666; }
-.atelier-body .site-nav a:hover { color: #1a1a1a; }
-.atelier-body .page { background: #f7f7f5; color: #1a1a1a; }
-.atelier-body .page h1 { color: #6b6b6b; }
-.atelier-body .prose { color: #333; }
-.atelier-body .site-footer { background: #f7f7f5; color: #999; }
+.atelier-body .site-header__bar { min-height: var(--atelier-header-h); }
+.atelier-body .site-nav a { color: var(--atelier-muted); }
+.atelier-body .site-nav a:hover { color: var(--atelier-ink); }
+.atelier-body .page { background: var(--atelier-bg); color: var(--atelier-ink); }
+.atelier-body .page h1 { color: var(--atelier-title); }
+.atelier-body .prose { color: var(--atelier-prose); }
+.atelier-body .site-footer { background: var(--atelier-bg); color: var(--atelier-footer); }
 .atelier-body .site-footer a { color: inherit; }
-.atelier-page { max-width: 1100px; }
+.atelier-page { max-width: var(--atelier-width); }
 .atelier-form, .toolbar {
   display: flex;
   flex-wrap: wrap;
@@ -24,7 +24,7 @@ html:has(.atelier-body),
   flex-direction: column;
   gap: 6px;
   font-size: 13px;
-  color: #444;
+  color: var(--atelier-label);
 }
 .atelier-form input[type="file"],
 .toolbar select,
@@ -32,8 +32,8 @@ html:has(.atelier-body),
 .card-edit select {
   font: inherit;
   padding: 8px 10px;
-  border: 1px solid #ccc;
-  background: #fff;
+  border: 1px solid var(--atelier-line);
+  background: var(--atelier-card);
 }
 .check { flex-direction: row !important; align-items: center; gap: 8px !important; }
 .series-picks {
@@ -50,33 +50,33 @@ html:has(.atelier-body),
   padding: 0;
   margin: 0 0 6px;
   font-size: 13px;
-  color: #444;
+  color: var(--atelier-label);
 }
 .card-edit .series-picks { grid-column: 1 / -1; }
 .atelier-form button, .card-edit button {
   border: 0;
-  background: #111;
-  color: #fff;
+  background: var(--atelier-button);
+  color: var(--atelier-button-text);
   padding: 10px 14px;
   cursor: pointer;
 }
-.card-edit button.quiet { background: #666; }
+.card-edit button.quiet { background: var(--atelier-quiet); }
 .atelier-form button.button-validate,
 .card-edit button.button-validate {
-  background: #c8c8c4;
-  color: #666;
+  background: var(--atelier-idle);
+  color: var(--atelier-idle-text);
   cursor: default;
 }
 .atelier-form button.button-validate.is-ready,
 .card-edit button.button-validate.is-ready {
-  background: #111;
-  color: #fff;
+  background: var(--atelier-button);
+  color: var(--atelier-button-text);
   cursor: pointer;
 }
 .atelier-form button.button-validate.is-valid,
 .card-edit button.button-validate.is-valid {
-  background: #1f7a3a;
-  color: #fff;
+  background: var(--atelier-valid);
+  color: var(--atelier-button-text);
 }
 .button-validate:disabled {
   opacity: 1;
@@ -85,17 +85,22 @@ html:has(.atelier-body),
 .button-validate.is-busy {
   opacity: 0.7;
 }
-.status { width: 100%; margin: 0; color: #333; }
+.status { width: 100%; margin: 0; color: var(--atelier-prose); }
 .library { list-style: none; padding: 0; margin: 0; display: grid; gap: 18px; }
 .library-item {
   display: grid;
-  grid-template-columns: 160px 1fr;
+  grid-template-columns: var(--atelier-thumb-w) 1fr;
   gap: 16px;
-  background: #fff;
+  background: var(--atelier-card);
   padding: 14px;
-  border: 1px solid #e4e4e0;
+  border: 1px solid var(--atelier-card-line);
 }
-.library-item img { width: 160px; height: 120px; object-fit: contain; background: #111; }
+.library-item img {
+  width: var(--atelier-thumb-w);
+  height: var(--atelier-thumb-h);
+  object-fit: contain;
+  background: var(--atelier-thumb-bg);
+}
 .card-edit { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .card-edit .wide { grid-column: 1 / -1; }
 .row-actions { display: flex; flex-wrap: wrap; gap: 8px; }
