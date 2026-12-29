@@ -108,7 +108,7 @@
   --viewer-gap: 42px;
   --viewer-hit-width: 18%;
 
-  /* Demande d’achat, enveloppe en haut à droite */
+  /* Enveloppe en haut à droite, sur la page photo et le reportage */
   --ask-size: 36px;
   --ask-panel-width: 280px;
   --ask-gap: 10px;

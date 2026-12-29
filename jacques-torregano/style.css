@@ -227,7 +227,6 @@ button { font: inherit; }
   padding: var(--ask-pad);
   background: var(--panel);
   border: var(--ask-line-width) solid var(--ask-line);
-  color: var(--white);
 }
 .photo-ask__panel p {
   margin: 0 0 12px;
