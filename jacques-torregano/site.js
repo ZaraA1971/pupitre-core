@@ -377,9 +377,10 @@ function renderReportagePage(data) {
   title.textContent = label;
   document.title = `${label} — Jacques Torregano`;
   const countries = [...new Set(photos.map((photo) => String(photo.country || "").trim()).filter(Boolean))];
+  const country = countries.length === 1 ? countries[0] : "";
+  const countryRepeatsKeyword = country && keywordKey(country) === keywordKey(label);
   const crumb = title.closest(".crumb");
-  if (crumb && countries.length === 1) {
-    const country = countries[0];
+  if (crumb && country && !countryRepeatsKeyword) {
     const slug = photos.find((photo) => photo.countrySlug)?.countrySlug || country;
     crumb.replaceChildren();
     const reportagesLink = document.createElement("a");
@@ -399,7 +400,11 @@ function renderReportagePage(data) {
   }
   viewer.hidden = false;
   viewer.classList.toggle("is-single", photos.length < 2);
-  const ancestors = countries.length === 1 ? ["Reportages", countries[0], label] : ["Reportages", label];
+  const ancestors = country && !countryRepeatsKeyword
+    ? ["Reportages", country, label]
+    : country
+      ? ["Reportages", country]
+      : ["Reportages", label];
 
   let index = Math.max(0, photos.findIndex((photo) => photo.id === (group.hero && group.hero.id)));
   const show = (next, reveal) => {
