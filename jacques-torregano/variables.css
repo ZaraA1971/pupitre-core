@@ -41,6 +41,9 @@
   --hero-caption-line: 1.45;
   --hero-caption-color: var(--white);
   --hero-caption-gap: 16px;
+  --caption-fade: 1s;
+  --caption-fade-still: 0.4s;
+  --caption-fade-ease: ease-in;
   --photo-caption-size: 16px;
   --photo-caption-line: 1.45;
   --photo-caption-gap: 16px;
@@ -87,15 +90,14 @@
   --viewer-hit-width: 18%;
 
   /* Carrousel d’accueil.
-     Le fondu de la légende et celui de la photo sortante
-     durent autant que l’arrivée de la photo.
-     ease-in garde la légende en fondu jusqu’à l’arrêt de la photo. */
+     Le fondu de la photo sortante dure autant que l’arrivée de la photo.
+     La légende du carrousel suit --caption-fade, calée sur ce mouvement. */
   --hero-photo-max-width: min(75vw, 1200px);
   --hero-photo-max-height: 84vh;
   --hero-slide-in: 1s;
   --hero-fade-out: var(--hero-slide-in);
-  --hero-caption-fade: var(--hero-slide-in);
-  --hero-caption-fade-ease: ease-in;
+  --hero-caption-fade: var(--caption-fade);
+  --hero-caption-fade-ease: var(--caption-fade-ease);
   --hero-photo-bottom: 84vh;
   --hero-caption-end: 90vh;
 

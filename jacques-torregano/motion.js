@@ -1,4 +1,4 @@
-/* Animations du site. Le carousel lit uniquement ces fonctions. */
+/* Animations du site. Les pages lisent uniquement ces fonctions. */
 (function () {
   function reducedMotion() {
     return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -23,17 +23,28 @@
   }
 
   function hideCaption(caption) {
+    if (!caption) return;
     caption.classList.remove("is-visible");
   }
 
-  function fadeCaption(caption, animate) {
+  function fadeCaption(caption, animate, still, image) {
+    if (!caption) return;
     hideCaption(caption);
-    if (!animate || reducedMotion()) {
+    caption.classList.toggle("is-still", Boolean(still));
+    const run = () => {
+      if (!animate || reducedMotion()) {
+        caption.classList.add("is-visible");
+        return;
+      }
+      void caption.offsetWidth;
       caption.classList.add("is-visible");
+    };
+    if (image && !image.complete) {
+      image.addEventListener("load", run, { once: true });
+      image.addEventListener("error", run, { once: true });
       return;
     }
-    void caption.offsetWidth;
-    caption.classList.add("is-visible");
+    run();
   }
 
   function playSlide(outgoing, incoming, caption) {
