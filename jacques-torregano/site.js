@@ -506,12 +506,23 @@ function startCarousel(photos) {
     else img.addEventListener("load", apply, { once: true });
   }
 
+  function fadeCaption(animate) {
+    caption.classList.remove("is-visible");
+    if (!animate || reduce) {
+      caption.classList.add("is-visible");
+      return;
+    }
+    void caption.offsetWidth;
+    caption.classList.add("is-visible");
+  }
+
   function show(next, animate) {
     const target = (next + slides.length) % slides.length;
     const outgoing = slides[index];
     const incoming = slides[target];
     const shouldAnimate = animate !== false && ready && !reduce && target !== index;
     index = target;
+    caption.classList.remove("is-visible");
     caption.textContent = captionOf(incoming.photo);
     if (openLink) {
       openLink.href = photoHref(incoming.photo);
@@ -526,6 +537,7 @@ function startCarousel(photos) {
     if (!shouldAnimate) {
       slides.forEach(park);
       incoming.figure.classList.add("is-active");
+      fadeCaption(true);
       ready = true;
       return;
     }
@@ -540,6 +552,7 @@ function startCarousel(photos) {
     outgoing.figure.classList.add("is-leaving");
     incoming.figure.classList.remove("is-entering");
     incoming.figure.classList.add("is-active");
+    fadeCaption(true);
 
     const token = ++motion;
     window.setTimeout(() => {
