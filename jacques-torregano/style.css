@@ -339,7 +339,7 @@ body.home .site-footer { display: none; }
 }
 .hero-caption.is-visible {
   opacity: 1;
-  transition: opacity var(--hero-caption-fade) ease-out;
+  transition: opacity var(--hero-caption-fade) linear;
 }
 @media (prefers-reduced-motion: reduce) {
   .hero-caption,
