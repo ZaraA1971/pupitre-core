@@ -72,7 +72,8 @@ function bindPhotoAsk() {
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape") setPhotoAskOpen(false);
   });
-  document.addEventListener("click", (event) => {
+  document.addEventListener("pointerdown", (event) => {
+    if (!root.classList.contains("is-open")) return;
     if (!root.contains(event.target)) setPhotoAskOpen(false);
   });
 }

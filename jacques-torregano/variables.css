@@ -115,8 +115,9 @@
   --ask-pad: 14px;
   --ask-text-size: 15px;
   --ask-text-line: 1.4;
-  --ask-icon: #8a8a8a;
+  --ask-icon: #4e4e4e;
   --ask-icon-hover: #f2f2f2;
+  --ask-shadow: 0 0 18px rgba(255, 255, 255, 0.16);
 
   /* Carrousel d’accueil.
      Le fondu de la photo sortante dure autant que l’arrivée de la photo.
