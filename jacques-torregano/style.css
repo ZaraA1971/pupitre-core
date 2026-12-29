@@ -189,7 +189,7 @@ button { font: inherit; }
   padding-right: calc(var(--ask-size) + 16px);
 }
 .page:has(.photo-ask.is-open) .photo-view {
-  margin-top: 120px;
+  margin-top: 136px;
 }
 .photo-ask {
   position: fixed;
