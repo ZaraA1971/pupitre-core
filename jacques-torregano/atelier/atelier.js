@@ -150,6 +150,152 @@ function titleFromName(name) {
     .trim();
 }
 
+function decodeIptcText(bytes, utf8) {
+  const encodings = utf8 ? ["utf-8", "windows-1252"] : ["utf-8", "windows-1252"];
+  for (const encoding of encodings) {
+    try {
+      const text = new TextDecoder(encoding, { fatal: encoding === "utf-8" }).decode(bytes);
+      const clean = text.replace(/\s+/g, " ").trim();
+      if (clean) return clean;
+    } catch {
+      /* try the next encoding */
+    }
+  }
+  return "";
+}
+
+function looksDamaged(text) {
+  return /[È‡ËÍÌ]/.test(String(text || ""));
+}
+
+function frenchCountry(value) {
+  const key = String(value || "").trim().toLowerCase();
+  const names = {
+    "russian federation": "Russie",
+    russia: "Russie",
+    "saudi arabia": "Arabie saoudite",
+    romania: "Roumanie",
+    mozambique: "Mozambique",
+    france: "France",
+    china: "Chine",
+    "ivory coast": "Côte d'Ivoire",
+    "cote d'ivoire": "Côte d'Ivoire",
+  };
+  return names[key] || String(value || "").trim();
+}
+
+function usableCountry(country, headline, caption, place) {
+  const value = String(country || "").trim();
+  if (!value) return "";
+  if (value.toLowerCase() !== "france") return value;
+  const text = `${headline || ""} ${caption || ""} ${place || ""}`;
+  return /\b(france|paris|amiens|lyon|marseille|lille|bordeaux|nantes|toulouse)\b/i.test(text) ? value : "";
+}
+
+function yearFromIptcText(...values) {
+  for (const value of values) {
+    const years = String(value || "").match(/\b(?:19|20)\d{2}\b/g);
+    if (years && years.length) return years[years.length - 1];
+  }
+  return "";
+}
+
+function parseIptcBlock(bytes) {
+  const fields = {};
+  let utf8 = false;
+  let offset = 0;
+  while (offset + 5 <= bytes.length) {
+    if (bytes[offset] !== 0x1c) break;
+    const record = bytes[offset + 1];
+    const dataset = bytes[offset + 2];
+    let size = (bytes[offset + 3] << 8) | bytes[offset + 4];
+    let start = offset + 5;
+    if (size & 0x8000) {
+      const lengthBytes = size & 0x7fff;
+      if (start + lengthBytes > bytes.length) break;
+      size = 0;
+      for (let i = 0; i < lengthBytes; i += 1) size = (size << 8) | bytes[start + i];
+      start += lengthBytes;
+    }
+    const end = start + size;
+    if (end > bytes.length) break;
+    const value = bytes.subarray(start, end);
+    if (record === 1 && dataset === 90) {
+      utf8 = value.length >= 3 && value[0] === 0x1b && value[1] === 0x25 && value[2] === 0x47;
+    } else if (record === 2) {
+      const text = decodeIptcText(value, utf8);
+      if (text) {
+        if (!fields[dataset]) fields[dataset] = text;
+        else if (dataset === 25) fields[dataset] = `${fields[dataset]}, ${text}`;
+      }
+    }
+    offset = end;
+  }
+  const rawCaption = fields[120] || "";
+  const headline = fields[105] || "";
+  const caption = looksDamaged(rawCaption) && headline && !looksDamaged(headline) ? headline : rawCaption;
+  const place = fields[90] === "Darhan" ? "Dahran" : fields[90] || "";
+  return {
+    caption,
+    headline,
+    place,
+    country: usableCountry(frenchCountry(fields[101] || ""), headline, caption, place),
+    year: yearFromIptcText(caption, rawCaption, headline),
+  };
+}
+
+function findIptcBytes(buffer) {
+  const bytes = new Uint8Array(buffer);
+  if (bytes.length < 4 || bytes[0] !== 0xff || bytes[1] !== 0xd8) return null;
+  let offset = 2;
+  while (offset + 4 <= bytes.length) {
+    if (bytes[offset] !== 0xff) break;
+    const marker = bytes[offset + 1];
+    if (marker === 0xda || marker === 0xd9) break;
+    const size = (bytes[offset + 2] << 8) | bytes[offset + 3];
+    if (size < 2 || offset + 2 + size > bytes.length) break;
+    if (marker === 0xed) {
+      const start = offset + 4;
+      const end = offset + 2 + size;
+      const header = String.fromCharCode(...bytes.subarray(start, Math.min(start + 14, end)));
+      if (header.startsWith("Photoshop 3.0")) {
+        let cursor = start + 14;
+        while (cursor + 12 <= end) {
+          if (String.fromCharCode(...bytes.subarray(cursor, cursor + 4)) !== "8BIM") break;
+          const resource = (bytes[cursor + 4] << 8) | bytes[cursor + 5];
+          const nameLen = bytes[cursor + 6];
+          const nameSize = nameLen + (nameLen % 2 === 0 ? 1 : 0);
+          const dataLenOffset = cursor + 7 + nameSize;
+          if (dataLenOffset + 4 > end) break;
+          const dataLen =
+            (bytes[dataLenOffset] << 24) |
+            (bytes[dataLenOffset + 1] << 16) |
+            (bytes[dataLenOffset + 2] << 8) |
+            bytes[dataLenOffset + 3];
+          const dataStart = dataLenOffset + 4;
+          const dataEnd = dataStart + dataLen;
+          if (dataEnd > end) break;
+          if (resource === 0x0404) return bytes.subarray(dataStart, dataEnd);
+          cursor = dataEnd + (dataLen % 2);
+        }
+      }
+    }
+    offset += 2 + size;
+  }
+  return null;
+}
+
+async function readJpegIptc(file) {
+  const empty = { caption: "", headline: "", place: "", country: "", year: "" };
+  if (!file || file.type === "image/png" || file.type === "image/webp") return empty;
+  try {
+    const block = findIptcBytes(await file.arrayBuffer());
+    return block ? parseIptcBlock(block) : empty;
+  } catch {
+    return empty;
+  }
+}
+
 function libraryPageSize() {
   const raw = getComputedStyle(document.documentElement).getPropertyValue("--atelier-page-size").trim();
   const size = Number.parseInt(raw, 10);
@@ -523,15 +669,19 @@ form.addEventListener("submit", async (event) => {
         detail = await canvasBlob(img, 3200, 0.88);
       }
       if (detail.size > MAX_BYTES) throw new Error(`${file.name} reste trop lourde après réduction.`);
+      const iptc = await readJpegIptc(file);
+      const fallback = titleFromName(file.name);
       const body = new FormData();
-      body.set("title", titleFromName(file.name));
-      body.set("caption", titleFromName(file.name));
+      body.set("title", iptc.headline || fallback);
+      body.set("caption", iptc.caption || iptc.headline || fallback);
+      body.set("place", iptc.place || "");
       body.set("series", checkedSeries(form, "default-series"));
       body.set("exposed", defaultExposed.checked ? "1" : "0");
       body.set("carousel", defaultCarousel.checked ? "1" : "0");
       body.set("layout", "auto");
       body.set("keyword", defaultKeyword ? defaultKeyword.value : "");
-      body.set("country", defaultCountry ? defaultCountry.value : "");
+      body.set("country", (defaultCountry && defaultCountry.value) || iptc.country || "");
+      body.set("year", iptc.year || "");
       body.set("source_file", file.name);
       body.set("detail", detail, file.name.replace(/\.[^.]+$/, ".jpg"));
       body.set("web", web, "web.jpg");
