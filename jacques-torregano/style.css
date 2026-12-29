@@ -84,6 +84,7 @@ body.home .site-nav a.lang-switch:focus-visible {
 body.home .site-nav a.lang-switch:hover,
 body.home .site-nav a.lang-switch:focus-visible {
   color: var(--lang-color-hover);
+  text-shadow: var(--lang-engrave-hover);
 }
 
 .page {
