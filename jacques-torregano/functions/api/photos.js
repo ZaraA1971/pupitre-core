@@ -38,6 +38,7 @@ function publicPhoto(photo) {
     keyword: photo.keyword || "",
     hero: !!photo.hero,
     reportage: photo.keyword ? slugify(photo.keyword) : "",
+    countrySlug: photo.country ? slugify(photo.country) : "",
   };
 }
 
@@ -87,6 +88,42 @@ function reportageGroups(photos) {
     .sort((a, b) => byFrenchName(a.keyword, b.keyword));
 }
 
+function countryKey(value) {
+  return String(value || "")
+    .trim()
+    .toLowerCase();
+}
+
+function countryGroups(photos) {
+  const groups = new Map();
+  for (const photo of photos) {
+    if (photo.series !== "reportage") continue;
+    const country = String(photo.country || "").trim();
+    if (!country) continue;
+    const key = countryKey(country);
+    if (!groups.has(key)) {
+      groups.set(key, {
+        country,
+        slug: slugify(country),
+        photos: [],
+      });
+    }
+    groups.get(key).photos.push(photo);
+  }
+  return [...groups.values()]
+    .map((group) => {
+      const photosInGroup = [...group.photos].sort(byYearThenTitle);
+      const hero = photosInGroup.find((photo) => photo.hero) || photosInGroup[0];
+      return {
+        country: hero.country || group.country,
+        slug: group.slug,
+        hero,
+        photos: photosInGroup,
+      };
+    })
+    .sort((a, b) => byFrenchName(a.country, b.country));
+}
+
 export async function onRequestGet(context) {
   try {
     await ensureLibrary(context.env.DB);
@@ -99,6 +136,7 @@ export async function onRequestGet(context) {
       portraits: published.filter((photo) => photo.series === "portrait"),
       reportages: published.filter((photo) => photo.series === "reportage"),
       reportageGroups: reportageGroups(published),
+      countryGroups: countryGroups(published),
     });
   } catch {
     return json(500, { error: "Bibliothèque indisponible." });

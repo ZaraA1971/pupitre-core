@@ -108,6 +108,10 @@ function reportageHref(slug) {
   return `/reportage/?mot=${encodeURIComponent(slug)}`;
 }
 
+function countryHref(slug) {
+  return `/reportage/?pays=${encodeURIComponent(slug)}`;
+}
+
 function keywordKey(value) {
   return String(value || "").trim().toLowerCase();
 }
@@ -245,11 +249,18 @@ function renderPhotoPage(photos) {
   }
   const ancestors = photo.series === "portrait"
     ? ["Portraits"]
-    : photo.keyword
-      ? ["Reportages", photo.keyword]
-      : ["Reportages"];
+    : photo.country
+      ? ["Reportages", photo.country]
+      : photo.keyword
+        ? ["Reportages", photo.keyword]
+        : ["Reportages"];
   if (photo.series === "portrait") {
     renderCrumb(backWrap, [{ href: "/portraits/", label: "Portraits" }]);
+  } else if (photo.country) {
+    renderCrumb(backWrap, [
+      { href: "/reportages/", label: "Reportages" },
+      { href: countryHref(photo.countrySlug || photo.country), label: photo.country },
+    ]);
   } else if (photo.reportage && photo.keyword) {
     renderCrumb(backWrap, [
       { href: "/reportages/", label: "Reportages" },
@@ -274,9 +285,20 @@ function findReportage(groups, mot) {
   return (groups || []).find((group) => group.slug === wanted || keywordKey(group.keyword) === key) || null;
 }
 
+function findCountry(groups, pays) {
+  const wanted = String(pays || "").trim();
+  if (!wanted) return null;
+  const key = keywordKey(wanted);
+  return (groups || []).find((group) => group.slug === wanted || keywordKey(group.country) === key) || null;
+}
+
 function renderReportagePage(data) {
   const params = new URLSearchParams(window.location.search);
-  const group = findReportage(data.reportageGroups || [], params.get("mot") || "");
+  const pays = params.get("pays") || "";
+  const group = pays
+    ? findCountry(data.countryGroups || [], pays)
+    : findReportage(data.reportageGroups || [], params.get("mot") || "");
+  const label = group ? (group.country || group.keyword || "") : "";
   const title = document.getElementById("reportage-title");
   const viewer = document.getElementById("reportage-viewer");
   const image = document.getElementById("reportage-image");
@@ -285,19 +307,22 @@ function renderReportagePage(data) {
   const missing = document.getElementById("reportage-missing");
   const photos = group ? group.photos || [] : [];
   if (!group || !photos.length || !viewer || !image || !caption || !grid) {
-    if (title) title.textContent = "Reportage";
+    if (title) title.textContent = pays ? "Pays" : "Reportage";
     if (viewer) viewer.hidden = true;
     if (grid) grid.replaceChildren();
-    if (missing) missing.hidden = false;
-    document.title = "Reportage introuvable — Jacques Torregano";
+    if (missing) {
+      missing.hidden = false;
+      missing.textContent = pays ? "Pays introuvable." : "Reportage introuvable.";
+    }
+    document.title = `${pays ? "Pays" : "Reportage"} introuvable — Jacques Torregano`;
     return;
   }
   if (missing) missing.hidden = true;
-  title.textContent = group.keyword;
-  document.title = `${group.keyword} — Jacques Torregano`;
+  title.textContent = label;
+  document.title = `${label} — Jacques Torregano`;
   viewer.hidden = false;
   viewer.classList.toggle("is-single", photos.length < 2);
-  const ancestors = ["Reportages", group.keyword];
+  const ancestors = ["Reportages", label];
 
   let index = Math.max(0, photos.findIndex((photo) => photo.id === (group.hero && group.hero.id)));
   const show = (next, reveal) => {
@@ -357,19 +382,11 @@ function renderHomeReportages(data) {
   const nav = document.getElementById("home-reportages");
   const list = nav && nav.querySelector("ul");
   if (!nav || !list) return;
-  const groups = [...(data.reportageGroups || [])].sort((a, b) => byFrenchName(a.keyword, b.keyword));
-  const grouped = new Set();
-  groups.forEach((group) => (group.photos || []).forEach((photo) => grouped.add(photo.id)));
-  const loose = (data.reportages || [])
-    .filter((photo) => !grouped.has(photo.id))
-    .sort((a, b) => byFrenchName(a.title || a.caption, b.title || b.caption));
+  const groups = [...(data.countryGroups || [])].sort((a, b) => byFrenchName(a.country, b.country));
   const items = [];
   groups.forEach((group) => {
-    if (!group.keyword || !group.slug) return;
-    items.push({ href: reportageHref(group.slug), label: group.keyword });
-  });
-  loose.forEach((photo) => {
-    items.push({ href: photoHref(photo), label: photo.title || captionOf(photo) || "Reportage" });
+    if (!group.country || !group.slug) return;
+    items.push({ href: countryHref(group.slug), label: group.country });
   });
   list.replaceChildren();
   items.forEach((item) => {
