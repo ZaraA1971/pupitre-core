@@ -103,7 +103,6 @@ html:has(.atelier-body),
   margin: 8px 0 18px;
 }
 .library-pagination--top { margin-top: 0; }
-.library-pagination[hidden] { display: none; }
 .library-pagination .page-prev,
 .library-pagination .page-next {
   border: 0;

@@ -108,6 +108,18 @@
   --viewer-gap: 42px;
   --viewer-hit-width: 18%;
 
+  /* Enveloppe en haut à droite, sur la page photo et le reportage */
+  --ask-size: 36px;
+  --ask-panel-width: 280px;
+  --ask-gap: 10px;
+  --ask-pad: 14px;
+  --ask-text-size: 15px;
+  --ask-text-line: 1.4;
+  --ask-icon: #4e4e4e;
+  --ask-icon-hover: #f2f2f2;
+  --ask-line: rgba(255, 255, 255, 0.22);
+  --ask-line-width: 0.5px;
+
   /* Carrousel d’accueil.
      Le fondu de la photo sortante dure autant que l’arrivée de la photo.
      La légende du carrousel suit --caption-fade, calée sur ce mouvement. */

@@ -65,7 +65,6 @@
 
   window.JTMotion = {
     reducedMotion,
-    cssTimeMs,
     park,
     showStill,
     hideCaption,

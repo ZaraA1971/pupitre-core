@@ -28,6 +28,70 @@ function captionHas(text, token) {
   return Boolean(needle) && hay.includes(` ${needle} `);
 }
 
+const CONTACT_MAIL = "jacquestorregano@mac.com";
+
+function photoIdentity(photo) {
+  if (!photo) return "";
+  return captionOf(photo, ["demande"]) || photo.caption || photo.title || "";
+}
+
+function photoAskHref(photo) {
+  const identity = photoIdentity(photo);
+  const subject = identity ? `Demande d’achat — ${identity}` : "Demande d’achat";
+  const body = [
+    "Bonjour,",
+    "",
+    "Je souhaite demander cette photographie pour un achat :",
+    "",
+    identity,
+    window.location.href,
+  ].join("\n");
+  return `mailto:${CONTACT_MAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+}
+
+function setPhotoAskOpen(open) {
+  const root = document.getElementById("photo-ask");
+  const button = root && root.querySelector(".photo-ask__icon");
+  const panel = document.getElementById("photo-ask-panel");
+  if (!root || !button || !panel) return;
+  root.classList.toggle("is-open", open);
+  button.setAttribute("aria-expanded", open ? "true" : "false");
+  panel.hidden = !open;
+}
+
+function bindPhotoAsk() {
+  const root = document.getElementById("photo-ask");
+  const button = root && root.querySelector(".photo-ask__icon");
+  const close = root && root.querySelector(".photo-ask__close");
+  if (!root || !button || root.dataset.bound === "1") return;
+  root.dataset.bound = "1";
+  button.addEventListener("click", () => {
+    setPhotoAskOpen(root.hidden ? false : !root.classList.contains("is-open"));
+  });
+  close?.addEventListener("click", () => setPhotoAskOpen(false));
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") setPhotoAskOpen(false);
+  });
+  document.addEventListener("pointerdown", (event) => {
+    if (!root.classList.contains("is-open")) return;
+    if (!root.contains(event.target)) setPhotoAskOpen(false);
+  });
+}
+
+function updatePhotoAsk(photo) {
+  const root = document.getElementById("photo-ask");
+  const send = root && root.querySelector(".photo-ask__send");
+  if (!root || !send) return;
+  if (!photo) {
+    root.hidden = true;
+    setPhotoAskOpen(false);
+    return;
+  }
+  bindPhotoAsk();
+  send.href = photoAskHref(photo);
+  root.hidden = false;
+}
+
 function captionOf(photo, omit) {
   if (!photo) return "";
   if (!omit || !omit.length) return photo.caption || photo.title || "";
@@ -268,6 +332,7 @@ function renderPhotoPage(photos) {
     if (view) view.hidden = true;
     if (backWrap) backWrap.hidden = true;
     if (missing) missing.hidden = false;
+    updatePhotoAsk(null);
     document.title = "Photo introuvable — Jacques Torregano";
     return;
   }
@@ -296,6 +361,7 @@ function renderPhotoPage(photos) {
   image.src = assetUrl(photo.image);
   image.alt = photo.alt || photo.title || "";
   caption.textContent = captionOf(photo, ancestors);
+  updatePhotoAsk(photo);
   if (window.JTMotion) window.JTMotion.fadeCaption(caption, true, true, image);
   else caption.classList.add("is-visible");
   document.title = `${photo.title || captionOf(photo) || "Photo"} — Jacques Torregano`;
@@ -342,6 +408,7 @@ function renderReportagePage(data) {
       missing.hidden = false;
       missing.textContent = "Reportage introuvable.";
     }
+    updatePhotoAsk(null);
     document.title = "Reportage introuvable — Jacques Torregano";
     return;
   }
@@ -375,6 +442,7 @@ function renderReportagePage(data) {
     index = (next + photos.length) % photos.length;
     const photo = photos[index];
     image.alt = photo.alt || photo.title || "";
+    updatePhotoAsk(photo);
     const revealCaption = () => {
       if (photos[index].id !== photo.id) return;
       caption.textContent = captionOf(photo, ancestors);
@@ -636,6 +704,7 @@ loadLibrary()
       if (backWrap) backWrap.hidden = true;
       missing.hidden = false;
       missing.textContent = "Les photos sont momentanément indisponibles.";
+      updatePhotoAsk(null);
     }
     const reportageMissing = document.getElementById("reportage-missing");
     const reportageViewer = document.getElementById("reportage-viewer");
@@ -643,5 +712,6 @@ loadLibrary()
       reportageViewer.hidden = true;
       reportageMissing.hidden = false;
       reportageMissing.textContent = "Les photos sont momentanément indisponibles.";
+      updatePhotoAsk(null);
     }
   });
