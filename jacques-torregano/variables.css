@@ -108,6 +108,14 @@
   --viewer-gap: 42px;
   --viewer-hit-width: 18%;
 
+  /* Demande d’achat, icône en haut à droite hors de la photo */
+  --ask-size: 36px;
+  --ask-panel-width: 280px;
+  --ask-gap: 10px;
+  --ask-pad: 14px;
+  --ask-text-size: 15px;
+  --ask-text-line: 1.4;
+
   /* Carrousel d’accueil.
      Le fondu de la photo sortante dure autant que l’arrivée de la photo.
      La légende du carrousel suit --caption-fade, calée sur ce mouvement. */
