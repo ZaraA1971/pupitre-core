@@ -49,11 +49,33 @@ function photoAskHref(photo) {
   return `mailto:${CONTACT_MAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 }
 
-function photoAskOverlaps(panel, image) {
-  if (!panel || !image) return false;
+function photoAskGap() {
+  const gap = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--ask-clear"));
+  return Number.isFinite(gap) ? gap : 12;
+}
+
+function photoAskShift(panel, image) {
+  if (!panel || !image || panel.hidden) return 0;
   const a = panel.getBoundingClientRect();
   const b = image.getBoundingClientRect();
-  return !(a.right < b.left || a.left > b.right || a.bottom < b.top || a.top > b.bottom);
+  if (!b.width || !b.height) return 0;
+  if (a.right <= b.left || a.left >= b.right) return 0;
+  return Math.ceil(a.bottom + photoAskGap() - b.top);
+}
+
+function clearPhotoAsk(reset) {
+  const root = document.getElementById("photo-ask");
+  const panel = document.getElementById("photo-ask-panel");
+  const view = document.querySelector(".photo-view");
+  const image = view && view.querySelector("img");
+  if (!root || root.hidden || !root.classList.contains("is-open") || !panel || !view || !image) return;
+  if (reset) view.style.paddingTop = "";
+  for (let i = 0; i < 4; i += 1) {
+    const shift = photoAskShift(panel, image);
+    if (shift <= 0) break;
+    const current = parseFloat(view.style.paddingTop) || 0;
+    view.style.paddingTop = `${Math.ceil(current + shift)}px`;
+  }
 }
 
 function setPhotoAskOpen(open) {
@@ -61,18 +83,12 @@ function setPhotoAskOpen(open) {
   const button = root && root.querySelector(".photo-ask__icon");
   const panel = document.getElementById("photo-ask-panel");
   const view = document.querySelector(".photo-view");
-  const image = view && view.querySelector("img");
   if (!root || !button || !panel) return;
-  view?.classList.remove("is-ask-open");
-  if (view) view.style.marginTop = "";
+  if (view) view.style.paddingTop = "";
   root.classList.toggle("is-open", open);
   button.setAttribute("aria-expanded", open ? "true" : "false");
   panel.hidden = !open;
-  if (open && photoAskOverlaps(panel, image)) {
-    const gap = 12;
-    const shift = Math.ceil(panel.getBoundingClientRect().bottom + gap - image.getBoundingClientRect().top);
-    if (shift > 0) view.style.marginTop = `${shift}px`;
-  }
+  if (open) clearPhotoAsk(true);
 }
 
 function bindPhotoAsk() {
@@ -91,6 +107,8 @@ function bindPhotoAsk() {
   document.addEventListener("click", (event) => {
     if (!root.contains(event.target)) setPhotoAskOpen(false);
   });
+  window.addEventListener("scroll", () => clearPhotoAsk(false), { passive: true });
+  window.addEventListener("resize", () => clearPhotoAsk(true));
 }
 
 function updatePhotoAsk(photo) {
@@ -105,6 +123,7 @@ function updatePhotoAsk(photo) {
   bindPhotoAsk();
   send.href = photoAskHref(photo);
   root.hidden = false;
+  clearPhotoAsk(true);
 }
 
 function captionOf(photo, omit) {
@@ -377,6 +396,9 @@ function renderPhotoPage(photos) {
   image.alt = photo.alt || photo.title || "";
   caption.textContent = captionOf(photo, ancestors);
   updatePhotoAsk(photo);
+  const settleAsk = () => clearPhotoAsk(true);
+  image.addEventListener("load", settleAsk, { once: true });
+  if (image.complete && image.naturalWidth) settleAsk();
   if (window.JTMotion) window.JTMotion.fadeCaption(caption, true, true, image);
   else caption.classList.add("is-visible");
   document.title = `${photo.title || captionOf(photo) || "Photo"} — Jacques Torregano`;
@@ -465,9 +487,15 @@ function renderReportagePage(data) {
       else caption.classList.add("is-visible");
     };
     image.src = assetUrl(photo.image);
-    if (image.complete && image.naturalWidth) revealCaption();
-    else {
-      image.addEventListener("load", revealCaption, { once: true });
+    const settleAsk = () => clearPhotoAsk(true);
+    if (image.complete && image.naturalWidth) {
+      revealCaption();
+      settleAsk();
+    } else {
+      image.addEventListener("load", () => {
+        revealCaption();
+        settleAsk();
+      }, { once: true });
       image.addEventListener("error", revealCaption, { once: true });
     }
     grid.replaceChildren();
