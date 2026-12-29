@@ -170,6 +170,8 @@ function renderGrid(target, photos, append) {
     frame.append(img);
     const caption = document.createElement("figcaption");
     caption.textContent = captionOf(photo);
+    if (window.JTMotion) window.JTMotion.fadeCaption(caption, true, true, img);
+    else caption.classList.add("is-visible");
     link.append(frame, caption);
     figure.append(link);
     target.append(figure);
@@ -244,6 +246,8 @@ function renderReportageIndex(target, data) {
     frame.append(img);
     const caption = document.createElement("figcaption");
     caption.textContent = group.keyword;
+    if (window.JTMotion) window.JTMotion.fadeCaption(caption, true, true, img);
+    else caption.classList.add("is-visible");
     link.append(frame, caption);
     figure.append(link);
     target.append(figure);
@@ -292,6 +296,8 @@ function renderPhotoPage(photos) {
   image.src = assetUrl(photo.image);
   image.alt = photo.alt || photo.title || "";
   caption.textContent = captionOf(photo, ancestors);
+  if (window.JTMotion) window.JTMotion.fadeCaption(caption, true, true, image);
+  else caption.classList.add("is-visible");
   document.title = `${photo.title || captionOf(photo) || "Photo"} — Jacques Torregano`;
   const navHref = photo.series === "portrait" ? "/portraits/" : "/reportages/";
   const current = document.querySelector(`.site-nav a[href="${navHref}"]`);
@@ -368,9 +374,19 @@ function renderReportagePage(data) {
   const show = (next, reveal) => {
     index = (next + photos.length) % photos.length;
     const photo = photos[index];
-    image.src = assetUrl(photo.image);
     image.alt = photo.alt || photo.title || "";
-    caption.textContent = captionOf(photo, ancestors);
+    const revealCaption = () => {
+      if (photos[index].id !== photo.id) return;
+      caption.textContent = captionOf(photo, ancestors);
+      if (window.JTMotion) window.JTMotion.fadeCaption(caption, true, true);
+      else caption.classList.add("is-visible");
+    };
+    image.src = assetUrl(photo.image);
+    if (image.complete && image.naturalWidth) revealCaption();
+    else {
+      image.addEventListener("load", revealCaption, { once: true });
+      image.addEventListener("error", revealCaption, { once: true });
+    }
     grid.replaceChildren();
     const others = photos.filter((item) => item.id !== photo.id);
     others.forEach((item) => {
@@ -398,6 +414,8 @@ function renderReportagePage(data) {
       frame.append(img);
       const figcaption = document.createElement("figcaption");
       figcaption.textContent = captionOf(item, ancestors);
+      if (window.JTMotion) window.JTMotion.fadeCaption(figcaption, true, true, img);
+      else figcaption.classList.add("is-visible");
       button.append(frame, figcaption);
       button.addEventListener("click", () => {
         const picked = photos.findIndex((photoItem) => photoItem.id === item.id);
@@ -529,7 +547,7 @@ function startCarousel(photos) {
     if (!shouldAnimate) {
       slides.forEach(park);
       motionApi.showStill(incoming.figure);
-      motionApi.fadeCaption(caption, true);
+      motionApi.fadeCaption(caption, true, true, incoming.img);
       ready = true;
       return;
     }

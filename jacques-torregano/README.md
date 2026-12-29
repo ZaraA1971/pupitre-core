@@ -2,6 +2,8 @@
 
 Même socle que la Galerie Vittet : pages statiques, `/atelier` protégé, Functions, D1 + KV.
 
+Avant de coder, lire `AVANT-DE-CODER.md`.
+
 ## Layout
 
 | Path | Role |
