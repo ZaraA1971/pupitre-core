@@ -112,16 +112,12 @@ function countryHref(slug) {
   return `/reportages/?pays=${encodeURIComponent(slug)}`;
 }
 
-function countryKey(value) {
-  return String(value || "").trim().toLowerCase();
-}
-
 function reportageGroupsForCountry(data, country) {
-  const key = countryKey(country);
+  const key = keywordKey(country);
   if (!key) return [];
   return [...(data.reportageGroups || [])]
     .map((group) => {
-      const photos = (group.photos || []).filter((photo) => countryKey(photo.country) === key);
+      const photos = (group.photos || []).filter((photo) => keywordKey(photo.country) === key);
       if (!photos.length) return null;
       const hero = photos.find((photo) => photo.hero) || photos[0];
       return {
@@ -139,10 +135,11 @@ function keywordKey(value) {
   return String(value || "").trim().toLowerCase();
 }
 
-function renderGrid(target, photos) {
+function renderGrid(target, photos, append) {
   if (!target) return;
-  target.replaceChildren();
+  if (!append) target.replaceChildren();
   if (!photos.length) {
+    if (append) return;
     const empty = document.createElement("p");
     empty.className = "prose";
     empty.textContent = "Aucune photo publiée pour le moment.";
@@ -251,38 +248,7 @@ function renderReportageIndex(target, data) {
     figure.append(link);
     target.append(figure);
   });
-  if (loose.length) renderGridCards(target, loose);
-}
-
-function renderGridCards(target, photos) {
-  for (const photo of photos) {
-    const figure = document.createElement("figure");
-    figure.className = "card";
-    const chosen = LAYOUTS.has(photo.layout) ? photo.layout : "";
-    applyLayout(figure, chosen || "land");
-    const link = document.createElement("a");
-    link.className = "card-link";
-    link.href = photoHref(photo);
-    const frame = document.createElement("div");
-    frame.className = "frame";
-    const img = document.createElement("img");
-    img.src = assetUrl(photo.image);
-    img.alt = photo.alt || photo.title || "";
-    img.loading = "lazy";
-    const setAuto = () => {
-      if (!chosen && img.naturalWidth && img.naturalHeight) {
-        applyLayout(figure, layoutFromRatio(img.naturalWidth / img.naturalHeight));
-      }
-    };
-    img.addEventListener("load", setAuto);
-    if (img.complete) setAuto();
-    frame.append(img);
-    const caption = document.createElement("figcaption");
-    caption.textContent = captionOf(photo);
-    link.append(frame, caption);
-    figure.append(link);
-    target.append(figure);
-  }
+  if (loose.length) renderGrid(target, loose, true);
 }
 
 function renderPhotoPage(photos) {
@@ -382,21 +348,13 @@ function renderReportagePage(data) {
   const crumb = title.closest(".crumb");
   if (crumb && country && !countryRepeatsKeyword) {
     const slug = photos.find((photo) => photo.countrySlug)?.countrySlug || country;
-    crumb.replaceChildren();
-    const reportagesLink = document.createElement("a");
-    reportagesLink.href = "/reportages/";
-    reportagesLink.textContent = "Reportages";
-    const countryLink = document.createElement("a");
-    countryLink.href = countryHref(slug);
-    countryLink.textContent = country;
-    const sep = () => {
-      const node = document.createElement("span");
-      node.className = "crumb-sep";
-      node.setAttribute("aria-hidden", "true");
-      node.textContent = "/";
-      return node;
-    };
-    crumb.append(reportagesLink, sep(), countryLink, sep(), title);
+    crumb.replaceChildren(
+      crumbLink("/reportages/", "Reportages"),
+      crumbSep(),
+      crumbLink(countryHref(slug), country),
+      crumbSep(),
+      title
+    );
   }
   viewer.hidden = false;
   viewer.classList.toggle("is-single", photos.length < 2);

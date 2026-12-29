@@ -1,2 +1,4 @@
 .wrangler/
 data/seed.sql
+__pycache__/
+*.pyc
