@@ -22,11 +22,11 @@
   --nav-weight: 500;
   --nav-tracking: 0.12em;
   /* Langue en cours : lettres gravées dans le noir, sans blanc ni rouge. */
-  --lang-color: #2a2a2a;
-  --lang-color-hover: #343434;
+  --lang-color: #585858;
+  --lang-color-hover: #666666;
   --lang-engrave:
-    0 -1px 0 rgba(0, 0, 0, 0.95),
-    0 1px 0 rgba(120, 120, 120, 0.38);
+    0 -1px 0 #000000,
+    0 1px 0 rgba(150, 150, 150, 0.4);
   --title-size: 15px;
   --title-weight: 500;
   --title-tracking: 0.12em;
