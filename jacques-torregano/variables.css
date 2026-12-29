@@ -21,6 +21,12 @@
   --nav-size: 16px;
   --nav-weight: 500;
   --nav-tracking: 0.12em;
+  /* Langue en cours : lettres claires, en relief, sans rouge. */
+  --lang-color: #d4d4d4;
+  --lang-color-hover: #f4f4f4;
+  --lang-relief:
+    -0.6px -0.6px 0 rgba(255, 255, 255, 0.34),
+    0.7px 0.8px 0 rgba(0, 0, 0, 0.92);
   --title-size: 15px;
   --title-weight: 500;
   --title-tracking: 0.12em;

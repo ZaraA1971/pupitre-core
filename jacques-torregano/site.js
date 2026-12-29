@@ -114,6 +114,8 @@ function bindLangSwitch() {
   const path = window.location.pathname.replace(/^\/en(?=\/|$)/, "") || "/";
   const target = EN ? path : path === "/" ? "/en/" : `/en${path}`;
   link.href = `${target}${window.location.search}`;
+  link.textContent = EN ? "EN" : "FR";
+  link.setAttribute("aria-label", EN ? "Français" : "English");
 }
 
 bindLangSwitch();

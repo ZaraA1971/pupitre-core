@@ -70,6 +70,21 @@ button { font: inherit; }
 }
 .site-nav a:hover,
 .site-nav a[aria-current="page"] { color: var(--white); }
+.site-nav a.lang-switch,
+.site-nav a.lang-switch:hover,
+.site-nav a.lang-switch:focus-visible,
+body.home .site-nav a.lang-switch,
+body.home .site-nav a.lang-switch:hover,
+body.home .site-nav a.lang-switch:focus-visible {
+  color: var(--lang-color);
+  text-shadow: var(--lang-relief);
+}
+.site-nav a.lang-switch:hover,
+.site-nav a.lang-switch:focus-visible,
+body.home .site-nav a.lang-switch:hover,
+body.home .site-nav a.lang-switch:focus-visible {
+  color: var(--lang-color-hover);
+}
 
 .page {
   position: relative;
