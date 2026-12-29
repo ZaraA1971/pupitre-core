@@ -126,6 +126,7 @@
   --atelier-thumb-w: 160px;
   --atelier-thumb-h: 120px;
   --atelier-page-size: 25;
+  --atelier-search-min: 260px;
 }
 
 @media (max-width: 800px) {

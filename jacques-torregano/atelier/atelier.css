@@ -28,12 +28,22 @@ html:has(.atelier-body),
 }
 .atelier-form input[type="file"],
 .toolbar select,
+.toolbar input[type="search"],
 .card-edit input,
 .card-edit select {
   font: inherit;
   padding: 8px 10px;
   border: 1px solid var(--atelier-line);
   background: var(--atelier-card);
+}
+.library-search { flex: 1 1 var(--atelier-search-min); min-width: var(--atelier-search-min); }
+.library-search input[type="search"] { width: 100%; }
+.library-empty {
+  margin: 0;
+  padding: 18px 14px;
+  background: var(--atelier-card);
+  border: 1px solid var(--atelier-card-line);
+  color: var(--atelier-muted);
 }
 .check { flex-direction: row !important; align-items: center; gap: 8px !important; }
 .series-picks {
@@ -136,6 +146,7 @@ html:has(.atelier-body),
 .card-edit .wide { grid-column: 1 / -1; }
 .row-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 @media (max-width: 700px) {
+  .library-search { min-width: 100%; flex-basis: 100%; }
   .library-item, .card-edit { grid-template-columns: 1fr; }
   .library-item img { width: 100%; height: auto; }
 }

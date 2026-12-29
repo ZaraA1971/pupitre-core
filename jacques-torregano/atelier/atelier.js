@@ -8,6 +8,7 @@ const statusEl = document.getElementById("form-status");
 const libraryEl = document.getElementById("library");
 const countEl = document.getElementById("count");
 const filterSeries = document.getElementById("filter-series");
+const filterSearch = document.getElementById("filter-search");
 const defaultExposed = document.getElementById("default-exposed");
 const defaultCarousel = document.getElementById("default-carousel");
 const defaultKeyword = document.getElementById("default-keyword");
@@ -16,6 +17,8 @@ const libraryPagers = [...document.querySelectorAll("[data-library-pager]")];
 
 let photos = [];
 let libraryPage = 1;
+let lastSearch = "";
+let searchTimer = 0;
 
 function assetUrl(path) {
   const value = String(path || "");
@@ -153,9 +156,41 @@ function libraryPageSize() {
   return Number.isFinite(size) && size > 0 ? size : 25;
 }
 
+function normalizeSearchText(value) {
+  return String(value || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .trim();
+}
+
+function photoSearchHaystack(photo) {
+  return normalizeSearchText(
+    [
+      photo.id,
+      photo.title,
+      photo.caption,
+      photo.place,
+      photo.country,
+      photo.year,
+      photo.keyword,
+      photo.series === "portrait" ? "portrait portraits" : "reportage reportages",
+      photo.source_file,
+    ].join(" ")
+  );
+}
+
+function photoMatchesSearch(photo, query) {
+  const q = normalizeSearchText(query);
+  if (!q) return true;
+  const hay = photoSearchHaystack(photo);
+  return q.split(/\s+/).filter(Boolean).every((token) => hay.includes(token));
+}
+
 function filteredPhotos() {
   const series = filterSeries.value;
-  return photos.filter((photo) => !series || photo.series === series);
+  const query = filterSearch ? filterSearch.value : "";
+  return photos.filter((photo) => (!series || photo.series === series) && photoMatchesSearch(photo, query));
 }
 
 function libraryPageCount(total) {
@@ -179,7 +214,7 @@ function hasUnsavedTexts() {
 
 function confirmLeavePage() {
   if (!hasUnsavedTexts()) return true;
-  return confirm("Des textes ne sont pas validés. Changer de page quand même ?");
+  return confirm("Des textes ne sont pas validés. Continuer quand même ?");
 }
 
 function scrollLibraryToTop() {
@@ -193,9 +228,11 @@ function updateLibraryChrome(visible, pagePhotos, pages, start) {
   const from = visible.length ? start + 1 : 0;
   const to = start + pagePhotos.length;
   const noun = visible.length > 1 ? "photos" : "photo";
-  countEl.textContent = visible.length > size
-    ? `${visible.length} ${noun} · ${from}–${to}`
+  const narrowed = visible.length !== photos.length;
+  const base = narrowed
+    ? `${visible.length} ${noun} sur ${photos.length}`
     : `${visible.length} ${noun}`;
+  countEl.textContent = visible.length > size ? `${base} · ${from}–${to}` : base;
   const showPager = visible.length > size;
   libraryPagers.forEach((pager) => {
     pager.hidden = !showPager;
@@ -223,6 +260,16 @@ function render({ resetPage = false } = {}) {
   const pagePhotos = visible.slice(start, start + libraryPageSize());
   updateLibraryChrome(visible, pagePhotos, pages, start);
   libraryEl.replaceChildren();
+  if (!visible.length) {
+    const empty = document.createElement("li");
+    empty.className = "library-empty";
+    const searching = !!(filterSearch && filterSearch.value.trim());
+    empty.textContent = photos.length
+      ? (searching ? "Aucune photo pour cette recherche." : "Aucune photo pour ce filtre.")
+      : "Aucune photo dans l’atelier.";
+    libraryEl.append(empty);
+    return;
+  }
   pagePhotos.forEach((photo) => {
     const item = document.createElement("li");
     item.className = "library-item";
@@ -301,7 +348,7 @@ function render({ resetPage = false } = {}) {
       try {
         const updated = rememberPhoto(await patchPhoto(current.id, patch));
         current = updated;
-        if (filterSeries.value && updated.series !== filterSeries.value) {
+        if ((filterSeries.value && updated.series !== filterSeries.value) || !photoMatchesSearch(updated, filterSearch ? filterSearch.value : "")) {
           render();
           return;
         }
@@ -504,8 +551,37 @@ form.addEventListener("submit", async (event) => {
   }
 });
 
+function applySearch() {
+  searchTimer = 0;
+  if (!filterSearch) return;
+  if (!confirmLeavePage()) {
+    filterSearch.value = lastSearch;
+    return;
+  }
+  lastSearch = filterSearch.value;
+  render({ resetPage: true });
+}
+
 bindExclusiveChecks(form, "default-series");
-filterSeries.addEventListener("change", () => render({ resetPage: true }));
+filterSeries.addEventListener("change", () => {
+  if (!confirmLeavePage()) {
+    filterSeries.value = filterSeries.dataset.current || "";
+    return;
+  }
+  filterSeries.dataset.current = filterSeries.value;
+  render({ resetPage: true });
+});
+filterSeries.dataset.current = filterSeries.value;
+if (filterSearch) {
+  filterSearch.addEventListener("input", () => {
+    if (searchTimer) window.clearTimeout(searchTimer);
+    searchTimer = window.setTimeout(applySearch, 80);
+  });
+  filterSearch.addEventListener("search", () => {
+    if (searchTimer) window.clearTimeout(searchTimer);
+    applySearch();
+  });
+}
 libraryPagers.forEach((pager) => {
   const prev = pager.querySelector("[data-page-prev]");
   const next = pager.querySelector("[data-page-next]");
