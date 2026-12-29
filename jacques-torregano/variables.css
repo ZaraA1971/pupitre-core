@@ -21,12 +21,12 @@
   --nav-size: 16px;
   --nav-weight: 500;
   --nav-tracking: 0.12em;
-  /* Langue en cours : lettres claires, en relief, sans rouge. */
-  --lang-color: #d4d4d4;
-  --lang-color-hover: #f4f4f4;
-  --lang-relief:
-    -1px -1px 0 rgba(255, 255, 255, 0.42),
-    1px 1px 0 rgba(0, 0, 0, 0.95);
+  /* Langue en cours : lettres gravées dans le noir, sans blanc ni rouge. */
+  --lang-color: #2a2a2a;
+  --lang-color-hover: #343434;
+  --lang-engrave:
+    0 -1px 0 rgba(0, 0, 0, 0.95),
+    0 1px 0 rgba(120, 120, 120, 0.38);
   --title-size: 15px;
   --title-weight: 500;
   --title-tracking: 0.12em;

@@ -77,7 +77,7 @@ body.home .site-nav a.lang-switch,
 body.home .site-nav a.lang-switch:hover,
 body.home .site-nav a.lang-switch:focus-visible {
   color: var(--lang-color);
-  text-shadow: var(--lang-relief);
+  text-shadow: var(--lang-engrave);
 }
 .site-nav a.lang-switch:hover,
 .site-nav a.lang-switch:focus-visible,
