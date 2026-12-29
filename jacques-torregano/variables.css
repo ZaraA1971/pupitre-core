@@ -91,6 +91,7 @@
   --hero-photo-max-height: 84vh;
   --hero-slide-in: 1s;
   --hero-fade-out: 0.7s;
+  --hero-caption-fade: var(--hero-slide-in);
   --hero-photo-bottom: 84vh;
   --hero-caption-end: 90vh;
 

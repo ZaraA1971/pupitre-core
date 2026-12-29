@@ -334,6 +334,19 @@ body.home .site-footer { display: none; }
   line-height: var(--hero-caption-line);
   padding: 0 24px;
   z-index: 6;
+  opacity: 0;
+  transition: none;
+}
+.hero-caption.is-visible {
+  opacity: 1;
+  transition: opacity var(--hero-caption-fade) ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-caption,
+  .hero-caption.is-visible {
+    opacity: 1;
+    transition: none;
+  }
 }
 .home-reportages {
   position: absolute;
