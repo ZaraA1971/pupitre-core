@@ -8,7 +8,6 @@
   --panel: #191919;
   --red: #7d1714;
   --white: #ffffff;
-  --ink: #ffffff;
   --muted: #868686;
   --line: #434343;
   --panel-overlay: rgba(25, 25, 25, 0.94);
@@ -135,7 +134,6 @@
   --atelier-muted: #666666;
   --atelier-title: #6b6b6b;
   --atelier-prose: #333333;
-  --atelier-footer: #999999;
   --atelier-label: #444444;
   --atelier-line: #cccccc;
   --atelier-card: #ffffff;
