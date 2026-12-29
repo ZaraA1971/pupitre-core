@@ -40,6 +40,7 @@
   --hero-caption-size: 16px;
   --hero-caption-line: 1.45;
   --hero-caption-color: var(--white);
+  --hero-caption-gap: 16px;
   --photo-caption-size: 16px;
   --photo-caption-line: 1.45;
   --photo-caption-gap: 16px;
@@ -90,7 +91,6 @@
   --hero-photo-max-height: 84vh;
   --hero-slide-in: 1s;
   --hero-fade-out: 0.7s;
-  --hero-caption-bottom: 28px;
   --hero-photo-bottom: 84vh;
   --hero-caption-end: 90vh;
 

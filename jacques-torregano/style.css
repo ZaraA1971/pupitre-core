@@ -325,7 +325,8 @@ body.home .site-footer { display: none; }
   position: absolute;
   left: var(--pad);
   right: calc(var(--home-list-width) + var(--home-list-gap) + var(--pad));
-  bottom: var(--hero-caption-bottom);
+  top: calc(var(--hero-photo-bottom) + var(--hero-caption-gap));
+  bottom: auto;
   margin: 0;
   text-align: center;
   color: var(--hero-caption-color);
@@ -442,8 +443,6 @@ body.home .hero-hit--open {
   body.home .hero-caption {
     left: 0;
     right: 0;
-    bottom: auto;
-    top: calc(var(--hero-photo-bottom) + 16px);
   }
   .home-reportages {
     top: calc(var(--hero-caption-end) + 18px);
