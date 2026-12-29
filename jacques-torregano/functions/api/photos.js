@@ -41,6 +41,24 @@ function publicPhoto(photo) {
   };
 }
 
+function byFrenchName(a, b) {
+  return String(a || "").localeCompare(String(b || ""), "fr", { sensitivity: "base" });
+}
+
+function photoYear(photo) {
+  const match = String(photo.year || "").match(/\d{4}/);
+  return match ? Number(match[0]) : null;
+}
+
+function byYearThenTitle(a, b) {
+  const yearA = photoYear(a);
+  const yearB = photoYear(b);
+  if (yearA != null && yearB != null && yearA !== yearB) return yearA - yearB;
+  if (yearA != null && yearB == null) return -1;
+  if (yearA == null && yearB != null) return 1;
+  return byFrenchName(a.title || a.caption, b.title || b.caption);
+}
+
 function reportageGroups(photos) {
   const groups = new Map();
   for (const photo of photos) {
@@ -55,15 +73,18 @@ function reportageGroups(photos) {
     }
     groups.get(key).photos.push(photo);
   }
-  return [...groups.values()].map((group) => {
-    const hero = group.photos.find((photo) => photo.hero) || group.photos[0];
-    return {
-      keyword: hero.keyword || group.keyword,
-      slug: group.slug,
-      hero,
-      photos: group.photos,
-    };
-  });
+  return [...groups.values()]
+    .map((group) => {
+      const photosInGroup = [...group.photos].sort(byYearThenTitle);
+      const hero = photosInGroup.find((photo) => photo.hero) || photosInGroup[0];
+      return {
+        keyword: hero.keyword || group.keyword,
+        slug: group.slug,
+        hero,
+        photos: photosInGroup,
+      };
+    })
+    .sort((a, b) => byFrenchName(a.keyword, b.keyword));
 }
 
 export async function onRequestGet(context) {
