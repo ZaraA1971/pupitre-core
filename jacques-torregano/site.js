@@ -64,10 +64,15 @@ function setPhotoAskOpen(open) {
   const image = view && view.querySelector("img");
   if (!root || !button || !panel) return;
   view?.classList.remove("is-ask-open");
+  if (view) view.style.marginTop = "";
   root.classList.toggle("is-open", open);
   button.setAttribute("aria-expanded", open ? "true" : "false");
   panel.hidden = !open;
-  if (open && photoAskOverlaps(panel, image)) view.classList.add("is-ask-open");
+  if (open && photoAskOverlaps(panel, image)) {
+    const gap = 12;
+    const shift = Math.ceil(panel.getBoundingClientRect().bottom + gap - image.getBoundingClientRect().top);
+    if (shift > 0) view.style.marginTop = `${shift}px`;
+  }
 }
 
 function bindPhotoAsk() {
