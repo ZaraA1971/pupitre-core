@@ -48,6 +48,26 @@
   --photo-caption-line: 1.45;
   --photo-caption-gap: 16px;
 
+  /* Filtre d’affichage des photos.
+     Même logique que la Galerie Vittet : balance des blancs douce
+     (#img-warm-wb), puis un léger rehaussement pour l’écran.
+     Le carousel d’accueil est un peu plus marqué. */
+  --img-contrast: 1.06;
+  --img-brightness: 1.01;
+  --img-saturate: 1.03;
+  --img-enhance:
+    url("#img-warm-wb")
+    contrast(var(--img-contrast))
+    brightness(var(--img-brightness))
+    saturate(var(--img-saturate));
+  --img-hero-contrast: 1.10;
+  --img-hero-brightness: 1.04;
+  --img-enhance-hero:
+    url("#img-warm-wb")
+    contrast(var(--img-hero-contrast))
+    brightness(var(--img-hero-brightness))
+    saturate(var(--img-saturate));
+
   --prose-size: 21px;
   --prose-weight: 500;
   --prose-line: 1.5;
