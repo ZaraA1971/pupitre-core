@@ -23,6 +23,7 @@ function publicPhoto(photo) {
   return {
     id: photo.id,
     title: photo.title,
+    legend: photo.caption || photo.title || "",
     caption: photoCaption(photo),
     place: photo.place,
     country: photo.country || "",

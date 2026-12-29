@@ -13,8 +13,69 @@ async function loadLibrary() {
   return response.json();
 }
 
-function captionOf(photo) {
-  return photo.caption || photo.title || "";
+function captionKey(value) {
+  return String(value || "")
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+}
+
+function captionHas(text, token) {
+  const hay = ` ${captionKey(text)} `;
+  const needle = captionKey(token);
+  return Boolean(needle) && hay.includes(` ${needle} `);
+}
+
+function captionOf(photo, omit) {
+  if (!photo) return "";
+  if (!omit || !omit.length) return photo.caption || photo.title || "";
+  const skip = new Set(omit.map(captionKey).filter(Boolean));
+  const base = String(photo.legend || photo.title || "").trim();
+  const bits = [base];
+  const add = (value) => {
+    const token = String(value || "").trim();
+    if (!token || skip.has(captionKey(token)) || captionHas(bits.join(", "), token)) return;
+    bits.push(token);
+  };
+  add(photo.place);
+  add(photo.country);
+  add(photo.year);
+  return bits.filter(Boolean).join(", ") || photo.caption || photo.title || "";
+}
+
+function crumbLink(href, label) {
+  const link = document.createElement("a");
+  link.href = href;
+  link.textContent = label;
+  return link;
+}
+
+function crumbSep() {
+  const sep = document.createElement("span");
+  sep.className = "crumb-sep";
+  sep.setAttribute("aria-hidden", "true");
+  sep.textContent = "/";
+  return sep;
+}
+
+function crumbCurrent(label) {
+  const current = document.createElement("span");
+  current.setAttribute("aria-current", "page");
+  current.textContent = label;
+  return current;
+}
+
+function renderCrumb(target, items) {
+  if (!target) return;
+  target.replaceChildren();
+  items.forEach((item, index) => {
+    if (index) target.append(crumbSep());
+    if (item.href) target.append(crumbLink(item.href, item.label));
+    else target.append(crumbCurrent(item.label));
+  });
+  target.hidden = items.length === 0;
 }
 
 function assetUrl(path) {
@@ -168,7 +229,6 @@ function renderPhotoPage(photos) {
   const image = document.getElementById("photo-image");
   const caption = document.getElementById("photo-caption");
   const missing = document.getElementById("photo-missing");
-  const back = document.getElementById("photo-back");
   const backWrap = document.getElementById("photo-back-wrap");
   if (!photo || !view || !image || !caption || !missing) {
     if (view) view.hidden = true;
@@ -177,22 +237,24 @@ function renderPhotoPage(photos) {
     document.title = "Photo introuvable — Jacques Torregano";
     return;
   }
-  const seriesHref = photo.series === "portrait"
-    ? "/portraits/"
-    : photo.reportage
-      ? reportageHref(photo.reportage)
-      : "/reportages/";
-  const seriesLabel = photo.series === "portrait"
-    ? "Portraits"
-    : photo.keyword || "Reportages";
-  if (back) {
-    back.href = seriesHref;
-    back.textContent = seriesLabel;
+  const ancestors = photo.series === "portrait"
+    ? ["Portraits"]
+    : photo.keyword
+      ? ["Reportages", photo.keyword]
+      : ["Reportages"];
+  if (photo.series === "portrait") {
+    renderCrumb(backWrap, [{ href: "/portraits/", label: "Portraits" }]);
+  } else if (photo.reportage && photo.keyword) {
+    renderCrumb(backWrap, [
+      { href: "/reportages/", label: "Reportages" },
+      { href: reportageHref(photo.reportage), label: photo.keyword },
+    ]);
+  } else {
+    renderCrumb(backWrap, [{ href: "/reportages/", label: "Reportages" }]);
   }
-  if (backWrap) backWrap.hidden = false;
   image.src = assetUrl(photo.image);
   image.alt = photo.alt || photo.title || "";
-  caption.textContent = captionOf(photo);
+  caption.textContent = captionOf(photo, ancestors);
   document.title = `${photo.title || captionOf(photo) || "Photo"} — Jacques Torregano`;
   const navHref = photo.series === "portrait" ? "/portraits/" : "/reportages/";
   const current = document.querySelector(`.site-nav a[href="${navHref}"]`);
@@ -229,6 +291,7 @@ function renderReportagePage(data) {
   document.title = `${group.keyword} — Jacques Torregano`;
   viewer.hidden = false;
   viewer.classList.toggle("is-single", photos.length < 2);
+  const ancestors = ["Reportages", group.keyword];
 
   let index = Math.max(0, photos.findIndex((photo) => photo.id === (group.hero && group.hero.id)));
   const show = (next, reveal) => {
@@ -236,7 +299,7 @@ function renderReportagePage(data) {
     const photo = photos[index];
     image.src = assetUrl(photo.image);
     image.alt = photo.alt || photo.title || "";
-    caption.textContent = captionOf(photo);
+    caption.textContent = captionOf(photo, ancestors);
     grid.replaceChildren();
     const others = photos.filter((item) => item.id !== photo.id);
     others.forEach((item) => {
@@ -247,7 +310,7 @@ function renderReportagePage(data) {
       const button = document.createElement("button");
       button.type = "button";
       button.className = "card-link card-pick";
-      button.setAttribute("aria-label", `Voir ${captionOf(item)}`.trim());
+      button.setAttribute("aria-label", `Voir ${captionOf(item, ancestors)}`.trim());
       const frame = document.createElement("div");
       frame.className = "frame";
       const img = document.createElement("img");
@@ -263,7 +326,7 @@ function renderReportagePage(data) {
       if (img.complete) setAuto();
       frame.append(img);
       const figcaption = document.createElement("figcaption");
-      figcaption.textContent = captionOf(item);
+      figcaption.textContent = captionOf(item, ancestors);
       button.append(frame, figcaption);
       button.addEventListener("click", () => {
         const picked = photos.findIndex((photoItem) => photoItem.id === item.id);
