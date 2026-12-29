@@ -115,6 +115,7 @@ button { font: inherit; }
   height: 100%;
   object-fit: cover;
   background: var(--panel);
+  filter: var(--img-enhance);
 }
 .card-link { display: block; color: inherit; }
 .card figcaption,
@@ -172,6 +173,7 @@ button { font: inherit; }
   width: auto;
   height: auto;
   object-fit: contain;
+  filter: var(--img-enhance);
 }
 .photo-view figcaption {
   margin-top: var(--photo-caption-gap);
@@ -325,6 +327,7 @@ body.home .site-footer { display: none; }
   width: auto;
   height: auto;
   object-fit: contain;
+  filter: var(--img-enhance-hero);
 }
 .hero-slide.is-active img {
   cursor: pointer;
