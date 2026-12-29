@@ -16,10 +16,10 @@
   /* Typographie */
   --font: "Source Sans 3", "Helvetica Neue", Helvetica, Arial, sans-serif;
   --font-display: "Cormorant Garamond", "Times New Roman", Times, serif;
-  --wordmark-size: 42px;
+  --wordmark-size: 36px;
   --wordmark-weight: 600;
-  --nav-size: 12px;
-  --nav-tracking: 0.16em;
+  --nav-size: 16px;
+  --nav-tracking: 0.12em;
   --title-size: 15px;
   --caption-size: 12px;
   --prose-size: 21px;
@@ -105,7 +105,8 @@
   :root {
     --pad: 20px;
     --header-h: 64px;
-    --wordmark-size: 30px;
+    --wordmark-size: 26px;
+    --nav-size: 15px;
     --grid-gap-row: 28px;
     --grid-gap-col: 3%;
     --grid-port: 47%;

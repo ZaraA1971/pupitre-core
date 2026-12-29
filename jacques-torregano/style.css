@@ -19,10 +19,10 @@ button { font: inherit; }
   padding: 0 var(--pad);
 }
 .wordmark {
-  font-family: var(--font-display);
+  font-family: var(--font);
   font-weight: var(--wordmark-weight);
   font-size: var(--wordmark-size);
-  letter-spacing: 0.01em;
+  letter-spacing: -0.02em;
   line-height: 1;
   color: var(--red);
 }
