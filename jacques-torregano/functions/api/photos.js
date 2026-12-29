@@ -105,23 +105,10 @@ function countryGroups(photos) {
       groups.set(key, {
         country,
         slug: slugify(country),
-        photos: [],
       });
     }
-    groups.get(key).photos.push(photo);
   }
-  return [...groups.values()]
-    .map((group) => {
-      const photosInGroup = [...group.photos].sort(byYearThenTitle);
-      const hero = photosInGroup.find((photo) => photo.hero) || photosInGroup[0];
-      return {
-        country: hero.country || group.country,
-        slug: group.slug,
-        hero,
-        photos: photosInGroup,
-      };
-    })
-    .sort((a, b) => byFrenchName(a.country, b.country));
+  return [...groups.values()].sort((a, b) => byFrenchName(a.country, b.country));
 }
 
 export async function onRequestGet(context) {

@@ -131,7 +131,6 @@ button { font: inherit; }
   line-height: var(--caption-line);
   color: var(--caption-color);
 }
-.photo-back,
 .crumb {
   display: flex;
   flex-wrap: wrap;
@@ -143,9 +142,7 @@ button { font: inherit; }
   text-transform: uppercase;
   color: var(--muted);
 }
-.photo-back a,
 .crumb a { color: var(--red); }
-.photo-back a:hover,
 .crumb a:hover { color: var(--white); }
 .crumb h1,
 .crumb [aria-current="page"] {

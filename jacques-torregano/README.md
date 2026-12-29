@@ -8,7 +8,7 @@ Même socle que la Galerie Vittet : pages statiques, `/atelier` protégé, Funct
 |---|---|
 | `index.html` | Diaporama d’accueil |
 | `variables.css` | Couleurs, polices, légendes, grilles, carrousel, atelier |
-| `portraits/` `reportages/` `biographie/` `contact/` `photo/` | Pages publiques |
+| `portraits/` `reportages/` `reportage/` `biographie/` `contact/` `photo/` | Pages publiques |
 | `atelier/` | CMS (Basic Auth) |
 | `functions/` | `/api/photos`, API atelier, images KV |
 | `wrangler.toml` | Projet Pages + bindings |
