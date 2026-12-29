@@ -89,7 +89,6 @@ function updatePhotoAsk(photo) {
   bindPhotoAsk();
   send.href = photoAskHref(photo);
   root.hidden = false;
-  setPhotoAskOpen(false);
 }
 
 function captionOf(photo, omit) {
