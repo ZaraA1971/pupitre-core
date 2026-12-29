@@ -471,7 +471,9 @@ function startCarousel(photos) {
   let timer = 0;
   let motion = 0;
   let ready = false;
-  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const motionApi = window.JTMotion;
+  if (!motionApi) return;
+  const reduce = motionApi.reducedMotion();
 
   function hydrate(i) {
     const slide = slides[(i + slides.length) % slides.length];
@@ -479,7 +481,7 @@ function startCarousel(photos) {
   }
 
   function park(slide) {
-    slide.figure.classList.remove("is-active", "is-leaving", "is-entering");
+    motionApi.park(slide.figure);
   }
 
   const openLink = document.querySelector(".hero-hit--open");
@@ -506,23 +508,13 @@ function startCarousel(photos) {
     else img.addEventListener("load", apply, { once: true });
   }
 
-  function fadeCaption(animate) {
-    caption.classList.remove("is-visible");
-    if (!animate || reduce) {
-      caption.classList.add("is-visible");
-      return;
-    }
-    void caption.offsetWidth;
-    caption.classList.add("is-visible");
-  }
-
   function show(next, animate) {
     const target = (next + slides.length) % slides.length;
     const outgoing = slides[index];
     const incoming = slides[target];
     const shouldAnimate = animate !== false && ready && !reduce && target !== index;
     index = target;
-    caption.classList.remove("is-visible");
+    motionApi.hideCaption(caption);
     caption.textContent = captionOf(incoming.photo);
     if (openLink) {
       openLink.href = photoHref(incoming.photo);
@@ -536,8 +528,8 @@ function startCarousel(photos) {
 
     if (!shouldAnimate) {
       slides.forEach(park);
-      incoming.figure.classList.add("is-active");
-      fadeCaption(true);
+      motionApi.showStill(incoming.figure);
+      motionApi.fadeCaption(caption, true);
       ready = true;
       return;
     }
@@ -545,20 +537,13 @@ function startCarousel(photos) {
     slides.forEach((slide) => {
       if (slide !== outgoing && slide !== incoming) park(slide);
     });
-    incoming.figure.classList.remove("is-active", "is-leaving");
-    incoming.figure.classList.add("is-entering");
-    void incoming.figure.offsetWidth;
-    outgoing.figure.classList.remove("is-active", "is-entering");
-    outgoing.figure.classList.add("is-leaving");
-    incoming.figure.classList.remove("is-entering");
-    incoming.figure.classList.add("is-active");
-    fadeCaption(true);
+    const duration = motionApi.playSlide(outgoing.figure, incoming.figure, caption);
 
     const token = ++motion;
     window.setTimeout(() => {
       if (token !== motion) return;
-      if (outgoing !== incoming) outgoing.figure.classList.remove("is-leaving");
-    }, 1000);
+      if (outgoing !== incoming) motionApi.endLeave(outgoing.figure);
+    }, duration);
     ready = true;
   }
 
