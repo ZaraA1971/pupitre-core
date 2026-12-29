@@ -189,7 +189,7 @@ button { font: inherit; }
   padding-right: calc(var(--ask-size) + 16px);
 }
 .page:has(.photo-ask:not([hidden])) .photo-view img {
-  max-width: min(100%, calc(100vw - (var(--pad) * 2) - var(--ask-panel-width) - 24px));
+  max-width: min(100%, calc(100vw - 2 * (var(--pad) + var(--ask-panel-width) + 16px)));
 }
 .photo-ask {
   position: fixed;
@@ -500,7 +500,7 @@ body.home .hero-hit--open {
     max-width: 100%;
   }
   .page:has(.photo-ask.is-open) .photo-view {
-    margin-top: 118px;
+    margin-top: 132px;
   }
   .site-header__bar { flex-wrap: wrap; }
   .wordmark {
