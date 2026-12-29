@@ -9,8 +9,6 @@ html:has(.atelier-body),
 .atelier-body .page { background: var(--atelier-bg); color: var(--atelier-ink); }
 .atelier-body .page h1 { color: var(--atelier-title); }
 .atelier-body .prose { color: var(--atelier-prose); }
-.atelier-body .site-footer { background: var(--atelier-bg); color: var(--atelier-footer); }
-.atelier-body .site-footer a { color: inherit; }
 .atelier-page { max-width: var(--atelier-width); }
 .atelier-form, .toolbar {
   display: flex;
