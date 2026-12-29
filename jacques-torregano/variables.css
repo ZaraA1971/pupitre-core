@@ -63,6 +63,16 @@
   --hero-slide-in: 1s;
   --hero-fade-out: 0.7s;
   --hero-caption-bottom: 28px;
+  --hero-photo-bottom: 84vh;
+  --hero-caption-end: 90vh;
+
+  /* Liste des reportages sur l’accueil, à droite de l’image */
+  --home-list-width: 240px;
+  --home-list-gap: 28px;
+  --home-list-size: 13px;
+  --home-list-line: 1.35;
+  --home-list-item-gap: 10px;
+  --home-list-color: var(--muted);
 
   /* Couleurs et mesures de l’atelier */
   --atelier-bg: #f7f7f5;
@@ -102,7 +112,12 @@
     --grid-land: 100%;
     --grid-land2: 100%;
     --hero-photo-max-width: 88vw;
-    --hero-photo-max-height: 72vh;
+    --hero-photo-max-height: 46vh;
+    --hero-photo-bottom: 54vh;
+    --hero-caption-end: 60vh;
+    --home-list-width: 100%;
+    --home-list-gap: 16px;
+    --home-list-size: 12px;
   }
 }
 

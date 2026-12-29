@@ -284,6 +284,34 @@ function renderReportagePage(data) {
   show(index, false);
 }
 
+function renderHomeReportages(data) {
+  const nav = document.getElementById("home-reportages");
+  const list = nav && nav.querySelector("ul");
+  if (!nav || !list) return;
+  const groups = data.reportageGroups || [];
+  const grouped = new Set();
+  groups.forEach((group) => (group.photos || []).forEach((photo) => grouped.add(photo.id)));
+  const loose = (data.reportages || []).filter((photo) => !grouped.has(photo.id));
+  const items = [];
+  groups.forEach((group) => {
+    if (!group.keyword || !group.slug) return;
+    items.push({ href: reportageHref(group.slug), label: group.keyword });
+  });
+  loose.forEach((photo) => {
+    items.push({ href: photoHref(photo), label: captionOf(photo) || photo.title || "Reportage" });
+  });
+  list.replaceChildren();
+  items.forEach((item) => {
+    const li = document.createElement("li");
+    const link = document.createElement("a");
+    link.href = item.href;
+    link.textContent = item.label;
+    li.append(link);
+    list.append(li);
+  });
+  nav.hidden = items.length === 0;
+}
+
 function startCarousel(photos) {
   const hero = document.querySelector(".hero");
   const stage = document.querySelector(".hero-stage");
@@ -328,6 +356,28 @@ function startCarousel(photos) {
 
   const openLink = document.querySelector(".hero-hit--open");
 
+  function syncPhotoHeight(img, attempt) {
+    const tries = attempt || 0;
+    const apply = () => {
+      const heroBox = hero.getBoundingClientRect();
+      const photoBox = img.getBoundingClientRect();
+      const photoBottom = Math.round(photoBox.bottom - heroBox.top);
+      if (photoBottom > 0 && photoBox.height > 0) {
+        document.documentElement.style.setProperty("--hero-photo-bottom", `${photoBottom}px`);
+        window.requestAnimationFrame(() => {
+          const captionBottom = Math.round(caption.getBoundingClientRect().bottom - hero.getBoundingClientRect().top);
+          if (captionBottom > 0) {
+            document.documentElement.style.setProperty("--hero-caption-end", `${captionBottom}px`);
+          }
+        });
+        return;
+      }
+      if (tries < 8) window.requestAnimationFrame(() => syncPhotoHeight(img, tries + 1));
+    };
+    if (img.complete && img.naturalHeight) apply();
+    else img.addEventListener("load", apply, { once: true });
+  }
+
   function show(next, animate) {
     const target = (next + slides.length) % slides.length;
     const outgoing = slides[index];
@@ -342,6 +392,7 @@ function startCarousel(photos) {
     hydrate(index);
     hydrate(index + 1);
     hydrate(index - 1);
+    syncPhotoHeight(incoming.img);
     hero.classList.remove("is-pending");
 
     if (!shouldAnimate) {
@@ -399,6 +450,11 @@ function startCarousel(photos) {
     }
   });
 
+  window.addEventListener("resize", () => {
+    const active = slides[index];
+    if (active) syncPhotoHeight(active.img);
+  });
+
   show(0, false);
   play();
 }
@@ -406,7 +462,10 @@ function startCarousel(photos) {
 const page = document.body.dataset.page;
 loadLibrary()
   .then((data) => {
-    if (page === "home") startCarousel(data.carousel && data.carousel.length ? data.carousel : data.photos);
+    if (page === "home") {
+      startCarousel(data.carousel && data.carousel.length ? data.carousel : data.photos);
+      renderHomeReportages(data);
+    }
     if (page === "portraits") renderGrid(document.getElementById("grid"), data.portraits || []);
     if (page === "reportages") renderReportageIndex(document.getElementById("grid"), data);
     if (page === "reportage") renderReportagePage(data);
@@ -415,6 +474,8 @@ loadLibrary()
   .catch(() => {
     const caption = document.querySelector(".hero-caption");
     if (caption) caption.textContent = "Les photos sont momentanément indisponibles.";
+    const homeReportages = document.getElementById("home-reportages");
+    if (homeReportages) homeReportages.hidden = true;
     const grid = document.getElementById("grid");
     if (grid) {
       grid.replaceChildren();
