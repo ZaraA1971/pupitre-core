@@ -11,6 +11,7 @@ Avant de coder, lire `AVANT-DE-CODER.md`.
 | `index.html` | Diaporama d’accueil |
 | `variables.css` | Couleurs, polices, légendes, grilles, carrousel, atelier |
 | `portraits/` `reportages/` `reportage/` `biographie/` `contact/` `photo/` | Pages publiques |
+| `en/` | Version UK des pages publiques |
 | `atelier/` | CMS (Basic Auth) |
 | `functions/` | `/api/photos`, API atelier, images KV |
 | `wrangler.toml` | Projet Pages + bindings |

@@ -29,6 +29,94 @@ function captionHas(text, token) {
 }
 
 const CONTACT_MAIL = "jacquestorregano@mac.com";
+const EN = document.documentElement.lang.toLowerCase().startsWith("en");
+const UI = EN
+  ? {
+      portraits: "Portraits",
+      reportages: "Reportage",
+      reportage: "Reportage",
+      photo: "Photograph",
+      missingPhoto: "Photograph not found",
+      missingReportage: "Reportage not found",
+      missingCountry: "Country not found",
+      emptyCountry: "No reportage for this country.",
+      emptyPhotos: "No photographs published yet.",
+      unavailable: "The photographs are temporarily unavailable.",
+      view: "View",
+      viewPhoto: "View photograph",
+      mailSubject: "Photograph enquiry",
+      mailHello: "Hello,",
+      mailInterest: "I am interested in this photograph:",
+    }
+  : {
+      portraits: "Portraits",
+      reportages: "Reportages",
+      reportage: "Reportage",
+      photo: "Photo",
+      missingPhoto: "Photo introuvable",
+      missingReportage: "Reportage introuvable",
+      missingCountry: "Pays introuvable",
+      emptyCountry: "Aucun reportage pour ce pays.",
+      emptyPhotos: "Aucune photo publiée pour le moment.",
+      unavailable: "Les photos sont momentanément indisponibles.",
+      view: "Voir",
+      viewPhoto: "Voir la photo",
+      mailSubject: "Demande d’achat",
+      mailHello: "Bonjour,",
+      mailInterest: "Je souhaite demander cette photographie pour un achat :",
+    };
+const COUNTRY_EN = {
+  Afghanistan: "Afghanistan",
+  Allemagne: "Germany",
+  "Arabie saoudite": "Saudi Arabia",
+  Belgique: "Belgium",
+  Bénin: "Benin",
+  Chili: "Chile",
+  Chine: "China",
+  Cuba: "Cuba",
+  "Côte d'Ivoire": "Côte d'Ivoire",
+  France: "France",
+  Guatemala: "Guatemala",
+  Haïti: "Haiti",
+  "Irlande du Nord": "Northern Ireland",
+  Liban: "Lebanon",
+  Mexique: "Mexico",
+  Mozambique: "Mozambique",
+  Pakistan: "Pakistan",
+  Palestine: "Palestine",
+  Portugal: "Portugal",
+  RDA: "East Germany",
+  Roumanie: "Romania",
+  Russie: "Russia",
+  Suisse: "Switzerland",
+  Tchad: "Chad",
+  Tibet: "Tibet",
+  Togo: "Togo",
+  Ukraine: "Ukraine",
+  Vietnam: "Vietnam",
+  Éthiopie: "Ethiopia",
+};
+
+function siteHref(path) {
+  if (!EN || !path || !path.startsWith("/") || path.startsWith("/en/") || path === "/en") return path;
+  return path === "/" ? "/en/" : `/en${path}`;
+}
+
+function countryLabel(name) {
+  const value = String(name || "").trim();
+  if (!EN || !value) return value;
+  return COUNTRY_EN[value] || value;
+}
+
+function bindLangSwitch() {
+  const link = document.getElementById("lang-switch");
+  if (!link) return;
+  const path = window.location.pathname.replace(/^\/en(?=\/|$)/, "") || "/";
+  const target = EN ? path : path === "/" ? "/en/" : `/en${path}`;
+  link.href = `${target}${window.location.search}`;
+}
+
+bindLangSwitch();
 
 function photoIdentity(photo) {
   if (!photo) return "";
@@ -37,11 +125,11 @@ function photoIdentity(photo) {
 
 function photoAskHref(photo) {
   const identity = photoIdentity(photo);
-  const subject = identity ? `Demande d’achat — ${identity}` : "Demande d’achat";
+  const subject = identity ? `${UI.mailSubject} — ${identity}` : UI.mailSubject;
   const body = [
-    "Bonjour,",
+    UI.mailHello,
     "",
-    "Je souhaite demander cette photographie pour un achat :",
+    UI.mailInterest,
     "",
     identity,
     window.location.href,
@@ -165,15 +253,15 @@ function applyLayout(figure, layout) {
 }
 
 function photoHref(photo) {
-  return `/photo/?id=${encodeURIComponent(photo.id)}`;
+  return siteHref(`/photo/?id=${encodeURIComponent(photo.id)}`);
 }
 
 function reportageHref(slug) {
-  return `/reportage/?mot=${encodeURIComponent(slug)}`;
+  return siteHref(`/reportage/?mot=${encodeURIComponent(slug)}`);
 }
 
 function countryHref(slug) {
-  return `/reportages/?pays=${encodeURIComponent(slug)}`;
+  return siteHref(`/reportages/?pays=${encodeURIComponent(slug)}`);
 }
 
 function reportageGroupsForCountry(data, country) {
@@ -206,7 +294,7 @@ function renderGrid(target, photos, append) {
     if (append) return;
     const empty = document.createElement("p");
     empty.className = "prose";
-    empty.textContent = "Aucune photo publiée pour le moment.";
+    empty.textContent = UI.emptyPhotos;
     target.append(empty);
     return;
   }
@@ -260,20 +348,20 @@ function renderReportageIndex(target, data) {
     target.replaceChildren();
     const missing = document.createElement("p");
     missing.className = "prose";
-    missing.textContent = "Pays introuvable.";
+    missing.textContent = `${UI.missingCountry}.`;
     target.append(missing);
-    document.title = "Pays introuvable — Jacques Torregano";
+    document.title = `${UI.missingCountry} — Jacques Torregano`;
     return;
   }
   if (country) {
     if (title) title.hidden = true;
     if (crumb) crumb.hidden = false;
-    if (countryTitle) countryTitle.textContent = country.country;
-    document.title = `${country.country} — Jacques Torregano`;
+    if (countryTitle) countryTitle.textContent = countryLabel(country.country);
+    document.title = `${countryLabel(country.country)} — Jacques Torregano`;
   } else {
     if (title) title.hidden = false;
     if (crumb) crumb.hidden = true;
-    document.title = "Reportages — Jacques Torregano";
+    document.title = `${UI.reportages} — Jacques Torregano`;
   }
   const groups = country
     ? reportageGroupsForCountry(data, country.country)
@@ -289,7 +377,7 @@ function renderReportageIndex(target, data) {
   if (!groups.length && !loose.length) {
     const empty = document.createElement("p");
     empty.className = "prose";
-    empty.textContent = country ? "Aucun reportage pour ce pays." : "Aucune photo publiée pour le moment.";
+    empty.textContent = country ? UI.emptyCountry : UI.emptyPhotos;
     target.append(empty);
     return;
   }
@@ -333,30 +421,30 @@ function renderPhotoPage(photos) {
     if (backWrap) backWrap.hidden = true;
     if (missing) missing.hidden = false;
     updatePhotoAsk(null);
-    document.title = "Photo introuvable — Jacques Torregano";
+    document.title = `${UI.missingPhoto} — Jacques Torregano`;
     return;
   }
   const ancestors = photo.series === "portrait"
-    ? ["Portraits"]
+    ? [UI.portraits]
     : photo.country
-      ? ["Reportages", photo.country]
+      ? [UI.reportages, photo.country]
       : photo.keyword
-        ? ["Reportages", photo.keyword]
-        : ["Reportages"];
+        ? [UI.reportages, photo.keyword]
+        : [UI.reportages];
   if (photo.series === "portrait") {
-    renderCrumb(backWrap, [{ href: "/portraits/", label: "Portraits" }]);
+    renderCrumb(backWrap, [{ href: siteHref("/portraits/"), label: UI.portraits }]);
   } else if (photo.country) {
     renderCrumb(backWrap, [
-      { href: "/reportages/", label: "Reportages" },
-      { href: countryHref(photo.countrySlug || photo.country), label: photo.country },
+      { href: siteHref("/reportages/"), label: UI.reportages },
+      { href: countryHref(photo.countrySlug || photo.country), label: countryLabel(photo.country) },
     ]);
   } else if (photo.reportage && photo.keyword) {
     renderCrumb(backWrap, [
-      { href: "/reportages/", label: "Reportages" },
+      { href: siteHref("/reportages/"), label: UI.reportages },
       { href: reportageHref(photo.reportage), label: photo.keyword },
     ]);
   } else {
-    renderCrumb(backWrap, [{ href: "/reportages/", label: "Reportages" }]);
+    renderCrumb(backWrap, [{ href: siteHref("/reportages/"), label: UI.reportages }]);
   }
   image.src = assetUrl(photo.image);
   image.alt = photo.alt || photo.title || "";
@@ -364,8 +452,8 @@ function renderPhotoPage(photos) {
   updatePhotoAsk(photo);
   if (window.JTMotion) window.JTMotion.fadeCaption(caption, true, true, image);
   else caption.classList.add("is-visible");
-  document.title = `${photo.title || captionOf(photo) || "Photo"} — Jacques Torregano`;
-  const navHref = photo.series === "portrait" ? "/portraits/" : "/reportages/";
+  document.title = `${photo.title || captionOf(photo) || UI.photo} — Jacques Torregano`;
+  const navHref = siteHref(photo.series === "portrait" ? "/portraits/" : "/reportages/");
   const current = document.querySelector(`.site-nav a[href="${navHref}"]`);
   if (current) current.setAttribute("aria-current", "page");
 }
@@ -401,15 +489,15 @@ function renderReportagePage(data) {
   const missing = document.getElementById("reportage-missing");
   const photos = group ? group.photos || [] : [];
   if (!group || !photos.length || !viewer || !image || !caption || !grid) {
-    if (title) title.textContent = "Reportage";
+    if (title) title.textContent = UI.reportage;
     if (viewer) viewer.hidden = true;
     if (grid) grid.replaceChildren();
     if (missing) {
       missing.hidden = false;
-      missing.textContent = "Reportage introuvable.";
+      missing.textContent = `${UI.missingReportage}.`;
     }
     updatePhotoAsk(null);
-    document.title = "Reportage introuvable — Jacques Torregano";
+    document.title = `${UI.missingReportage} — Jacques Torregano`;
     return;
   }
   if (missing) missing.hidden = true;
@@ -422,9 +510,9 @@ function renderReportagePage(data) {
   if (crumb && country && !countryRepeatsKeyword) {
     const slug = photos.find((photo) => photo.countrySlug)?.countrySlug || country;
     crumb.replaceChildren(
-      crumbLink("/reportages/", "Reportages"),
+      crumbLink(siteHref("/reportages/"), UI.reportages),
       crumbSep(),
-      crumbLink(countryHref(slug), country),
+      crumbLink(countryHref(slug), countryLabel(country)),
       crumbSep(),
       title
     );
@@ -432,10 +520,10 @@ function renderReportagePage(data) {
   viewer.hidden = false;
   viewer.classList.toggle("is-single", photos.length < 2);
   const ancestors = country && !countryRepeatsKeyword
-    ? ["Reportages", country, label]
+    ? [UI.reportages, country, label]
     : country
-      ? ["Reportages", country]
-      : ["Reportages", label];
+      ? [UI.reportages, country]
+      : [UI.reportages, label];
 
   let index = Math.max(0, photos.findIndex((photo) => photo.id === (group.hero && group.hero.id)));
   const show = (next, reveal) => {
@@ -465,7 +553,7 @@ function renderReportagePage(data) {
       const button = document.createElement("button");
       button.type = "button";
       button.className = "card-link card-pick";
-      button.setAttribute("aria-label", `Voir ${captionOf(item, ancestors)}`.trim());
+      button.setAttribute("aria-label", `${UI.view} ${captionOf(item, ancestors)}`.trim());
       const frame = document.createElement("div");
       frame.className = "frame";
       const img = document.createElement("img");
@@ -508,11 +596,15 @@ function renderHomeReportages(data) {
   const nav = document.getElementById("home-reportages");
   const list = nav && nav.querySelector("ul");
   if (!nav || !list) return;
-  const groups = [...(data.countryGroups || [])].sort((a, b) => byFrenchName(a.country, b.country));
+  const groups = [...(data.countryGroups || [])].sort((a, b) =>
+    EN
+      ? countryLabel(a.country).localeCompare(countryLabel(b.country), "en", { sensitivity: "base" })
+      : byFrenchName(a.country, b.country)
+  );
   const items = [];
   groups.forEach((group) => {
     if (!group.country || !group.slug) return;
-    items.push({ href: countryHref(group.slug), label: group.country });
+    items.push({ href: countryHref(group.slug), label: countryLabel(group.country) });
   });
   list.replaceChildren();
   items.forEach((item) => {
@@ -604,7 +696,7 @@ function startCarousel(photos) {
     caption.textContent = captionOf(incoming.photo);
     if (openLink) {
       openLink.href = photoHref(incoming.photo);
-      openLink.setAttribute("aria-label", `Voir la photo ${captionOf(incoming.photo)}`.trim());
+      openLink.setAttribute("aria-label", `${UI.viewPhoto} ${captionOf(incoming.photo)}`.trim());
     }
     hydrate(index);
     hydrate(index + 1);
@@ -685,7 +777,7 @@ loadLibrary()
   })
   .catch(() => {
     const caption = document.querySelector(".hero-caption");
-    if (caption) caption.textContent = "Les photos sont momentanément indisponibles.";
+    if (caption) caption.textContent = UI.unavailable;
     const homeReportages = document.getElementById("home-reportages");
     if (homeReportages) homeReportages.hidden = true;
     const grid = document.getElementById("grid");
@@ -693,7 +785,7 @@ loadLibrary()
       grid.replaceChildren();
       const p = document.createElement("p");
       p.className = "prose";
-      p.textContent = "Les photos sont momentanément indisponibles.";
+      p.textContent = UI.unavailable;
       grid.append(p);
     }
     const missing = document.getElementById("photo-missing");
@@ -703,7 +795,7 @@ loadLibrary()
       view.hidden = true;
       if (backWrap) backWrap.hidden = true;
       missing.hidden = false;
-      missing.textContent = "Les photos sont momentanément indisponibles.";
+      missing.textContent = UI.unavailable;
       updatePhotoAsk(null);
     }
     const reportageMissing = document.getElementById("reportage-missing");
@@ -711,7 +803,7 @@ loadLibrary()
     if (reportageMissing && reportageViewer) {
       reportageViewer.hidden = true;
       reportageMissing.hidden = false;
-      reportageMissing.textContent = "Les photos sont momentanément indisponibles.";
+      reportageMissing.textContent = UI.unavailable;
       updatePhotoAsk(null);
     }
   });

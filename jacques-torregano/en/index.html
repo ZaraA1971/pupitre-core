@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#000000">
+  <title>Jacques Torregano — Photographer</title>
+  <meta name="description" content="Photographs by Jacques Torregano — portraits and reportage.">
+  <link rel="stylesheet" href="/fonts.css?v=20261228-20">
+  <link rel="stylesheet" href="/variables.css?v=20261229-19">
+  <link rel="stylesheet" href="/style.css?v=20261229-24">
+</head>
+<body class="home" data-page="home">
+  <!-- Balance des blancs douce pour --img-enhance (pas de teinte brune / sépia). -->
+  <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden">
+    <defs>
+      <filter id="img-warm-wb" color-interpolation-filters="sRGB">
+        <!-- R↑ G↑ léger, B↓ : réchauffe sans colorer -->
+        <feColorMatrix type="matrix" values="
+          1.03  0     0     0  0
+          0     1.012 0     0  0
+          0     0     0.975 0  0
+          0     0     0     1  0
+        "/>
+      </filter>
+    </defs>
+  </svg>
+  <header class="site-header">
+    <div class="site-header__bar">
+      <a class="wordmark" href="/en/">Jacques Torregano</a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Menu">
+        <span></span>
+      </button>
+      <nav class="site-nav" id="site-nav" aria-label="Pages">
+        <ul>
+          <li><a href="/en/portraits/">Portraits</a></li>
+          <li><a href="/en/reportages/">Reportage</a></li>
+          <li><a href="/en/biographie/">Biography</a></li>
+          <li><a href="/en/contact/">Contact</a></li>
+          <li><a href="/" hreflang="fr" id="lang-switch">FR</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+  <main class="hero is-pending" aria-roledescription="carousel" aria-label="Slideshow">
+    <div class="hero-stage"></div>
+    <button class="hero-hit hero-hit--prev" type="button" aria-label="Previous photograph"></button>
+    <a class="hero-hit hero-hit--open" href="/en/photo/" aria-label="View photograph"></a>
+    <button class="hero-hit hero-hit--next" type="button" aria-label="Next photograph"></button>
+    <p class="hero-caption"></p>
+    <nav class="home-reportages" id="home-reportages" aria-label="Countries" hidden>
+      <ul></ul>
+    </nav>
+  </main>
+  <script src="/motion.js?v=20261229-11" defer></script>
+  <script src="/site.js?v=20261229-23" defer></script>
+</body>
+</html>

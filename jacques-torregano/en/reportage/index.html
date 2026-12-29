@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#000000">
+  <title>Reportage — Jacques Torregano</title>
+  <link rel="stylesheet" href="/fonts.css?v=20261228-20">
+  <link rel="stylesheet" href="/variables.css?v=20261229-19">
+  <link rel="stylesheet" href="/style.css?v=20261229-24">
+</head>
+<body data-page="reportage">
+  <!-- Balance des blancs douce pour --img-enhance (pas de teinte brune / sépia). -->
+  <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden">
+    <defs>
+      <filter id="img-warm-wb" color-interpolation-filters="sRGB">
+        <!-- R↑ G↑ léger, B↓ : réchauffe sans colorer -->
+        <feColorMatrix type="matrix" values="
+          1.03  0     0     0  0
+          0     1.012 0     0  0
+          0     0     0.975 0  0
+          0     0     0     1  0
+        "/>
+      </filter>
+    </defs>
+  </svg>
+  <header class="site-header">
+    <div class="site-header__bar">
+      <a class="wordmark" href="/en/">Jacques Torregano</a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Menu">
+        <span></span>
+      </button>
+      <nav class="site-nav" id="site-nav" aria-label="Pages">
+        <ul>
+          <li><a href="/en/portraits/">Portraits</a></li>
+          <li><a href="/en/reportages/" aria-current="page">Reportage</a></li>
+          <li><a href="/en/biographie/">Biography</a></li>
+          <li><a href="/en/contact/">Contact</a></li>
+          <li><a href="/reportage/" hreflang="fr" id="lang-switch">FR</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+  <main class="page reportage-page">
+    <div class="photo-ask" id="photo-ask" hidden>
+      <button class="photo-ask__icon" type="button" aria-expanded="false" aria-controls="photo-ask-panel" aria-label="Does this photograph interest you?">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <rect x="3.5" y="6" width="17" height="12" rx="1"></rect>
+          <path d="M4 7.2 12 13l8-5.8"></path>
+        </svg>
+      </button>
+      <div class="photo-ask__panel" id="photo-ask-panel" hidden>
+        <p>Does this photograph interest you?</p>
+        <div class="photo-ask__actions">
+          <a class="photo-ask__send" href="mailto:jacquestorregano@mac.com">yes</a>
+          <button class="photo-ask__close" type="button">close</button>
+        </div>
+      </div>
+    </div>
+    <nav class="crumb" aria-label="Hierarchy">
+      <a href="/en/reportages/">Reportage</a>
+      <span class="crumb-sep" aria-hidden="true">/</span>
+      <h1 id="reportage-title"></h1>
+    </nav>
+    <figure class="photo-view reportage-viewer" id="reportage-viewer" hidden>
+      <button class="viewer-hit viewer-hit--prev" type="button" aria-label="Previous photograph"></button>
+      <img id="reportage-image" alt="">
+      <button class="viewer-hit viewer-hit--next" type="button" aria-label="Next photograph"></button>
+      <figcaption id="reportage-caption"></figcaption>
+    </figure>
+    <div class="grid" id="grid"></div>
+    <p class="prose" id="reportage-missing" hidden>Reportage not found.</p>
+  </main>
+  <footer class="site-footer">
+    <p>© 2026 Jacques Torregano</p>
+    <p class="credit">Website by <a href="mailto:emmanueltorregano@mac.com">Emmanuel Torregano</a></p>
+  </footer>
+  <script src="/motion.js?v=20261229-11" defer></script>
+  <script src="/site.js?v=20261229-23" defer></script>
+</body>
+</html>
