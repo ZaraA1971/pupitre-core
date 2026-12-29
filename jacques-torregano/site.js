@@ -109,7 +109,30 @@ function reportageHref(slug) {
 }
 
 function countryHref(slug) {
-  return `/reportage/?pays=${encodeURIComponent(slug)}`;
+  return `/reportages/?pays=${encodeURIComponent(slug)}`;
+}
+
+function countryKey(value) {
+  return String(value || "").trim().toLowerCase();
+}
+
+function reportageGroupsForCountry(data, country) {
+  const key = countryKey(country);
+  if (!key) return [];
+  return [...(data.reportageGroups || [])]
+    .map((group) => {
+      const photos = (group.photos || []).filter((photo) => countryKey(photo.country) === key);
+      if (!photos.length) return null;
+      const hero = photos.find((photo) => photo.hero) || photos[0];
+      return {
+        keyword: group.keyword,
+        slug: group.slug,
+        hero,
+        photos,
+      };
+    })
+    .filter(Boolean)
+    .sort((a, b) => byFrenchName(a.keyword, b.keyword));
 }
 
 function keywordKey(value) {
@@ -162,17 +185,48 @@ function byFrenchName(a, b) {
 
 function renderReportageIndex(target, data) {
   if (!target) return;
-  const groups = [...(data.reportageGroups || [])].sort((a, b) => byFrenchName(a.keyword, b.keyword));
+  const params = new URLSearchParams(window.location.search);
+  const pays = params.get("pays") || "";
+  const country = pays ? findCountry(data.countryGroups || [], pays) : null;
+  const title = document.getElementById("reportages-title");
+  const crumb = document.getElementById("reportages-crumb");
+  const countryTitle = document.getElementById("reportages-country");
+  if (pays && !country) {
+    if (title) title.hidden = true;
+    if (crumb) crumb.hidden = true;
+    target.replaceChildren();
+    const missing = document.createElement("p");
+    missing.className = "prose";
+    missing.textContent = "Pays introuvable.";
+    target.append(missing);
+    document.title = "Pays introuvable — Jacques Torregano";
+    return;
+  }
+  if (country) {
+    if (title) title.hidden = true;
+    if (crumb) crumb.hidden = false;
+    if (countryTitle) countryTitle.textContent = country.country;
+    document.title = `${country.country} — Jacques Torregano`;
+  } else {
+    if (title) title.hidden = false;
+    if (crumb) crumb.hidden = true;
+    document.title = "Reportages — Jacques Torregano";
+  }
+  const groups = country
+    ? reportageGroupsForCountry(data, country.country)
+    : [...(data.reportageGroups || [])].sort((a, b) => byFrenchName(a.keyword, b.keyword));
   const grouped = new Set();
-  groups.forEach((group) => (group.photos || []).forEach((photo) => grouped.add(photo.id)));
-  const loose = (data.reportages || [])
-    .filter((photo) => !grouped.has(photo.id))
-    .sort((a, b) => byFrenchName(captionOf(a) || a.title, captionOf(b) || b.title));
+  (data.reportageGroups || []).forEach((group) => (group.photos || []).forEach((photo) => grouped.add(photo.id)));
+  const loose = country
+    ? []
+    : (data.reportages || [])
+      .filter((photo) => !grouped.has(photo.id))
+      .sort((a, b) => byFrenchName(captionOf(a) || a.title, captionOf(b) || b.title));
   target.replaceChildren();
   if (!groups.length && !loose.length) {
     const empty = document.createElement("p");
     empty.className = "prose";
-    empty.textContent = "Aucune photo publiée pour le moment.";
+    empty.textContent = country ? "Aucun reportage pour ce pays." : "Aucune photo publiée pour le moment.";
     target.append(empty);
     return;
   }
@@ -295,10 +349,12 @@ function findCountry(groups, pays) {
 function renderReportagePage(data) {
   const params = new URLSearchParams(window.location.search);
   const pays = params.get("pays") || "";
-  const group = pays
-    ? findCountry(data.countryGroups || [], pays)
-    : findReportage(data.reportageGroups || [], params.get("mot") || "");
-  const label = group ? (group.country || group.keyword || "") : "";
+  if (pays && !params.get("mot")) {
+    window.location.replace(countryHref(pays));
+    return;
+  }
+  const group = findReportage(data.reportageGroups || [], params.get("mot") || "");
+  const label = group ? (group.keyword || "") : "";
   const title = document.getElementById("reportage-title");
   const viewer = document.getElementById("reportage-viewer");
   const image = document.getElementById("reportage-image");
@@ -307,22 +363,48 @@ function renderReportagePage(data) {
   const missing = document.getElementById("reportage-missing");
   const photos = group ? group.photos || [] : [];
   if (!group || !photos.length || !viewer || !image || !caption || !grid) {
-    if (title) title.textContent = pays ? "Pays" : "Reportage";
+    if (title) title.textContent = "Reportage";
     if (viewer) viewer.hidden = true;
     if (grid) grid.replaceChildren();
     if (missing) {
       missing.hidden = false;
-      missing.textContent = pays ? "Pays introuvable." : "Reportage introuvable.";
+      missing.textContent = "Reportage introuvable.";
     }
-    document.title = `${pays ? "Pays" : "Reportage"} introuvable — Jacques Torregano`;
+    document.title = "Reportage introuvable — Jacques Torregano";
     return;
   }
   if (missing) missing.hidden = true;
   title.textContent = label;
   document.title = `${label} — Jacques Torregano`;
+  const countries = [...new Set(photos.map((photo) => String(photo.country || "").trim()).filter(Boolean))];
+  const country = countries.length === 1 ? countries[0] : "";
+  const countryRepeatsKeyword = country && keywordKey(country) === keywordKey(label);
+  const crumb = title.closest(".crumb");
+  if (crumb && country && !countryRepeatsKeyword) {
+    const slug = photos.find((photo) => photo.countrySlug)?.countrySlug || country;
+    crumb.replaceChildren();
+    const reportagesLink = document.createElement("a");
+    reportagesLink.href = "/reportages/";
+    reportagesLink.textContent = "Reportages";
+    const countryLink = document.createElement("a");
+    countryLink.href = countryHref(slug);
+    countryLink.textContent = country;
+    const sep = () => {
+      const node = document.createElement("span");
+      node.className = "crumb-sep";
+      node.setAttribute("aria-hidden", "true");
+      node.textContent = "/";
+      return node;
+    };
+    crumb.append(reportagesLink, sep(), countryLink, sep(), title);
+  }
   viewer.hidden = false;
   viewer.classList.toggle("is-single", photos.length < 2);
-  const ancestors = ["Reportages", label];
+  const ancestors = country && !countryRepeatsKeyword
+    ? ["Reportages", country, label]
+    : country
+      ? ["Reportages", country]
+      : ["Reportages", label];
 
   let index = Math.max(0, photos.findIndex((photo) => photo.id === (group.hero && group.hero.id)));
   const show = (next, reveal) => {
