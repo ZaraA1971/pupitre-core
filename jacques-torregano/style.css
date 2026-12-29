@@ -200,20 +200,19 @@ button { font: inherit; }
   width: var(--ask-size);
   height: var(--ask-size);
   padding: 0;
-  border: 1px solid var(--muted);
+  border: 0;
   background: transparent;
-  color: var(--white);
+  color: var(--ask-icon);
   cursor: pointer;
 }
 .photo-ask__icon:hover,
 .photo-ask__icon:focus-visible,
 .photo-ask.is-open .photo-ask__icon {
-  border-color: var(--white);
-  color: var(--white);
+  color: var(--ask-icon-hover);
 }
 .photo-ask__icon svg {
-  width: 18px;
-  height: 18px;
+  width: 22px;
+  height: 22px;
   fill: none;
   stroke: currentColor;
   stroke-width: 1.4;
