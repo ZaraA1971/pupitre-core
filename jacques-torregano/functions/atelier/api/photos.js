@@ -100,6 +100,7 @@ async function onPost(context) {
   let title = clean(form.get("title"), META_MAX.title);
   const caption = clean(form.get("caption"), META_MAX.caption);
   const place = clean(form.get("place"), META_MAX.place);
+  const country = clean(form.get("country"), META_MAX.country);
   const year = clean(form.get("year"), META_MAX.year);
   const note = cleanMultiline(form.get("note"), META_MAX.note);
   const source_file = clean(form.get("source_file"), META_MAX.source_file);
@@ -154,6 +155,7 @@ async function onPost(context) {
     title,
     caption,
     place,
+    country,
     year,
     series,
     note,

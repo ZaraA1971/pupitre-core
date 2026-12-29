@@ -60,6 +60,7 @@ export async function onRequestPatch(context) {
   if (body.title !== undefined) patch.title = clean(body.title, META_MAX.title);
   if (body.caption !== undefined) patch.caption = clean(body.caption, META_MAX.caption);
   if (body.place !== undefined) patch.place = clean(body.place, META_MAX.place);
+  if (body.country !== undefined) patch.country = clean(body.country, META_MAX.country);
   if (body.year !== undefined) patch.year = clean(body.year, META_MAX.year);
   if (body.note !== undefined) patch.note = cleanMultiline(body.note, META_MAX.note);
   if (body.alt !== undefined) patch.alt = clean(body.alt, META_MAX.alt);

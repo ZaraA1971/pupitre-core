@@ -33,6 +33,7 @@ def main() -> int:
         title TEXT NOT NULL DEFAULT '',
         caption TEXT NOT NULL DEFAULT '',
         place TEXT NOT NULL DEFAULT '',
+        country TEXT NOT NULL DEFAULT '',
         year TEXT NOT NULL DEFAULT '',
         series TEXT NOT NULL DEFAULT 'reportage',
         note TEXT NOT NULL DEFAULT '',
@@ -47,6 +48,8 @@ def main() -> int:
         carousel INTEGER NOT NULL DEFAULT 0,
         sort_order INTEGER NOT NULL DEFAULT 1000,
         layout TEXT NOT NULL DEFAULT 'auto',
+        keyword TEXT NOT NULL DEFAULT '',
+        hero INTEGER NOT NULL DEFAULT 0,
         created_at TEXT NOT NULL DEFAULT '',
         updated_at TEXT NOT NULL DEFAULT ''
       );"""
@@ -118,15 +121,16 @@ def main() -> int:
         )
         statements.append(
             "INSERT OR REPLACE INTO photos ("
-            "id, title, caption, place, year, series, note, source_file, alt, "
+            "id, title, caption, place, country, year, series, note, source_file, alt, "
             "image, web, preview, detail_ctype, preview_ctype, exposed, carousel, "
-            "sort_order, layout, created_at, updated_at) VALUES ("
+            "sort_order, layout, keyword, hero, created_at, updated_at) VALUES ("
             + ", ".join(
                 [
                     sql_quote(pid),
                     sql_quote(photo["title"]),
                     sql_quote(photo["caption"]),
                     sql_quote(photo.get("place", "")),
+                    sql_quote(photo.get("country", "")),
                     sql_quote(photo.get("year", "")),
                     sql_quote(photo["series"]),
                     sql_quote(photo.get("note", "")),
@@ -141,6 +145,8 @@ def main() -> int:
                     "1" if photo.get("carousel", True) else "0",
                     str(int(photo["order"])),
                     sql_quote(photo.get("layout") or "auto"),
+                    sql_quote(photo.get("keyword", "")),
+                    "1" if photo.get("hero") else "0",
                     sql_quote("2026-12-26 12:00:00"),
                     sql_quote("2026-12-26 12:00:00"),
                 ]
