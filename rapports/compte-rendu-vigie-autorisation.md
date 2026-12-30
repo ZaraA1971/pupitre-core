@@ -17,18 +17,20 @@ Ensuite le fil disait que ce n’était pas fait, alors que la commande avait r�
 
 - Une seule autorisation, utilisée partout où un accord est demandé.
 - La commande demandée est gardée telle quelle.
-- Le oui est celui déjà reconnu par la porte. Pas une seconde liste de phrases.
-- Un oui lance la commande gardée, une seule fois.
-- Une autre phrase ne vaut pas un oui.
+- Quand elle a demandé l’accord, c’est elle qui juge si ta réponse autorise l’acte retenu.
+- Pas de liste de mots pour autoriser.
+- Si elle juge que tu as autorisé, la commande gardée part une seule fois.
+- Une question, un refus, ou un autre sujet ne lancent pas l’acte.
 - Le résultat de la commande peut être rapporté.
 - La console attend l’accord comme les autres actes.
 
 ## Vérification
 
-- Sans oui, la console est restée fermée.
-- Une autre phrase n’a pas ouvert l’accord.
-- Après le oui, la commande gardée a tourné une fois dans le bac.
-- Un second oui ne l’a pas relancée.
+- Sans accord, la console est restée fermée.
+- « Tu as mon accord pour cette commande » a été jugé comme une autorisation.
+- Une question sur le disque, un refus, ou un autre sujet n’ont pas été jugés comme un accord.
+- Après l’accord, la commande gardée a tourné une fois.
+- Un second passage ne l’a pas relancée.
 - Le fil peut dire ce que la commande a renvoyé.
 
 ## Encore ouvert
