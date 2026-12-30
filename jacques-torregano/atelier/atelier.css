@@ -2,6 +2,7 @@ html:has(.atelier-body),
 .atelier-body { background: var(--atelier-bg); color: var(--atelier-ink); }
 .atelier-body .site-header { background: var(--atelier-card); }
 .atelier-body .wordmark { color: var(--atelier-ink); font-size: var(--atelier-wordmark-size); }
+.atelier-body .wordmark__role { color: #9a9a96; font-size: 11px; }
 .atelier-body .site-header,
 .atelier-body .site-header__bar { min-height: var(--atelier-header-h); }
 .atelier-body .site-nav a { color: var(--atelier-muted); }
