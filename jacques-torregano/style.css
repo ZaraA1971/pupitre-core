@@ -20,12 +20,24 @@ button { font: inherit; }
   padding: 0 var(--pad);
 }
 .wordmark {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
   font-family: var(--font);
   font-weight: var(--wordmark-weight);
   font-size: var(--wordmark-size);
   letter-spacing: var(--wordmark-tracking);
   line-height: 1;
   color: var(--red);
+}
+.wordmark__role {
+  font-family: var(--font);
+  font-size: var(--wordmark-role-size);
+  font-weight: var(--wordmark-role-weight);
+  letter-spacing: var(--wordmark-role-tracking);
+  line-height: 1;
+  color: var(--wordmark-role-color);
 }
 .nav-toggle {
   display: none;
@@ -363,6 +375,7 @@ body.home .site-header {
 }
 body.home .wordmark,
 body.home .site-nav a { color: var(--red); }
+body.home .wordmark__role { color: var(--wordmark-role-color); }
 body.home .site-nav a:hover,
 body.home .site-nav a[aria-current="page"] { color: var(--white); }
 body.home .nav-toggle span,

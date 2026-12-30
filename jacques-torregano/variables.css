@@ -18,6 +18,10 @@
   --wordmark-size: 36px;
   --wordmark-weight: 600;
   --wordmark-tracking: -0.02em;
+  --wordmark-role-size: 12px;
+  --wordmark-role-weight: 300;
+  --wordmark-role-tracking: 0.16em;
+  --wordmark-role-color: #c8c8c8;
   --nav-size: 16px;
   --nav-weight: 500;
   --nav-tracking: 0.12em;
@@ -180,6 +184,7 @@
     --pad: 20px;
     --header-h: 64px;
     --wordmark-size: 26px;
+    --wordmark-role-size: 11px;
     --nav-size: 15px;
     --grid-gap-row: 28px;
     --grid-gap-col: 3%;
