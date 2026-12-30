@@ -21,9 +21,9 @@ button { font: inherit; }
 }
 .wordmark {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 3px;
+  flex-direction: row;
+  align-items: baseline;
+  gap: 12px;
   font-family: var(--font);
   font-weight: var(--wordmark-weight);
   font-size: var(--wordmark-size);
@@ -597,4 +597,16 @@ body.home .hero-hit--open {
     max-height: none;
     transform: none;
   }
+}
+
+@media (max-width: 400px) {
+  .wordmark {
+    gap: 6px;
+    font-size: 21px;
+  }
+  .wordmark__role {
+    font-size: 10px;
+    letter-spacing: 0.06em;
+  }
+  .nav-toggle { margin-left: 8px; }
 }
