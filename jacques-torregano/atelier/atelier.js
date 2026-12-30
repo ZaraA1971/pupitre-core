@@ -127,6 +127,19 @@ function loadImage(file) {
   });
 }
 
+async function preparePhotoFiles(file) {
+  if (file.size > 40 * 1024 * 1024) throw new Error(`${file.name} est trop lourde.`);
+  const img = await loadImage(file);
+  const web = await canvasBlob(img, WEB_MAX_EDGE, 0.82);
+  const preview = await canvasBlob(img, PREVIEW_MAX_EDGE, 0.78);
+  let detail = file;
+  if (file.size > MAX_BYTES || file.type === "image/png") {
+    detail = await canvasBlob(img, 3200, 0.88);
+  }
+  if (detail.size > MAX_BYTES) throw new Error(`${file.name} reste trop lourde après réduction.`);
+  return { detail, web, preview };
+}
+
 function canvasBlob(img, maxEdge, quality) {
   const scale = Math.min(1, maxEdge / Math.max(img.naturalWidth, img.naturalHeight));
   const canvas = document.createElement("canvas");
@@ -453,7 +466,9 @@ function render({ resetPage = false } = {}) {
         <button type="submit" class="button-validate" data-save disabled>Valider</button>
         <button type="button" class="quiet" data-up>Monter</button>
         <button type="button" class="quiet" data-down>Descendre</button>
+        <button type="button" class="quiet" data-replace>Remplacer</button>
         <button type="button" class="quiet" data-del>Supprimer</button>
+        <input type="file" accept="image/jpeg,image/png,image/webp" data-replace-file hidden>
       </div>
     `;
     edit.title.value = photo.title || "";
@@ -597,6 +612,36 @@ function render({ resetPage = false } = {}) {
         setStatus(error.message);
       }
     });
+    const replaceInput = edit.querySelector("[data-replace-file]");
+    edit.querySelector("[data-replace]").addEventListener("click", () => {
+      replaceInput.value = "";
+      replaceInput.click();
+    });
+    replaceInput.addEventListener("change", async () => {
+      const file = replaceInput.files && replaceInput.files[0];
+      if (!file) return;
+      if (!confirm("Remplacer le fichier de cette photo ? Les données restent.")) return;
+      const replaceBtn = edit.querySelector("[data-replace]");
+      replaceBtn.disabled = true;
+      setStatus("Remplacement…");
+      try {
+        const prepared = await preparePhotoFiles(file);
+        const body = new FormData();
+        body.set("source_file", file.name);
+        body.set("detail", prepared.detail, file.name.replace(/\.[^.]+$/, ".jpg"));
+        body.set("web", prepared.web, "web.jpg");
+        body.set("preview", prepared.preview, "preview.jpg");
+        const updated = rememberPhoto(await api(`/atelier/api/photos/${current.id}`, { method: "PUT", body }));
+        current = updated;
+        img.src = assetUrl(updated.preview || updated.web || updated.image);
+        setStatus("Photo remplacée.");
+      } catch (error) {
+        setStatus(error.message);
+      } finally {
+        replaceBtn.disabled = false;
+        replaceInput.value = "";
+      }
+    });
     edit.querySelector("[data-del]").addEventListener("click", async () => {
       if (!confirm("Supprimer cette photo ?")) return;
       try {
@@ -660,15 +705,7 @@ form.addEventListener("submit", async (event) => {
   setStatus("Validation…");
   try {
     for (const file of files) {
-      if (file.size > 40 * 1024 * 1024) throw new Error(`${file.name} est trop lourde.`);
-      const img = await loadImage(file);
-      const web = await canvasBlob(img, WEB_MAX_EDGE, 0.82);
-      const preview = await canvasBlob(img, PREVIEW_MAX_EDGE, 0.78);
-      let detail = file;
-      if (file.size > MAX_BYTES || file.type === "image/png") {
-        detail = await canvasBlob(img, 3200, 0.88);
-      }
-      if (detail.size > MAX_BYTES) throw new Error(`${file.name} reste trop lourde après réduction.`);
+      const prepared = await preparePhotoFiles(file);
       const iptc = await readJpegIptc(file);
       const fallback = titleFromName(file.name);
       const body = new FormData();
@@ -683,9 +720,9 @@ form.addEventListener("submit", async (event) => {
       body.set("country", (defaultCountry && defaultCountry.value) || iptc.country || "");
       body.set("year", iptc.year || "");
       body.set("source_file", file.name);
-      body.set("detail", detail, file.name.replace(/\.[^.]+$/, ".jpg"));
-      body.set("web", web, "web.jpg");
-      body.set("preview", preview, "preview.jpg");
+      body.set("detail", prepared.detail, file.name.replace(/\.[^.]+$/, ".jpg"));
+      body.set("web", prepared.web, "web.jpg");
+      body.set("preview", prepared.preview, "preview.jpg");
       await api("/atelier/api/photos", { method: "POST", body });
     }
     filesInput.value = "";
