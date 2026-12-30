@@ -69,6 +69,8 @@ html:has(.atelier-body),
   cursor: pointer;
 }
 .card-edit button.quiet { background: var(--atelier-quiet); }
+.card-edit button.quiet:disabled { opacity: 0.7; cursor: default; }
+.card-edit input[data-replace-file] { display: none; }
 .atelier-form button.button-validate,
 .card-edit button.button-validate {
   background: var(--atelier-idle);

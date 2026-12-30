@@ -79,22 +79,24 @@ export function displayImagePath(photo) {
   return (photo && photo.image) || "";
 }
 
-export function browserPath(path) {
+export function browserPath(path, version) {
   const value = String(path || "").trim();
   if (!value) return "";
-  if (value.startsWith("/") || value.startsWith("http://") || value.startsWith("https://")) {
-    return value;
-  }
-  return `/${value}`;
+  const href = value.startsWith("/") || value.startsWith("http://") || value.startsWith("https://")
+    ? value
+    : `/${value}`;
+  if (!version || href.includes("?")) return href;
+  return `${href}?v=${encodeURIComponent(version)}`;
 }
 
 export function withBrowserPaths(photo) {
   if (!photo) return photo;
+  const version = photo.updated_at || "";
   return {
     ...photo,
-    image: browserPath(photo.image),
-    web: browserPath(photo.web),
-    preview: browserPath(photo.preview),
+    image: browserPath(photo.image, version),
+    web: browserPath(photo.web, version),
+    preview: browserPath(photo.preview, version),
   };
 }
 
@@ -221,6 +223,34 @@ export async function insertPhoto(db, photo) {
   if (photo.hero && photo.keyword) {
     await clearOtherHeroes(db, photo.keyword, photo.id);
   }
+}
+
+export async function updatePhotoFiles(db, id, files) {
+  if (!ID_RE.test(id)) throw new Error("id");
+  if (!ASSET_RE.test(files.image) || !ASSET_RE.test(files.preview)) throw new Error("path");
+  if (files.web && !ASSET_RE.test(files.web)) throw new Error("path");
+  await ensureSchema(db);
+  const current = await getPhoto(db, id);
+  if (!current) return null;
+  await db
+    .prepare(
+      `UPDATE photos SET
+        source_file = ?, image = ?, web = ?, preview = ?,
+        detail_ctype = ?, preview_ctype = ?, updated_at = ?
+      WHERE id = ?`
+    )
+    .bind(
+      files.source_file || current.source_file || "",
+      files.image,
+      files.web || "",
+      files.preview,
+      files.detail_ctype || "image/jpeg",
+      files.preview_ctype || "image/jpeg",
+      stampNow(),
+      id
+    )
+    .run();
+  return getPhoto(db, id);
 }
 
 export async function updatePhotoMeta(db, id, patch) {
