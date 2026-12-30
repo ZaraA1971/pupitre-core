@@ -1,4 +1,5 @@
 # Site Jacques Torregano — même plan que Galerie Vittet : D1 + KV, atelier Basic Auth.
+# Bindings du compte Cloudflare jacquestorregano@mac.com.
 name = "jacques-torregano"
 compatibility_date = "2026-12-26"
 pages_build_output_dir = "."
@@ -6,9 +7,9 @@ pages_build_output_dir = "."
 [[d1_databases]]
 binding = "DB"
 database_name = "jacques-torregano-photos"
-database_id = "7a19da0f-001a-4fb9-876e-101d7ea6d17c"
+database_id = "a9670ca9-1a54-485c-a3c3-d18cbe60e10b"
 
 [[kv_namespaces]]
 binding = "IMAGES"
-id = "d0a690cd7e6e44d18eec1bc38984641c"
-preview_id = "4f8292d7520543429a181cc97bccb8dd"
+id = "760863c5909d4ecfa7bd3237b8432535"
+preview_id = "3f38a38e3943413ba2c6c09bfb237e45"
