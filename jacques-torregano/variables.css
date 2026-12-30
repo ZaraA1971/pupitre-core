@@ -57,10 +57,10 @@
   --photo-caption-gap: 16px;
 
   /* Filtre d’affichage des photos.
-     Même logique que la Galerie Vittet : balance des blancs douce
-     (#img-warm-wb), puis un léger rehaussement pour l’écran.
-     Le carousel d’accueil est un peu plus marqué. */
-  --img-contrast: 1.06;
+     Balance des blancs douce (#img-warm-wb), puis un rehaussement léger
+     pour l’écran. Le contraste reste bas pour garder les détails dans les noirs.
+     Le carousel d’accueil est un peu plus ouvert. */
+  --img-contrast: 1.02;
   --img-brightness: 1.01;
   --img-saturate: 1.03;
   --img-enhance:
@@ -68,8 +68,8 @@
     contrast(var(--img-contrast))
     brightness(var(--img-brightness))
     saturate(var(--img-saturate));
-  --img-hero-contrast: 1.10;
-  --img-hero-brightness: 1.04;
+  --img-hero-contrast: 1.025;
+  --img-hero-brightness: 1.02;
   --img-enhance-hero:
     url("#img-warm-wb")
     contrast(var(--img-hero-contrast))
