@@ -140,6 +140,58 @@ async function preparePhotoFiles(file) {
   return { detail, web, preview };
 }
 
+const LAYOUT_LABELS = {
+  auto: "Automatique",
+  port: "Portrait étroit",
+  port3: "Portrait",
+  squa: "Carré",
+  land: "Paysage",
+  land2: "Grand paysage",
+};
+
+function layoutFromRatio(ratio) {
+  if (ratio < 0.75) return "port";
+  if (ratio < 0.95) return "port3";
+  if (ratio < 1.15) return "squa";
+  return "land";
+}
+
+function layoutPixels(layout) {
+  const mobile = window.innerWidth <= 800;
+  const pad = mobile ? 20 : 45;
+  const grid = Math.max(0, window.innerWidth - pad * 2);
+  const share = mobile
+    ? { port: 0.47, port3: 0.47, squa: 0.47, land: 1, land2: 1 }
+    : { port: 0.14, port3: 0.16, squa: 0.2, land: 0.3, land2: 0.46 };
+  const ratio = { port: 3 / 4, port3: 4 / 5, squa: 1, land: 3 / 2, land2: 3 / 2 };
+  const width = Math.round(grid * share[layout]);
+  const height = Math.round(width / ratio[layout]);
+  return { width, height };
+}
+
+function fillLayoutSizes(select, photoRatio) {
+  [...select.options].forEach((option) => {
+    const layout = option.value === "auto" ? (photoRatio ? layoutFromRatio(photoRatio) : "") : option.value;
+    const name = LAYOUT_LABELS[option.value];
+    if (!layout) {
+      option.textContent = name;
+      return;
+    }
+    const size = layoutPixels(layout);
+    option.textContent = `${name} (${size.width} × ${size.height} px)`;
+  });
+}
+
+function refreshLayoutSizes() {
+  document.querySelectorAll(".library-item").forEach((item) => {
+    const select = item.querySelector('select[name="layout"]');
+    const img = item.querySelector("img");
+    if (!select) return;
+    const ratio = img && img.naturalWidth && img.naturalHeight ? img.naturalWidth / img.naturalHeight : 0;
+    fillLayoutSizes(select, ratio);
+  });
+}
+
 function canvasBlob(img, maxEdge, quality) {
   const scale = Math.min(1, maxEdge / Math.max(img.naturalWidth, img.naturalHeight));
   const canvas = document.createElement("canvas");
@@ -482,6 +534,9 @@ function render({ resetPage = false } = {}) {
     });
     bindExclusiveChecks(edit, "series");
     edit.layout.value = photo.layout || "auto";
+    const photoRatio = () => (img.naturalWidth && img.naturalHeight ? img.naturalWidth / img.naturalHeight : 0);
+    fillLayoutSizes(edit.layout, photoRatio());
+    img.addEventListener("load", () => fillLayoutSizes(edit.layout, photoRatio()));
     edit.exposed.checked = !!photo.exposed;
     edit.carousel.checked = !!photo.carousel;
     edit.hero.checked = !!photo.hero;
@@ -790,4 +845,5 @@ libraryPagers.forEach((pager) => {
     });
   }
 });
+window.addEventListener("resize", refreshLayoutSizes);
 refresh().catch((error) => setStatus(error.message));
