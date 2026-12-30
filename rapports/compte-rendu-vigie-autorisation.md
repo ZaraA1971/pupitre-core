@@ -17,16 +17,18 @@ Ensuite le fil disait que ce n’était pas fait, alors que la commande avait r�
 
 - Une seule autorisation, utilisée partout où un accord est demandé.
 - La commande demandée est gardée telle quelle.
-- Un oui clair lance cette commande, une seule fois.
+- Le oui est celui déjà reconnu par la porte. Pas une seconde liste de phrases.
+- Un oui lance la commande gardée, une seule fois.
 - Une autre phrase ne vaut pas un oui.
 - Le résultat de la commande peut être rapporté.
+- La console attend l’accord comme les autres actes.
 
 ## Vérification
 
 - Sans oui, la console est restée fermée.
+- Une autre phrase n’a pas ouvert l’accord.
 - Après le oui, la commande gardée a tourné une fois dans le bac.
 - Un second oui ne l’a pas relancée.
-- Un oui n’a pas lancé une autre commande.
 - Le fil peut dire ce que la commande a renvoyé.
 
 ## Encore ouvert
