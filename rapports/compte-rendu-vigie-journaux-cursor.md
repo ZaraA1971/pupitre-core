@@ -21,6 +21,7 @@ Revoir ce que Vigie reçoit lors d’un incident. Ce n’était pas suffisant. E
 - Quand elle lit le journal d’un service, elle reçoit les lignes, pas seulement un résumé.
 - Le compte rendu de Cursor n’est plus coupé. Le texte entier est gardé, et elle peut le relire.
 - Le compte rendu déjà coupé a été remis en entier sur le disque. Il n’a pas été renvoyé dans le chat.
+- Ensuite le code a été rangé : un seul endroit pour les journaux, un seul texte pour le compte rendu Cursor, plus de coupe en chemin.
 
 ## Vérification
 
